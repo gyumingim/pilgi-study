@@ -106,5 +106,8 @@ if 'ui.js' not in src:
     src = src.replace('<script src="quiz.js', '<script src="ui.js?v=14"></script>\n<script src="quiz.js', 1)
 if 'study.js' not in src:
     src = src.replace('<script src="quiz.js', '<script src="freq.js?v=12"></script>\n<script src="local/freq-ids.js?v=12"></script>\n<script src="study.js?v=12"></script>\n<script src="quiz.js', 1)
+if 'glossary.js' not in src:  # 용어 풀이 툴팁: 사전(glossary-N.js) 다음에 화면 스크립트
+    tags = ''.join('<script src="glossary-%d.js?v=1"></script>\n' % k for k in (1, 2, 3, 4) if os.path.exists(P('glossary-%d.js' % k)))
+    src = src.replace('</body>', tags + '<script src="glossary.js?v=1"></script>\n</body>', 1)
 open(P('index.html'), 'w', encoding='utf-8').write(src)
 print({k: len(v) for k, v in new_secs.items()}, 'uncovered', uncovered)
