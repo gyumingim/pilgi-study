@@ -1,0 +1,271 @@
+// CBT 모의고사: 실전(현행 5과목 / 2027년형 4과목), 과목별 연습, 빠른 10문제, 오답 노트
+(function () {
+  var SUBJ = { 1: '소프트웨어 설계', 2: '소프트웨어 개발', 3: '데이터베이스 구축', 4: '프로그래밍 언어 활용', 5: '정보시스템 구축관리' };
+  var LS = { wrong: 'pilgi-cbt-wrong', hist: 'pilgi-cbt-hist', mine: 'pilgi-cbt-mine' };
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  var NUM = ['①', '②', '③', '④'];
+
+  var OLD_SUBJ = { 1: '데이터베이스', 2: '전자계산기 구조', 3: '운영체제', 4: '소프트웨어 공학', 5: '데이터 통신' };
+  LS.src = 'pilgi-cbt-src';
+  function allQ() { return (window.QBank || []).concat(load(LS.mine, []).filter(valid)); }
+  // 실전·연습용 문제: 출처 필터 적용, 2020년 개편 전 기출(old)은 과목이 달라 회차별 모드에서만 사용
+  function bank() {
+    var src = load(LS.src, 'all');
+    return allQ().filter(function (x) {
+      if (x.old) return false;
+      if (src === 'own') return !x.exam;
+      if (src === 'past') return !!x.exam;
+      return true;
+    });
+  }
+  function exams() {
+    var m = {};
+    allQ().forEach(function (x) { if (x.exam) { m[x.exam] = m[x.exam] || { d: x.exam, n: 0, old: x.old }; m[x.exam].n++; } });
+    return Object.keys(m).sort().reverse().map(function (k) { return m[k]; });
+  }
+  function valid(x) { return x && x.q && x.o && x.o.length === 4 && x.a >= 0 && x.a < 4 && x.s >= 1 && x.s <= 5; }
+  function byId() { var m = {}; allQ().forEach(function (x) { m[x.id] = x; }); return m; }
+
+  // 화면 뼈대
+  var panel = document.createElement('section');
+  panel.id = 'cbt'; panel.className = 'cbt wrap'; panel.hidden = true;
+  document.querySelector('main').after(panel);
+
+  var tabs = document.querySelector('.tabs');
+  var tb = document.createElement('button');
+  tb.type = 'button'; tb.setAttribute('role', 'tab'); tb.className = 'cbt-tab';
+  tb.innerHTML = '<span class="bub">✎</span>CBT 모의고사';
+  tabs.appendChild(tb);
+
+  var state = null, timer = null;
+  function open() {
+    document.body.classList.add('cbt-on');
+    document.querySelector('main').hidden = true;
+    panel.hidden = false;
+    [].forEach.call(tabs.children, function (b) { b.setAttribute('aria-selected', b === tb ? 'true' : 'false'); });
+    if (location.hash !== '#cbt') { try { history.replaceState(null, '', '#cbt'); } catch (e) {} }
+    if (!state) home();
+    window.scrollTo(0, 0);
+  }
+  function close() {
+    document.body.classList.remove('cbt-on');
+    document.querySelector('main').hidden = false;
+    panel.hidden = true;
+  }
+  tb.addEventListener('click', open);
+  tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== tb) close(); });
+  document.querySelector('.toc') && document.querySelector('.toc').addEventListener('click', close);
+  window.addEventListener('hashchange', function () { if (location.hash === '#cbt') open(); else if (!panel.hidden) close(); });
+
+  /* ---------- 시작 화면 ---------- */
+  function home() {
+    stopTimer(); state = null;
+    var B = bank(), cnt = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    B.forEach(function (x) { cnt[x.s]++; });
+    var wrong = load(LS.wrong, []).filter(function (id) { return byId()[id]; });
+    var hist = load(LS.hist, []);
+    var EX = exams(), src = load(LS.src, 'all');
+    var own = allQ().filter(function (x) { return !x.exam; }).length, past = allQ().filter(function (x) { return x.exam && !x.old; }).length;
+    panel.innerHTML =
+      '<div class="cbt-head"><h2>CBT 모의고사</h2><p>' + (EX.length ? '자체 제작 <b>' + own + '</b>문제 + 내 PDF 기출 <b>' + past + '</b>문제 (2020년 개편 이후). 지금 출제 범위 <b>' + B.length + '</b>문제.' : '이 페이지 내용으로 새로 만든 연습 문제입니다 (실제 기출문제 아님). 총 <b>' + B.length + '</b>문제.') + '</p>' +
+      (EX.length ? '<div class="cbt-src" role="group" aria-label="문제 출처">' + [['all', '전체'], ['own', '자체 제작만'], ['past', '기출만']].map(function (o) {
+        return '<button type="button" data-src="' + o[0] + '" aria-pressed="' + (src === o[0]) + '">' + o[1] + '</button>';
+      }).join('') + '</div>' : '') + '</div>' +
+      (EX.length ? '<h3 class="cbt-h3">기출 회차별 <small>내 PDF · 100문항 · 150분 · 이 컴퓨터에서만 보임</small></h3><div class="cbt-exams">' + EX.map(function (e) {
+        return '<button type="button" class="ce" data-d="' + e.d + '"><b>' + e.d.replace(/-/g, '.') + '</b><small>' + e.n + '문항' + (e.old ? ' · 개편 전 과목' : '') + '</small></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="cbt-modes">' +
+      '<button type="button" class="cm" data-m="cur"><b>실전 · 현행</b><span>5과목 × 20문항 · 150분</span><small>과목당 40점 미만 과락, 평균 60점 합격</small></button>' +
+      '<button type="button" class="cm" data-m="new27"><b>실전 · 2027년형</b><span>4과목 × 20문항 · 120분</span><small>설계+개발을 한 과목으로 합친 구성 (추정)</small></button>' +
+      '<button type="button" class="cm" data-m="quick"><b>빠른 10문제</b><span>전 과목 무작위</span><small>풀 때마다 바로 정답·해설</small></button>' +
+      '<button type="button" class="cm" data-m="wrong"' + (wrong.length ? '' : ' disabled') + '><b>오답 노트</b><span>' + wrong.length + '문제</span><small>맞히면 목록에서 빠집니다</small></button>' +
+      '</div>' +
+      '<h3 class="cbt-h3">과목별 연습 <small>20문항 · 바로 채점</small></h3><div class="cbt-subs">' +
+      [1, 2, 3, 4, 5].map(function (s) { return '<button type="button" class="cs" data-s="' + s + '"' + (cnt[s] ? '' : ' disabled') + '><span class="bub">' + s + '</span>' + SUBJ[s] + '<em>' + cnt[s] + '문제</em></button>'; }).join('') +
+      '</div>' +
+      (hist.length ? '<h3 class="cbt-h3">최근 기록</h3><table class="cbt-hist"><tr><th>날짜</th><th>형식</th><th>평균</th><th>결과</th></tr>' + hist.slice(0, 5).map(function (h) {
+        return '<tr><td>' + h.d + '</td><td>' + h.m + '</td><td>' + h.avg + '점</td><td class="' + (h.pass ? 'ok' : 'no') + '">' + (h.pass ? '합격' : '불합격') + '</td></tr>';
+      }).join('') + '</table>' : '') +
+      '<details class="cbt-import"><summary>내 문제 불러오기 (JSON)</summary><p>가지고 있는 문제를 같은 형식의 JSON 배열로 넣으면 함께 출제됩니다. 이 브라우저에만 저장됩니다.</p>' +
+      '<pre>[{"id":"my-1","s":3,"topic":"정규화","q":"문제","o":["보기1","보기2","보기3","보기4"],"a":0,"e":"해설"}]</pre>' +
+      '<input type="file" id="cbt-file" accept=".json,application/json"> <button type="button" id="cbt-clear">불러온 문제 지우기</button><p class="cbt-msg" aria-live="polite"></p></details>';
+    panel.querySelectorAll('.cm').forEach(function (b) { b.addEventListener('click', function () { start(b.dataset.m); }); });
+    panel.querySelectorAll('.cs').forEach(function (b) { b.addEventListener('click', function () { start('sub', +b.dataset.s); }); });
+    panel.querySelectorAll('.ce').forEach(function (b) { b.addEventListener('click', function () { start('exam', b.dataset.d); }); });
+    panel.querySelectorAll('[data-src]').forEach(function (b) { b.addEventListener('click', function () { save(LS.src, b.dataset.src); home(); }); });
+    var msg = panel.querySelector('.cbt-msg');
+    panel.querySelector('#cbt-file').addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var arr = JSON.parse(r.result); if (!Array.isArray(arr)) throw new Error('배열이 아닙니다');
+          var ok = arr.filter(valid).map(function (x, i) { x.id = x.id || ('my-' + Date.now() + '-' + i); x.mine = true; return x; });
+          save(LS.mine, load(LS.mine, []).concat(ok));
+          msg.textContent = ok.length + '문제를 불러왔습니다' + (arr.length - ok.length ? ' (형식이 맞지 않는 ' + (arr.length - ok.length) + '개는 건너뜀)' : '') + '.';
+          setTimeout(home, 1200);
+        } catch (err) { msg.textContent = 'JSON을 읽지 못했습니다: ' + err.message; }
+      };
+      r.readAsText(f);
+    });
+    panel.querySelector('#cbt-clear').addEventListener('click', function () { save(LS.mine, []); msg.textContent = '불러온 문제를 지웠습니다.'; setTimeout(home, 800); });
+  }
+
+  /* ---------- 출제 ---------- */
+  function pick(list, n) { return shuffle(list).slice(0, n); }
+  function start(mode, sub) {
+    var B = bank(), groups = [], instant = true, minutes = 0, label;
+    function of(ss) { return B.filter(function (x) { return ss.indexOf(x.s) > -1; }); }
+    if (mode === 'cur') {
+      instant = false; minutes = 150; label = '실전 · 현행 5과목';
+      groups = [1, 2, 3, 4, 5].map(function (s) { return { name: s + '과목 ' + SUBJ[s], qs: pick(of([s]), 20) }; });
+    } else if (mode === 'new27') {
+      instant = false; minutes = 120; label = '실전 · 2027년형 4과목';
+      groups = [{ name: '1과목 소프트웨어 개발', qs: pick(of([1, 2]), 20) }, { name: '2과목 데이터베이스 구축', qs: pick(of([3]), 20) },
+        { name: '3과목 프로그래밍 언어 활용', qs: pick(of([4]), 20) }, { name: '4과목 정보시스템 구축관리', qs: pick(of([5]), 20) }];
+    } else if (mode === 'exam') {
+      instant = false; minutes = 150; label = '기출 ' + sub.replace(/-/g, '.');
+      var EQ = allQ().filter(function (x) { return x.exam === sub; }).sort(function (a, b) { return a.n - b.n; });
+      var names = EQ.length && EQ[0].old ? OLD_SUBJ : SUBJ;
+      groups = [1, 2, 3, 4, 5].map(function (s) { return { name: s + '과목 ' + names[s], qs: EQ.filter(function (x) { return x.s === s; }) }; });
+    } else if (mode === 'sub') {
+      label = sub + '과목 ' + SUBJ[sub] + ' 연습'; groups = [{ name: SUBJ[sub], qs: pick(of([sub]), 20) }];
+    } else if (mode === 'quick') {
+      label = '빠른 10문제'; groups = [{ name: '전 과목', qs: pick(B, 10) }];
+    } else {
+      var m = byId(); label = '오답 노트';
+      groups = [{ name: '오답', qs: shuffle(load(LS.wrong, []).map(function (id) { return m[id]; }).filter(Boolean)) }];
+    }
+    groups = groups.filter(function (g) { return g.qs.length; });
+    var items = [];
+    groups.forEach(function (g, gi) { g.qs.forEach(function (q) { items.push({ q: q, g: gi, ans: -1, checked: false }); }); });
+    if (!items.length) return;
+    state = { mode: mode, arg: sub, label: label, groups: groups, items: items, cur: 0, instant: instant, end: minutes ? Date.now() + minutes * 60000 : 0, started: Date.now(), submitArmed: false };
+    render();
+    if (minutes) { stopTimer(); timer = setInterval(tick, 1000); tick(); }
+    window.scrollTo(0, 0);
+  }
+  function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+  function tick() {
+    var el = panel.querySelector('.cbt-time'); if (!state || !el) return;
+    var left = Math.max(0, state.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+    el.textContent = '남은 시간 ' + m + ':' + (s < 10 ? '0' : '') + s;
+    el.classList.toggle('low', left < 10 * 60000);
+    if (left <= 0) { stopTimer(); finish(true); }
+  }
+
+  /* ---------- 문제 화면 ---------- */
+  function topicLink(t) {
+    var c = [].filter.call(document.querySelectorAll('.card'), function (c) { return t && c.dataset.title && c.dataset.title.indexOf(t) === 0; })[0];
+    return c ? '<a href="#' + c.id + '" class="cbt-topic">관련 차시: ' + c.dataset.title + ' →</a>' : '';
+  }
+  function render() {
+    var st = state, it = st.items[st.cur], q = it.q, n = st.items.length;
+    var done = st.items.filter(function (x) { return x.ans > -1; }).length;
+    var reveal = st.instant && it.checked;
+    panel.innerHTML =
+      '<div class="cbt-bar"><b>' + st.label + '</b><span class="cbt-prog">' + done + ' / ' + n + ' 답함</span>' + (st.end ? '<span class="cbt-time"></span>' : '') +
+      '<button type="button" class="cbt-quit">그만하기</button>' + (st.instant ? '' : '<button type="button" class="cbt-submit">' + (st.submitArmed ? '정말 제출할까요? 한 번 더 누르면 채점' : '답안 제출') + '</button>') + '</div>' +
+      '<div class="cbt-body"><article class="cbt-q">' +
+      '<div class="cbt-qmeta">' + st.groups[it.g].name + ' · <b>' + (st.cur + 1) + '번</b>' + (q.mine ? ' · 내 문제' : '') + (q.exam ? ' · 기출 ' + q.exam.replace(/-/g, '.') + ' ' + q.n + '번' : '') + '</div>' +
+      '<div class="cbt-qtext">' + q.q + '</div>' + (q.code ? '<pre class="cbt-code">' + esc(q.code) + '</pre>' : '') + (q.img ? [].concat(q.img).map(function (u) { return '<img class="cbt-img" src="' + u + '" alt="문제 그림">'; }).join('') : '') +
+      '<div class="cbt-opts" role="radiogroup" aria-label="보기">' + q.o.map(function (o, k) {
+        var cls = 'opt' + (it.ans === k ? ' sel' : '') + (reveal && k === q.a ? ' right' : '') + (reveal && it.ans === k && k !== q.a ? ' wrong' : '');
+        return '<button type="button" role="radio" aria-checked="' + (it.ans === k) + '" class="' + cls + '" data-k="' + k + '"' + (reveal ? ' disabled' : '') + '><span class="on">' + NUM[k] + '</span><span>' + o + '</span></button>';
+      }).join('') + '</div>' +
+      (reveal ? '<div class="cbt-exp ' + (it.ans === q.a ? 'ok' : 'no') + '"><b>' + (it.ans === q.a ? '정답입니다' : '틀렸습니다 · 정답 ' + NUM[q.a]) + '</b><p>' + q.e + '</p>' + topicLink(q.topic) + '</div>' : '') +
+      '<div class="cbt-nav"><button type="button" class="cbt-prev"' + (st.cur ? '' : ' disabled') + '>◀ 이전</button>' +
+      (st.cur < n - 1 ? '<button type="button" class="cbt-next primary">다음 ▶</button>' : (st.instant ? '<button type="button" class="cbt-fin primary">결과 보기</button>' : '')) + '</div>' +
+      '</article><aside class="cbt-omr" aria-label="답안지">' + st.groups.map(function (g, gi) {
+        return '<div class="omr-g"><div class="omr-h">' + g.name + '</div><div class="omr-grid">' + st.items.map(function (x, i) {
+          if (x.g !== gi) return '';
+          var c = 'omr' + (i === st.cur ? ' cur' : '') + (x.ans > -1 ? ' ans' : '') + (st.instant && x.checked ? (x.ans === x.q.a ? ' ok' : ' no') : '');
+          return '<button type="button" class="' + c + '" data-i="' + i + '" aria-label="' + (i + 1) + '번">' + (i + 1) + '</button>';
+        }).join('') + '</div></div>';
+      }).join('') + '</aside></div>';
+    if (st.end) tick();
+    panel.querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { choose(+b.dataset.k); }); });
+    panel.querySelectorAll('.omr').forEach(function (b) { b.addEventListener('click', function () { st.cur = +b.dataset.i; st.submitArmed = false; render(); }); });
+    var on = function (sel, f) { var e = panel.querySelector(sel); if (e) e.addEventListener('click', f); };
+    on('.cbt-prev', function () { st.cur--; st.submitArmed = false; render(); });
+    on('.cbt-next', function () { st.cur++; st.submitArmed = false; render(); });
+    on('.cbt-fin', function () { finish(false); });
+    on('.cbt-quit', home);
+    on('.cbt-submit', function () { if (st.submitArmed) finish(false); else { st.submitArmed = true; render(); } });
+    var cur = panel.querySelector('.omr.cur'); if (cur && cur.scrollIntoView && window.innerWidth > 820) cur.scrollIntoView({ block: 'nearest' });
+  }
+  function choose(k) {
+    var it = state.items[state.cur];
+    if (state.instant && it.checked) return;
+    it.ans = k;
+    if (state.instant) { it.checked = true; record([it]); }
+    else if (state.cur < state.items.length - 1) { render(); setTimeout(function () { if (state && state.items[state.cur] === it) { state.cur++; render(); } }, 250); return; }
+    render();
+  }
+  function record(list) {
+    var w = load(LS.wrong, []);
+    list.forEach(function (it) {
+      var id = it.q.id, i = w.indexOf(id);
+      if (it.ans === it.q.a) { if (i > -1) w.splice(i, 1); } else if (i < 0) w.push(id);
+    });
+    save(LS.wrong, w);
+  }
+
+  /* ---------- 결과 ---------- */
+  function finish(timeout) {
+    stopTimer();
+    var st = state; if (!st) return;
+    if (!st.instant) record(st.items);
+    var per = st.groups.map(function (g, gi) {
+      var its = st.items.filter(function (x) { return x.g === gi; }), c = its.filter(function (x) { return x.ans === x.q.a; }).length;
+      return { name: g.name, n: its.length, c: c, score: Math.round(c / its.length * 100) };
+    });
+    var tot = st.items.length, cor = st.items.filter(function (x) { return x.ans === x.q.a; }).length;
+    var avg = Math.round(per.reduce(function (a, p) { return a + p.score; }, 0) / per.length);
+    var exam = !st.instant, pass = per.every(function (p) { return p.score >= 40; }) && avg >= 60;
+    var mins = Math.round((Date.now() - st.started) / 60000);
+    if (exam) {
+      var h = load(LS.hist, []); var d = new Date();
+      h.unshift({ d: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2), m: st.label.replace('실전 · ', ''), avg: avg, pass: pass });
+      save(LS.hist, h.slice(0, 20));
+    }
+    panel.innerHTML =
+      '<div class="cbt-res ' + (exam ? (pass ? 'pass' : 'fail') : '') + '"><div class="res-top"><div><small>' + st.label + (timeout ? ' · 시간 종료' : '') + ' · ' + mins + '분</small>' +
+      '<h2>' + (exam ? (pass ? '합격' : '불합격') : '결과') + '</h2><p>' + tot + '문제 중 <b>' + cor + '</b>개 정답 · 평균 <b>' + avg + '점</b></p></div>' +
+      '<div class="res-btns"><button type="button" class="primary res-again">같은 형식 다시</button><button type="button" class="res-home">처음 화면</button></div></div>' +
+      (per.length > 1 || exam ? '<div class="res-bars">' + per.map(function (p) {
+        return '<div class="rb-row"><span class="rb-n">' + p.name + '</span><div class="rb-track"><i style="width:' + p.score + '%" class="' + (p.score < 40 ? 'low' : '') + '"></i><b class="rb-40" title="과락선 40점"></b></div><span class="rb-s">' + p.score + '점' + (p.score < 40 ? ' 과락' : '') + '</span></div>';
+      }).join('') + '</div>' : '') + '</div>' +
+      '<div class="res-filter"><label><input type="checkbox" id="res-wrong" checked> 틀린 문제만 보기</label></div><ol class="res-list">' +
+      st.items.map(function (x, i) {
+        var ok = x.ans === x.q.a;
+        return '<li class="' + (ok ? 'ok' : 'no') + '"><div class="rl-q"><b>' + (i + 1) + '.</b> ' + x.q.q + '</div>' + (x.q.code ? '<pre class="cbt-code">' + esc(x.q.code) + '</pre>' : '') + (x.q.img ? [].concat(x.q.img).map(function (u) { return '<img class="cbt-img" src="' + u + '" alt="문제 그림" loading="lazy">'; }).join('') : '') +
+          '<div class="rl-a">내 답 <b>' + (x.ans > -1 ? NUM[x.ans] + ' ' + x.q.o[x.ans] : '안 씀') + '</b>' + (ok ? '' : ' · 정답 <b class="r">' + NUM[x.q.a] + ' ' + x.q.o[x.q.a] + '</b>') + '</div>' +
+          '<p class="rl-e">' + x.q.e + '</p>' + topicLink(x.q.topic) + '</li>';
+      }).join('') + '</ol>';
+    var list = panel.querySelector('.res-list'), cb = panel.querySelector('#res-wrong');
+    function f() { list.classList.toggle('only-wrong', cb.checked); }
+    cb.addEventListener('change', f); f();
+    var mode = st.mode, sub = st.arg;
+    panel.querySelector('.res-again').addEventListener('click', function () { start(mode, sub); });
+    panel.querySelector('.res-home').addEventListener('click', home);
+    window.scrollTo(0, 0);
+  }
+
+  panel.addEventListener('click', function (e) {
+    var a = e.target.closest('a.cbt-topic'); if (!a) return;
+    close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!state || panel.hidden || e.target.tagName === 'INPUT') return;
+    var k = '1234'.indexOf(e.key);
+    if (k > -1 && panel.querySelector('.opt')) choose(k);
+    if (e.key === 'ArrowRight' && state.cur < state.items.length - 1) { state.cur++; render(); }
+    if (e.key === 'ArrowLeft' && state.cur > 0) { state.cur--; render(); }
+  });
+
+  if (location.hash === '#cbt') open();
+})();

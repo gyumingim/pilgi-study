@@ -1,0 +1,225 @@
+<div class="card"><h3>개발환경 · 서버 프레임워크 · 배치</h3>
+<p><b>개발환경 구축</b>: 목표 시스템 환경을 분석해 하드웨어·소프트웨어 도구를 고르고 설치·설정하는 일</p>
+<ul>
+<li>하드웨어: 클라이언트(PC·모바일), 서버(<span class="k">웹서버, WAS, DB서버</span>, 파일서버)</li>
+<li>시스템 SW: 운영체제, JVM, 웹서버·WAS 소프트웨어, DBMS</li>
+<li>개발 SW: 요구사항 관리, 설계·모델링, 구현(<b>IDE</b>: Eclipse, IntelliJ, Visual Studio, VS Code), 테스트, 형상 관리(Git, SVN), <b>빌드 도구</b></li>
+</ul>
+<div class="tbl"><table>
+<tr><th>빌드 도구</th><th>특징</th></tr>
+<tr><td>Ant</td><td>오래된 Java 빌드 도구, XML(build.xml), 규칙이 적어 자유롭지만 의존성 관리 약함</td></tr>
+<tr><td><span class="k">Maven</span></td><td>pom.xml, <b>의존성(라이브러리) 자동 관리</b>, 중앙 저장소</td></tr>
+<tr><td><span class="k">Gradle</span></td><td>Groovy·Kotlin 스크립트, 빠른 증분 빌드, 안드로이드 기본 빌드 도구</td></tr>
+<tr><td>Jenkins</td><td>빌드·테스트·배포를 자동 반복하는 <b>CI</b>(지속적 통합) 서버</td></tr>
+</table></div>
+<p><b>프레임워크</b>: 자주 쓰는 구조를 미리 만들어 둔 <span class="k">반제품</span> 골격. 특징 <span class="k">모듈화, 재사용성, 확장성, 제어의 역흐름(IoC)</span></p>
+<p>서버 개발 프레임워크: <b>Spring</b>(Java, 전자정부 표준프레임워크의 기반), <b>Django·Flask</b>(Python), <b>Express</b>(Node.js), Ruby on Rails(Ruby), Laravel·CodeIgniter(PHP), ASP.NET(C#). 대부분 <b>MVC</b>(Model·View·Controller) 구조</p>
+<p>Spring 핵심: <span class="k">DI</span>(의존성 주입: 쓸 객체를 직접 new 하지 않고 컨테이너가 넣어 줌), <b>AOP</b>(관점 지향: 로깅·보안·트랜잭션 같은 공통 기능을 핵심 로직에서 떼어 따로 모듈화), <b>POJO</b>(평범한 자바 객체), IoC 컨테이너</p>
+<p><b>배치 스케줄러</b>: <span class="k">Spring Batch</span>(대용량 처리, Job·Step), <span class="k">Quartz</span>(Java 스케줄러, Job·Trigger), <span class="k">cron</span>(리눅스 crontab)</p>
+<pre><code># crontab 형식: 분 시 일 월 요일 명령
+0 2 * * *   /home/app/backup.sh    # 매일 02:00
+*/10 * * * * /home/app/check.sh    # 10분마다</code></pre>
+<div class="tip"><b>함정</b> 라이브러리는 <b>내 코드가 호출</b>하고, 프레임워크는 <b>프레임워크가 내 코드를 호출</b>한다 (제어의 역흐름).</div>
+</div>
+
+<div class="card"><h3>서버 보안 취약점 · API</h3>
+<p><b>보안 취약성 식별</b>: 서버 프로그램의 보안 약점을 코드·실행 단계에서 찾아 없애는 일 (보안 약점 7가지 유형은 4과목 '시큐어 코딩' 참고)</p>
+<ul>
+<li><span class="k">정적 분석</span>: 실행하지 않고 소스 코드 검사 (코드 리뷰, 분석 도구)</li>
+<li><span class="k">동적 분석</span>: 실행하면서 입력·응답 관찰 (모의 해킹, 퍼징 = 무작위·비정상 입력을 대량으로 넣어 오류·취약점 찾기)</li>
+<li>참고 목록: <b>OWASP Top 10</b>(웹 취약점 10대), <b>CWE</b>(약점 분류 목록), <b>CVE</b>(공개된 취약점 고유 번호)</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>약점</th><th>대책</th></tr>
+<tr><td>SQL 삽입</td><td>입력값 검증, <span class="k">PreparedStatement</span>(바인딩 변수) 사용</td></tr>
+<tr><td>XSS</td><td>&lt; &gt; 등 HTML 특수문자 변환(인코딩), 스크립트 필터링</td></tr>
+<tr><td>경로 조작·OS 명령 삽입</td><td>../ 같은 경로 문자 제거, 허용 목록(화이트리스트)</td></tr>
+<tr><td>위험한 파일 업로드</td><td>확장자·크기 제한, 실행 권한 제거</td></tr>
+<tr><td>에러 메시지 노출</td><td>사용자에겐 일반 메시지만, 상세 내용은 로그로</td></tr>
+</table></div>
+<p><b>API</b>(Application Programming Interface): 운영체제·라이브러리·서비스의 기능을 다른 프로그램이 쓰도록 정한 <b>호출 규칙</b>. 예: Windows API, Java API, Web API, <b>Open API</b>(공개 API, 보통 <b>API 키</b>로 인증)</p>
+<p><b>REST API</b>: 자원(URI) + 행위(HTTP 메서드) + 표현(JSON·XML). 서버가 상태를 기억하지 않음(<b>Stateless</b>)</p>
+<div class="tbl"><table>
+<tr><th>메서드</th><td>GET 조회 · POST 생성 · PUT 전체 수정 · PATCH 일부 수정 · DELETE 삭제</td></tr>
+<tr><th>상태 코드</th><td>2xx 성공(200 OK, 201 Created) · 3xx 이동 · 4xx 클라이언트 오류(400, 401 인증 필요, 403 금지, <b>404 없음</b>) · 5xx 서버 오류(500)</td></tr>
+</table></div>
+<p>서버 구현 객체: <span class="k">DAO</span>(DB 접근 전담) · <span class="k">DTO</span>(계층 간 데이터 전달, getter·setter) · <span class="k">VO</span>(값 자체, 읽기 전용)</p>
+</div>
+
+<div class="card"><h3>데이터 타입 · 변수</h3>
+<div class="tbl"><table>
+<tr><th>분류</th><th>C</th><th>Java</th><th>Python</th></tr>
+<tr><td>정수</td><td>short 2, <b>int 4</b>, long</td><td>byte 1, short 2, int 4, <b>long 8</b></td><td>int (크기 제한 없음)</td></tr>
+<tr><td>실수</td><td>float 4, <b>double 8</b></td><td>float 4, double 8</td><td>float</td></tr>
+<tr><td>문자</td><td><b>char 1</b></td><td><b>char 2</b> (유니코드)</td><td>str (문자 1개도 문자열)</td></tr>
+<tr><td>논리</td><td>전통적으로 없음 (0 거짓, 나머지 참; C99 부터 _Bool·stdbool.h)</td><td>boolean (true/false)</td><td>bool (True/False)</td></tr>
+</table></div>
+<p>단위: 바이트. Java 기본형 8개 외(String, 배열, 클래스)는 <b>참조형</b></p>
+<p><b>형 변환</b>: 자동(묵시적, 작은 형 → 큰 형) / 강제(명시적, <code>(int)3.9</code> → 3, 소수점 <b>버림</b>)</p>
+<pre><code>int i = 7 / 2;        // 3
+double x = 7 / 2;     // 3.0  (정수끼리 먼저 나눔)
+double y = 7 / 2.0;   // 3.5
+char ch = 'A' + 2;    // 'C' (코드값 67)</code></pre>
+<p><b>변수 이름 규칙</b>: 영문자·숫자·밑줄(_) 사용, <span class="k">숫자로 시작 불가</span>, <b>예약어 불가</b>(int, class, if…), 공백 불가, 대소문자 구분(<code>sum</code> ≠ <code>Sum</code>). Java 는 $ 도 허용</p>
+<p><b>범위</b>: 전역(함수 밖, 어디서나) / 지역(블록 안). 이름이 같으면 <b>지역 변수가 우선</b></p>
+<p><b>C 기억 클래스</b>: auto(기본 지역) · register(CPU 레지스터) · <span class="k">static</span>(값을 프로그램 끝까지 유지) · extern(다른 파일의 전역)</p>
+<pre><code>void f(void) { static int c = 0; int d = 0; c++; d++; printf("%d %d\n", c, d); }
+f(); f(); f();   // 1 1 / 2 1 / 3 1</code></pre>
+<p>상수: C <code>const</code>·<code>#define</code>, Java <code>final</code>, Python 은 대문자 이름 관례</p>
+</div>
+
+<div class="card"><h3>언어 특성 · 번역 방식</h3>
+<div class="tbl"><table>
+<tr><th></th><th>컴파일러</th><th>인터프리터</th></tr>
+<tr><td>번역</td><td>전체를 한 번에</td><td>한 줄씩 해석하며 실행</td></tr>
+<tr><td>목적 코드</td><td>만듦</td><td>만들지 않음</td></tr>
+<tr><td>실행 속도</td><td>빠름</td><td>느림 (대신 수정·디버깅 편함)</td></tr>
+<tr><td>언어</td><td>C, C++, FORTRAN, COBOL</td><td>Python, JavaScript, BASIC, 쉘</td></tr>
+</table></div>
+<p>Java: 컴파일 → <span class="k">바이트코드</span>(.class) → <b>JVM</b>이 실행 (인터프리터 + JIT 컴파일)</p>
+<div class="order">원시 코드 → 컴파일러 → 목적 코드 → 링커 → 실행 파일 → 로더 → 메모리</div>
+<ul>
+<li><b>절차적</b>: 명령을 순서대로, 함수(프로시저) 단위, 구조적(순차·선택·반복), <b>하향식</b>. 실행 빠름, 큰 프로그램 유지보수 어려움</li>
+<li><b>객체지향</b>: 데이터 + 기능을 객체로. <span class="k">캡슐화, 상속, 다형성, 추상화, 정보 은닉</span> → 재사용·유지보수 쉬움</li>
+<li><b>스크립트</b>: 소스를 그대로 인터프리터가 실행. 서버 측(PHP, JSP, ASP, Python) / 클라이언트 측(<b>JavaScript</b>) / 쉘(Bash)</li>
+<li><b>선언형</b>: "어떻게"가 아니라 "<b>무엇을</b>" 적음. 함수형(LISP, Haskell), 논리형(Prolog), SQL·HTML 도 선언형으로 분류</li>
+</ul>
+<div class="tip"><b>함정</b> 명령형 = 절차적 + 객체지향 (선언형의 반대). JavaScript 는 Java 와 다른 언어이며, 클래스 대신 <b>프로토타입</b>으로 상속하는 스크립트 언어.</div>
+</div>
+
+<div class="card"><h3>표준 라이브러리 · 함수 원형</h3>
+<p><b>라이브러리</b>: 자주 쓰는 함수·클래스를 모아 둔 것. <b>모듈</b>(파일 하나) &lt; <b>패키지</b>(모듈 묶음) &lt; 라이브러리</p>
+<div class="tbl"><table>
+<tr><th>C 헤더</th><th>대표 함수</th></tr>
+<tr><td>stdio.h</td><td>printf, scanf, fopen, fclose, getchar, puts</td></tr>
+<tr><td>stdlib.h</td><td>malloc, free, <b>atoi</b>(문자열→정수), rand, exit</td></tr>
+<tr><td>string.h</td><td><b>strlen</b>(길이, 널 제외), strcpy(복사), strcat(이어붙임), strcmp(비교, 같으면 0)</td></tr>
+<tr><td>math.h</td><td>sqrt, pow, fabs, ceil(올림), floor(내림)</td></tr>
+</table></div>
+<p><b>Java</b>: <code>java.lang</code>(String, Math, System — <b>import 없이 자동</b>) · <code>java.util</code>(Scanner, ArrayList, HashMap) · <code>java.io</code>(파일 입출력) · <code>java.net</code>(네트워크)</p>
+<p><b>Python</b>: <code>import math</code>, <code>from math import sqrt</code>, <code>import numpy as np</code>. 표준: math, random, datetime, os, sys, re(정규식), json</p>
+<p><b>함수 원형(프로토타입)</b>: C에서 함수를 쓰기 전에 <span class="k">반환형·이름·매개변수 형</span>만 미리 알리는 선언. 몸체 없이 세미콜론으로 끝남. 헤더 파일 = 원형 모음</p>
+<pre><code>#include &lt;stdio.h&gt;
+int add(int a, int b);     // 원형 (int add(int, int); 도 가능)
+int main(void) { printf("%d", add(3, 4)); }   // 7
+int add(int a, int b) { return a + b; }       // 정의는 아래에</code></pre>
+<div class="tip"><b>함정</b> '프로토타입'은 문맥마다 뜻이 다르다: C 함수 원형 / 견본을 빨리 만들어 요구사항을 확인하는 <b>프로토타입(시제품)</b> / JavaScript 의 <b>prototype</b> 객체 상속.</div>
+</div>
+
+<div class="card"><h3>입출력 · 예외 처리</h3>
+<div class="tbl"><table>
+<tr><th></th><th>출력</th><th>입력</th></tr>
+<tr><td>C</td><td>printf, puts, putchar</td><td>scanf("%d", <b>&amp;a</b>), getchar, fgets</td></tr>
+<tr><td>Java</td><td>System.out.print / println / printf</td><td>Scanner sc = new Scanner(System.in); sc.nextInt()</td></tr>
+<tr><td>Python</td><td>print(값, sep=' ', end='\n')</td><td>input() → 항상 <b>문자열</b>, int(input())</td></tr>
+</table></div>
+<pre><code>printf("[%6.2f][%-5s][%04d]", 2.5, "ab", 42);  // [  2.50][ab   ][0042]
+print("a", "b", sep="-", end="!")              # a-b!</code></pre>
+<p>파일: C <code>fopen("a.txt", "r")</code> 모드 r 읽기·w 쓰기(덮어씀)·a 추가 / Python <code>with open(...) as f:</code> → 블록이 끝나면 자동 닫힘</p>
+<p><b>예외 처리</b>: 실행 중 생긴 예외(0으로 나누기, 범위 밖 인덱스 등)를 잡아 프로그램이 멈추지 않게 대처. C 는 예외 구문이 없어 반환값으로 확인</p>
+<ul>
+<li>Java: <code>try – catch – finally</code>, <code>throw</code>(예외 발생시킴), <code>throws</code>(호출한 쪽에 떠넘김 선언)</li>
+<li>Java <b>Checked</b>(컴파일 때 처리 강제: IOException, SQLException) / <b>Unchecked</b>(RuntimeException 계열: NullPointer, ArrayIndexOutOfBounds, Arithmetic, NumberFormat)</li>
+<li>Python: <code>try – except – else – finally</code>, <code>raise</code>. ZeroDivisionError, ValueError, IndexError, KeyError, TypeError</li>
+</ul>
+<pre><code>def div(a, b):
+    try:    r = a // b
+    except ZeroDivisionError: print("E", end=""); return -1
+    else:   print("O", end=""); return r      # 예외 없을 때만
+    finally: print("F", end="")               # 항상
+print(div(7, 2))   # OF3
+print(div(1, 0))   # EF-1</code></pre>
+</div>
+
+<div class="card"><h3>운영체제 종류 · 환경변수</h3>
+<ul>
+<li><b>Windows</b>(MS): GUI, 선점형 멀티태스킹, <b>PnP</b>(자동 장치 인식), 개인용 중심</li>
+<li><b>UNIX</b>(AT&amp;T 벨 연구소): 대부분 <span class="k">C 언어</span>로 작성 → 이식성 높음, <b>다중 사용자·다중 작업</b>, 트리 구조 파일 시스템, 서버용</li>
+<li><b>Linux</b>(리누스 토르발스): UNIX 호환, <span class="k">오픈 소스</span>. 배포판: Ubuntu, Debian, Red Hat, Rocky</li>
+<li>macOS: UNIX(BSD) 기반 / <b>Android</b>: 리눅스 커널 기반, 오픈 소스 / iOS: 애플, 폐쇄형</li>
+</ul>
+<p>운영 방식 발달: <span class="order">일괄 처리(1세대) → 다중 프로그래밍·다중 처리·시분할·실시간(2세대) → 다중 모드(3세대) → 분산 처리(4세대)</span></p>
+<p><b>환경변수</b>: 운영체제와 프로그램이 참고하는 <span class="k">이름=값</span> 설정. 부모 프로세스에서 <b>자식 프로세스로 물려짐</b></p>
+<div class="tbl"><table>
+<tr><th></th><th>Linux / UNIX</th><th>Windows</th></tr>
+<tr><td>대표 변수</td><td>PATH, HOME, USER, SHELL, PWD, LANG</td><td>PATH, USERPROFILE, TEMP, SystemRoot</td></tr>
+<tr><td>값 보기</td><td><code>echo $PATH</code>, <code>env</code>, <code>printenv</code>, <code>set</code></td><td><code>echo %PATH%</code>, <code>set</code></td></tr>
+<tr><td>설정</td><td><code>export NAME=값</code> (영구: ~/.bashrc, /etc/profile)</td><td><code>set</code>(현재 창), <code>setx</code>(영구)</td></tr>
+<tr><td>PATH 구분자</td><td>콜론 <code>:</code></td><td>세미콜론 <code>;</code></td></tr>
+</table></div>
+<p><span class="k">PATH</span> = 명령을 입력했을 때 실행 파일을 찾아보는 폴더 목록. Java 개발: JAVA_HOME, CLASSPATH</p>
+<div class="tip"><b>함정</b> <code>export</code> 없이 만든 쉘 변수는 자식 프로세스에 전달되지 않는다. <code>env</code>/<code>printenv</code> 는 환경변수만, <code>set</code> 은 쉘 변수까지 보여 준다.</div>
+</div>
+
+<div class="card"><h3>쉘 스크립트 (Bash)</h3>
+<p><b>쉘</b>: 사용자 명령을 해석해 커널에 전달하는 <span class="k">명령어 해석기</span>. 종류 sh(본 쉘), <b>bash</b>, csh, ksh, zsh</p>
+<p>첫 줄 <code>#!/bin/bash</code>(셔뱅) · 실행: <code>chmod +x a.sh</code> 후 <code>./a.sh</code> · 주석 <code>#</code></p>
+<pre><code>#!/bin/bash
+name="kim"                # = 앞뒤에 공백 금지
+echo "hi $name"           # hi kim   (큰따옴표: 변수 치환)
+echo 'hi $name'           # hi $name (작은따옴표: 그대로)
+if [ "$1" -gt 5 ]; then echo "big"
+elif [ "$1" -eq 5 ]; then echo "five"
+else echo "small"; fi
+sum=0
+for i in 1 2 3 4; do sum=$((sum + i)); done
+echo "sum=$sum"           # sum=10
+echo "$# $1"              # 인자 개수, 첫 인자
+case "$2" in start) echo S;; stop) echo T;; *) echo U;; esac</code></pre>
+<p><code>./a.sh 7 stop</code> → big / sum=10 / 2 7 / T</p>
+<div class="tbl"><table>
+<tr><th>특수 변수</th><td><code>$0</code> 스크립트 이름 · <code>$1~$9</code> 인자 · <code>$#</code> 인자 개수 · <code>$@</code> 모든 인자 · <code>$?</code> 직전 명령 종료 상태(<b>0 = 성공</b>)</td></tr>
+<tr><th>숫자 비교</th><td><code>-eq</code> 같음 · <code>-ne</code> 다름 · <code>-gt</code> 큼 · <code>-ge</code> 크거나 같음 · <code>-lt</code> 작음 · <code>-le</code></td></tr>
+<tr><th>문자열·파일</th><td><code>=</code> <code>!=</code> · <code>-z</code> 빈 문자열 · <code>-f</code> 파일 있음 · <code>-d</code> 디렉터리 있음</td></tr>
+<tr><th>끝맺음</th><td>if … <b>fi</b> · case … <b>esac</b> · for/while … do … <b>done</b></td></tr>
+</table></div>
+<p>산술 <code>$((a+b))</code> · 명령 치환 <code>$(date)</code> · 파이프 <code>|</code> · 리다이렉션 <code>&gt;</code>(덮어쓰기) <code>&gt;&gt;</code>(추가)</p>
+<div class="tip"><b>함정</b> <code>[ $a -gt 5 ]</code> 의 대괄호 안쪽에 공백이 꼭 있어야 하고, 숫자 비교에 <code>&gt;</code> 를 쓰면 리다이렉션이 된다.</div>
+</div>
+
+<div class="card"><h3>인터넷 구성 · 웹서버 · WAS</h3>
+<p><b>인터넷</b>: <span class="k">TCP/IP</span> 프로토콜로 전 세계 네트워크를 연결한 통신망. 시작은 미 국방성 <b>ARPANET</b></p>
+<ul>
+<li>호스트(클라이언트·서버), <b>라우터</b>(경로 선택), <b>게이트웨이</b>(서로 다른 네트워크·프로토콜 연결), ISP(인터넷 서비스 제공자)</li>
+<li><span class="k">DNS</span>: 도메인 이름 → IP 주소 변환 (www.example.co.kr)</li>
+<li>URL: <code>프로토콜://호스트:포트/경로?쿼리</code> 예 <code>https://shop.kr:443/item?id=7</code></li>
+<li>규모: LAN(건물) &lt; MAN(도시) &lt; WAN(국가·대륙). 인트라넷(기업 내부용 인터넷)</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>망 형태</th><th>특징</th></tr>
+<tr><td>성형(Star)</td><td>중앙 노드에 모두 연결. 중앙 고장 = 전체 마비</td></tr>
+<tr><td>버스(Bus)</td><td>한 회선에 여러 노드. 노드 추가 쉬움</td></tr>
+<tr><td>링(Ring)</td><td>고리 모양, 이웃과 연결</td></tr>
+<tr><td>계층(Tree)</td><td>트리 모양으로 분산</td></tr>
+<tr><td>망형(Mesh)</td><td>모든 노드끼리 연결. 회선 <span class="k">n(n−1)/2</span>, 노드당 포트 n−1. 신뢰성 높음</td></tr>
+</table></div>
+<p><b>웹서버</b>: HTTP 요청을 받아 <span class="k">정적 콘텐츠</span>(HTML, 이미지, CSS) 응답. <b>Apache HTTP Server, Nginx, IIS</b>(Microsoft)</p>
+<p><b>WAS</b>: DB 조회·업무 로직이 필요한 <span class="k">동적 콘텐츠</span> 처리. <b>Tomcat</b>, JEUS, WebLogic, WebSphere, JBoss(WildFly)</p>
+<div class="order">브라우저 → 웹서버(정적) → WAS(동적) → DB서버</div>
+<div class="tip"><b>함정</b> Apache(웹서버)와 Tomcat(WAS)을 바꿔 묻는 문제가 잦다. 웹서버와 WAS를 나누면 부하 분산·보안에 유리하다.</div>
+</div>
+
+<div class="card"><h3>DB서버 · 패키지 관리</h3>
+<p><b>DB서버</b>: DBMS 를 설치해 데이터 저장·조회 요청을 처리하는 서버</p>
+<div class="tbl"><table>
+<tr><th>DBMS</th><th>특징</th><th>기본 포트</th></tr>
+<tr><td>Oracle</td><td>상용, 대형 시스템</td><td>1521</td></tr>
+<tr><td>MS-SQL Server</td><td>Microsoft 상용</td><td>1433</td></tr>
+<tr><td>MySQL</td><td>오픈 소스(현재 Oracle 소유)</td><td>3306</td></tr>
+<tr><td>MariaDB</td><td>MySQL 에서 갈라진 오픈 소스</td><td>3306</td></tr>
+<tr><td>PostgreSQL</td><td>오픈 소스 객체-관계형</td><td>5432</td></tr>
+<tr><td>SQLite</td><td>서버 없이 <b>파일 하나</b>로 동작 (임베디드·모바일)</td><td>—</td></tr>
+</table></div>
+<p>NoSQL: MongoDB(문서), Redis(키-값, 메모리), Cassandra(컬럼). 연결 표준: <b>ODBC</b>(언어 무관), <b>JDBC</b>(Java)</p>
+<p>DBMS 선정 고려: <span class="k">가용성, 성능, 상호 호환성, 기술 지원, 구입 비용</span></p>
+<p><b>패키지</b>: 프로그램과 실행에 필요한 파일·설정을 묶은 설치 단위. <b>패키지 관리자</b> = 설치·업데이트·삭제 + <span class="k">의존성 자동 해결</span></p>
+<div class="tbl"><table>
+<tr><th>대상</th><th>패키지 관리자 (파일)</th></tr>
+<tr><td>Debian·Ubuntu</td><td><b>apt</b> (dpkg, .deb) — <code>sudo apt install nginx</code></td></tr>
+<tr><td>Red Hat·CentOS·Rocky</td><td><b>yum / dnf</b> (rpm, .rpm)</td></tr>
+<tr><td>Python</td><td><b>pip</b> (PyPI) — <code>pip install requests</code></td></tr>
+<tr><td>Node.js</td><td><b>npm</b> (package.json)</td></tr>
+<tr><td>Java</td><td>Maven, Gradle (중앙 저장소)</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> '패키지'는 여러 뜻: 설치 패키지 / Java·Python 의 코드 묶음(package, import) / 1과목 '패키징'(배포용 제품화).</div>
+</div>

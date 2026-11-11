@@ -1,0 +1,17 @@
+[
+  {"file": "index-before-gaps.html",
+   "old": "<p>병행 제어 없을 때 문제: 갱신 분실(Lost Update), 비완료 의존성(Dirty Read), 모순성, 연쇄 복귀</p>",
+   "new": "<p>병행 제어 없을 때 문제</p>\n<ul>\n<li><span class=\"k\">갱신 분실</span>(Lost Update): 두 트랜잭션이 같은 데이터를 고쳐 한쪽 갱신이 덮여 사라짐</li>\n<li><span class=\"k\">비완료 의존성</span>(Dirty Read): 아직 커밋되지 않은 다른 트랜잭션의 값을 읽음 (그 뒤 롤백되면 틀린 값)</li>\n<li><span class=\"k\">모순성</span>(Inconsistency): 다른 트랜잭션이 갱신 중인 값을 섞어 읽어 결과가 서로 맞지 않음</li>\n<li><span class=\"k\">연쇄 복귀</span>(Cascading Rollback): 한 트랜잭션이 롤백되면 그 값을 읽은 트랜잭션도 줄줄이 롤백</li>\n</ul>"},
+  {"file": "index-before-gaps.html",
+   "old": "<li>타임스탬프 순서, 낙관적 검증, 다중 버전(MVCC)</li>",
+   "new": "<li><span class=\"k\">타임스탬프 순서</span>: 트랜잭션 시작 시각(타임스탬프) 순서대로 실행 순서를 정함. 잠금이 없어 교착상태 없음</li>\n<li><span class=\"k\">낙관적 검증</span>: 실행 중에는 검사 없이 진행하고 끝날 때 검증해 충돌이면 롤백. 충돌이 적을 때 유리</li>\n<li><span class=\"k\">다중 버전(MVCC)</span>: 데이터의 여러 버전을 두고 트랜잭션마다 알맞은 버전을 읽음 → 읽기·쓰기가 서로 막지 않음</li>"},
+  {"file": "index-before-gaps.html",
+   "old": "<p>분산 DB 투명성: <span class=\"k\">위치, 중복(복제), 병행, 장애</span> 투명성 (+ 분할, 이주)</p>",
+   "new": "<p>분산 DB 투명성: 여러 곳에 흩어진 데이터를 하나처럼 쓰게 함</p>\n<ul>\n<li><span class=\"k\">위치</span>: 데이터가 어느 사이트에 있는지 몰라도 논리적 이름으로 접근</li>\n<li><span class=\"k\">중복(복제)</span>: 여러 곳에 복제돼 있어도 하나처럼 사용</li>\n<li><span class=\"k\">병행</span>: 여러 트랜잭션이 동시에 실행돼도 결과가 일관됨</li>\n<li><span class=\"k\">장애</span>: 일부 사이트·통신 장애가 나도 트랜잭션을 정확히 처리</li>\n<li>+ 분할(한 테이블이 여러 조각으로 나뉘어 저장돼도 모름), 이주(데이터가 다른 곳으로 옮겨져도 응용 영향 없음)</li>\n</ul>"},
+  {"file": "index-before-gaps.html",
+   "old": "<p>데이터 마이닝: 연관 규칙, 순차 패턴, 분류, 군집</p>",
+   "new": "<p>데이터 마이닝(대량 데이터에서 숨은 규칙 찾기): <b>연관 규칙</b>(함께 일어나는 항목, 빵 사면 우유도) · <b>순차 패턴</b>(연관 + 시간 순서, 노트북 산 뒤 가방) · <b>분류</b>(정해진 범주로 나눔, 지도 학습) · <b>군집</b>(범주 없이 비슷한 것끼리 묶음, 비지도)</p>"},
+  {"file": "index-before-gaps.html",
+   "old": "<li>사용자 정의 무결성, NULL 무결성, 고유 무결성, 키 무결성</li>",
+   "new": "<li>사용자 정의 무결성(사용자가 정한 업무 규칙 만족) · NULL 무결성(정해진 속성은 NULL 불가) · 고유 무결성(정해진 속성 값은 서로 달라야 함) · 키 무결성(릴레이션에 키가 하나 이상 있어야 함)</li>"}
+]

@@ -1,0 +1,944 @@
+// 개념별 단계 애니메이션. 각 정의는 init(stage, mode) → { n, draw(i) → 설명 } 형태.
+(function () {
+  var uid = 0;
+  function nid() { return 'a' + (++uid); }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+
+  /* ---------- 폰: 그림이 화면보다 넓을 때 ---------- */
+  function followFocus(stage) {
+    if (stage.scrollWidth <= stage.clientWidth + 4) return;
+    if (!stage.querySelector('.swipe-hint')) {
+      var h = document.createElement('span'); h.className = 'swipe-hint'; h.textContent = '← 그림을 옆으로 밀어서 보세요 →';
+      stage.insertBefore(h, stage.firstChild);
+    }
+    // 이번 단계에서 강조된 요소가 보이게 가로 위치를 맞춘다
+    var el = stage.querySelector('svg .cur, svg .on, svg .sel, svg .active, svg .hl, svg .new, svg [class*="-on"], svg [class*="-cur"], .cur, .on');
+    if (!el || !el.getBoundingClientRect) return;
+    var r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var center = r.left + r.width / 2 - sr.left + stage.scrollLeft;
+    var target = Math.max(0, Math.min(stage.scrollWidth - stage.clientWidth, center - stage.clientWidth / 2));
+    stage.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  /* ---------- 공통 컨트롤 ---------- */
+  function mount(def) {
+    var el = document.createElement('div');
+    el.className = 'anim';
+    var modes = def.modes ? '<div class="anim-modes" role="group" aria-label="보기 방식">' + def.modes.map(function (m, i) {
+      return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (i === 0) + '">' + m[1] + '</button>';
+    }).join('') + '</div>' : '';
+    if (def.pic) el.className += ' pic';
+    el.innerHTML = '<div class="anim-head"><span class="anim-badge">' + (def.badge || (def.pic ? '그림으로 이해' : def.interactive ? '직접 해보기' : '애니메이션')) + '</span><b>' + def.title + '</b>' + modes + '</div><div class="anim-stage"></div>' +
+      (def.interactive ? '' : '<div class="anim-cap" aria-live="polite"></div><div class="anim-ctl"><button type="button" data-a="first" aria-label="처음으로">⏮ 처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="play" class="play">▶ 재생</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="last" aria-label="마지막 단계로">끝 ⏭</button><button type="button" data-a="speed" class="spd" aria-label="재생 속도">1×</button><span class="cnt"></span></div>');
+    var stage = el.querySelector('.anim-stage');
+    if (def.interactive) {
+      def.interactive(stage);
+      return { el: el, play: function () {}, stop: function () {}, reset: function () {} };
+    }
+    var cap = el.querySelector('.anim-cap'), cnt = el.querySelector('.cnt');
+    var bPrev = el.querySelector('[data-a=prev]'), bNext = el.querySelector('[data-a=next]'), bPlay = el.querySelector('[data-a=play]');
+    var mode = def.modes ? def.modes[0][0] : null, inst = null, i = 0, timer = null, fast = false;
+    function setup() { stop(); stage.innerHTML = ''; inst = def.init(stage, mode); i = 0; draw(); }
+    function draw() {
+      cap.innerHTML = inst.draw(i) || '';
+      followFocus(stage);
+      cnt.textContent = (i + 1) + ' / ' + inst.n;
+      bPrev.disabled = i === 0; bNext.disabled = i >= inst.n - 1;
+    }
+    function to(k) { i = Math.max(0, Math.min(inst.n - 1, k)); draw(); }
+    function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = '▶ 재생'; bPlay.setAttribute('aria-pressed', 'false'); }
+    function play() {
+      if (!inst) setup();
+      if (i >= inst.n - 1) to(0);
+      stop();
+      timer = setInterval(function () { if (i >= inst.n - 1) { stop(); return; } to(i + 1); }, (def.speed || 1300) / (fast ? 2 : 1));
+      bPlay.textContent = '❚❚ 멈춤'; bPlay.setAttribute('aria-pressed', 'true');
+    }
+    el.querySelector('.anim-ctl').addEventListener('click', function (e) {
+      var a = e.target.closest('button'); if (!a) return;
+      var act = a.dataset.a;
+      if (act === 'play') { timer ? stop() : play(); return; }
+      if (act === 'speed') { fast = !fast; a.textContent = fast ? '2×' : '1×'; if (timer) { stop(); play(); } return; }
+      stop();
+      if (act === 'first') to(0);
+      if (act === 'prev') to(i - 1);
+      if (act === 'next') to(i + 1);
+      if (act === 'last') to(inst.n - 1);
+    });
+    if (def.modes) el.querySelector('.anim-modes').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-m]'); if (!b) return;
+      [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mode = b.dataset.m; setup(); play();
+    });
+    setup();
+    return { el: el, play: play, stop: stop, reset: function () { setup(); } };
+  }
+
+  /* ---------- 순서 사다리 (여러 곳에서 재사용) ---------- */
+  function ladder(title, items, o) {
+    o = o || {};
+    return {
+      title: title, speed: o.speed || 1600,
+      init: function (stage) {
+        stage.innerHTML = '<div class="lad' + (o.stairs ? ' stairs' : '') + '">' + items.map(function (it, j) {
+          return '<div class="lad-item" style="--j:' + j + '"><span class="lad-no">' + (j + 1) + '</span>' + it[0] + '</div>';
+        }).join(o.stairs ? '' : '<span class="lad-arr" aria-hidden="true">→</span>') + '</div>' +
+          (o.scale ? '<div class="lad-scale"><span>' + o.scale[0] + '</span><div class="lad-bar"><i></i></div><span>' + o.scale[1] + '</span></div>' : '');
+        var els = [].slice.call(stage.querySelectorAll('.lad-item')), mark = stage.querySelector('.lad-bar i');
+        return {
+          n: items.length, draw: function (i) {
+            els.forEach(function (e, j) { e.classList.toggle('done', j < i); e.classList.toggle('cur', j === i); e.classList.toggle('todo', j > i); });
+            if (mark) mark.style.left = (i / (items.length - 1) * 100) + '%';
+            return '<b>' + items[i][0] + '</b> · ' + items[i][1];
+          }
+        };
+      }
+    };
+  }
+
+  var D = {};
+
+  D.waterfall = ladder('폭포수 모델: 위에서 아래로 한 단계씩', [
+    ['타당성 검토', '만들 가치가 있는지 따져 봅니다.'], ['계획', '일정과 비용을 정합니다.'], ['요구 분석', '무엇을 만들지 정리합니다.'],
+    ['설계', '어떻게 만들지 구조를 잡습니다.'], ['구현', '코드를 작성합니다.'], ['시험', '테스트로 결함을 찾습니다.'],
+    ['유지보수', '운영하면서 고칩니다. 폭포처럼 앞 단계로 되돌아가기 어렵습니다.']], { stairs: true, speed: 1200 });
+
+  D.req = ladder('요구사항 개발 프로세스', [
+    ['도출', '이해관계자에게서 요구를 찾아냅니다 (인터뷰, 브레인스토밍, 프로토타이핑).'],
+    ['분석', '충돌·누락을 정리하고 범위를 정합니다 (DFD, 자료사전).'],
+    ['명세', '요구를 문서로 정확하게 적습니다 (정형: 수학 기호 / 비정형: 자연어).'],
+    ['확인', '제대로 적혔는지 검토합니다 (인스펙션, 워크스루, 동료 검토).']]);
+
+  D.coupling = ladder('결합도: 모듈끼리 얼마나 얽혀 있나', [
+    ['자료', '값(데이터)만 주고받습니다. 가장 느슨하고 좋습니다.'], ['스탬프', '배열·레코드 같은 자료구조를 통째로 넘깁니다.'],
+    ['제어', '플래그 같은 제어 신호로 상대 모듈의 동작을 바꿉니다.'], ['외부', '외부에 선언된 변수를 참조합니다.'],
+    ['공통', '전역 변수를 여러 모듈이 함께 씁니다.'], ['내용', '다른 모듈의 내부를 직접 참조·수정합니다. 가장 강하고 나쁩니다.']],
+    { scale: ['약함 (좋음)', '강함 (나쁨)'] });
+
+  D.cohesion = ladder('응집도: 모듈 안의 요소가 얼마나 한 가지 일에 모였나', [
+    ['기능', '하나의 기능만 합니다. 가장 좋습니다.'], ['순차', '앞 활동의 출력이 다음 활동의 입력이 됩니다.'],
+    ['교환(통신)', '같은 입력·출력 데이터를 쓰는 활동끼리 모였습니다.'], ['절차', '정해진 순서대로 실행되는 활동끼리 모였습니다.'],
+    ['시간', '같은 시기에 실행되는 것끼리 (초기화 모듈).'], ['논리', '비슷한 성격끼리 묶었습니다.'], ['우연', '서로 관련이 없습니다. 가장 나쁩니다.']],
+    { scale: ['강함 (좋음)', '약함 (나쁨)'] });
+
+  D.scm = ladder('형상 관리 절차', [
+    ['형상 식별', '관리할 산출물을 정하고 이름·번호를 붙입니다.'], ['버전 제어', '바뀐 이력을 버전으로 남깁니다.'],
+    ['형상 통제', '변경 요청을 형상통제위원회(CCB)가 검토·승인하고 기준선에 반영합니다.'],
+    ['형상 감사', '기준선이 제대로 바뀌었는지 검토합니다.'], ['형상 기록', '바뀐 내용을 기록하고 보고합니다.']]);
+
+  D.dbdesign = ladder('DB 설계 순서', [
+    ['요구 분석', '사용자 요구를 모아 요구 명세서를 만듭니다.'], ['개념적 설계', 'E-R 다이어그램을 그립니다. 어떤 DBMS를 쓸지와 무관합니다.'],
+    ['논리적 설계', '테이블 구조로 바꾸고 정규화합니다. 특정 DBMS 모델에 맞춥니다.'],
+    ['물리적 설계', '저장 구조, 인덱스, 접근 경로를 정합니다.'], ['구현', 'DDL로 실제 DB를 만듭니다.']]);
+
+  D.sqlorder = ladder('SELECT 문이 실제로 처리되는 순서', [
+    ['FROM', '어느 테이블에서 가져올지 정합니다.'], ['WHERE', '조건에 맞는 행만 남깁니다.'], ['GROUP BY', '같은 값끼리 그룹으로 묶습니다.'],
+    ['HAVING', '그룹 단위 조건(집계 조건)으로 거릅니다.'], ['SELECT', '보여줄 열을 고릅니다. 쓰는 순서와 처리 순서가 다릅니다.'], ['ORDER BY', '마지막에 정렬합니다.']]);
+
+  D.cmmi = ladder('CMMI 성숙도 5단계', [
+    ['초기', '정해진 프로세스가 없고 개인 능력에 기댑니다.'], ['관리', '프로젝트별로 기본 관리 규칙이 있습니다.'],
+    ['정의', '조직 전체 표준 프로세스를 정의합니다.'], ['정량적 관리', '프로세스를 숫자로 측정하고 관리합니다.'], ['최적화', '측정 결과로 계속 개선합니다.']], { stairs: true });
+
+  /* ---------- 스택 · 큐 ---------- */
+  D.stack = {
+    title: '스택(LIFO)과 큐(FIFO) 비교', speed: 1500,
+    init: function (stage) {
+      var ops = [['in', 'A'], ['in', 'B'], ['in', 'C'], ['out'], ['in', 'D'], ['out'], ['out']];
+      stage.innerHTML = '<div class="sq"><div class="sq-col"><div class="sq-lbl">스택 <small>위(Top)에서만 넣고 뺌</small></div><div class="sq-stack"></div></div>' +
+        '<div class="sq-col"><div class="sq-lbl">큐 <small>뒤로 넣고 앞으로 뺌</small></div><div class="sq-qwrap"><span class="sq-end">Front<br>삭제</span><div class="sq-queue"></div><span class="sq-end">Rear<br>삽입</span></div></div></div>';
+      var st = stage.querySelector('.sq-stack'), qu = stage.querySelector('.sq-queue');
+      return {
+        n: ops.length + 1, draw: function (i) {
+          var s = [], q = [], last = null, oS = null, oQ = null;
+          for (var k = 0; k < i; k++) { var o = ops[k]; if (o[0] === 'in') { s.push(o[1]); q.push(o[1]); } else { oS = s.pop(); oQ = q.shift(); } last = o; }
+          var lin = last && last[0] === 'in', lout = last && last[0] === 'out';
+          st.innerHTML = s.map(function (v, j) { return '<div class="sq-box' + (lin && j === s.length - 1 ? ' new' : '') + '">' + v + '</div>'; }).join('') + (lout ? '<div class="sq-box gone up">' + oS + '</div>' : '');
+          qu.innerHTML = (lout ? '<div class="sq-box gone left">' + oQ + '</div>' : '') + q.map(function (v, j) { return '<div class="sq-box' + (lin && j === q.length - 1 ? ' new' : '') + '">' + v + '</div>'; }).join('');
+          if (i === 0) return '빈 상태에서 시작합니다. 같은 순서로 넣고 빼면 무엇이 다른지 보세요.';
+          if (lin) return '<b>' + last[1] + '</b> 넣기. 스택은 Push, 큐는 Enqueue. 둘 다 끝에 쌓입니다.';
+          return '꺼내기. 스택은 마지막에 넣은 <b>' + oS + '</b>가 나오고(LIFO), 큐는 처음 넣은 <b>' + oQ + '</b>가 나옵니다(FIFO).';
+        }
+      };
+    }
+  };
+
+  /* ---------- 트리 순회 ---------- */
+  D.trav = {
+    title: '이진 트리 순회', speed: 1100, modes: [['pre', '전위'], ['in', '중위'], ['post', '후위']],
+    init: function (stage, m) {
+      var P = { A: [250, 32], B: [140, 108], C: [360, 108], D: [80, 186], E: [200, 186], F: [420, 186] };
+      var E = [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'F']];
+      var ord = { pre: 'ABDECF', 'in': 'DBEACF', post: 'DEBFCA' }[m].split('');
+      var rule = { pre: 'Root → Left → Right', 'in': 'Left → Root → Right', post: 'Left → Right → Root' }[m];
+      stage.innerHTML = '<svg viewBox="0 0 500 220" class="svg" role="img" aria-label="이진 트리">' + E.map(function (e) {
+        return '<line x1="' + P[e[0]][0] + '" y1="' + P[e[0]][1] + '" x2="' + P[e[1]][0] + '" y2="' + P[e[1]][1] + '" class="edge"/>';
+      }).join('') + Object.keys(P).map(function (k) {
+        return '<g class="tnode" data-k="' + k + '" transform="translate(' + P[k][0] + ',' + P[k][1] + ')"><circle r="21"/><text class="lbl" dy="5">' + k + '</text><text class="ord" x="24" y="-16"></text></g>';
+      }).join('') + '</svg><div class="trav-out"></div>';
+      var nodes = {};
+      [].forEach.call(stage.querySelectorAll('.tnode'), function (g) { nodes[g.dataset.k] = g; });
+      var out = stage.querySelector('.trav-out');
+      return {
+        n: ord.length + 1, draw: function (i) {
+          Object.keys(nodes).forEach(function (k) {
+            var idx = ord.indexOf(k), g = nodes[k];
+            g.classList.toggle('vis', idx < i); g.classList.toggle('cur', idx === i - 1);
+            g.querySelector('.ord').textContent = idx < i ? idx + 1 : '';
+          });
+          out.innerHTML = '방문 순서 <b>' + (ord.slice(0, i).join(' ') || '…') + '</b>';
+          return i === 0 ? '규칙: <b>' + rule + '</b>. 왼쪽 서브트리를 통째로 끝낸 뒤 오른쪽으로 갑니다.' : (i + '번째로 <b>' + ord[i - 1] + '</b> 방문 (' + rule + ')');
+        }
+      };
+    }
+  };
+
+  /* ---------- 중위 → 후위 ---------- */
+  D.postfix = {
+    title: '중위식 → 후위식 변환 (스택 사용)', speed: 1600,
+    init: function (stage) {
+      var toks = 'A*(B+C)-D'.split(''), pr = { '+': 1, '-': 1, '*': 2, '/': 2 }, F = [], st = [], out = [];
+      F.push({ k: -1, st: [], out: [], msg: '왼쪽부터 한 글자씩 읽습니다. 피연산자는 바로 출력, 연산자와 괄호는 스택에 넣습니다.' });
+      toks.forEach(function (c, k) {
+        var msg, popped = [];
+        if (/[A-Z]/.test(c)) { out.push(c); msg = '피연산자 <b>' + c + '</b> → 바로 출력'; }
+        else if (c === '(') { st.push(c); msg = '<b>(</b> → 스택에 넣기'; }
+        else if (c === ')') { while (st.length && st[st.length - 1] !== '(') { var x = st.pop(); out.push(x); popped.push(x); } st.pop(); msg = '<b>)</b> → ( 가 나올 때까지 꺼내서 출력: ' + popped.join(' '); }
+        else {
+          while (st.length && st[st.length - 1] !== '(' && pr[st[st.length - 1]] >= pr[c]) { var y = st.pop(); out.push(y); popped.push(y); }
+          st.push(c);
+          msg = popped.length ? '<b>' + c + '</b>: 스택 위의 ' + popped.join(' ') + ' 우선순위가 같거나 높아서 먼저 출력하고 ' + c + ' 넣기' : '연산자 <b>' + c + '</b> → 스택에 넣기';
+        }
+        F.push({ k: k, st: st.slice(), out: out.slice(), msg: msg });
+      });
+      var rest = []; while (st.length) { var z = st.pop(); out.push(z); rest.push(z); }
+      F.push({ k: toks.length, st: [], out: out.slice(), msg: '끝. 스택에 남은 ' + rest.join(' ') + ' 를 꺼내 출력 → 후위식 <b>' + out.join(' ') + '</b>' });
+      stage.innerHTML = '<div class="pf"><div><div class="pf-l">입력</div><div class="pf-toks">' + toks.map(function (t) { return '<span class="tok">' + t + '</span>'; }).join('') +
+        '</div><div class="pf-l">출력 (후위식)</div><div class="pf-out"></div></div><div><div class="pf-l">스택</div><div class="pf-stack"></div></div></div>';
+      var tk = [].slice.call(stage.querySelectorAll('.tok')), po = stage.querySelector('.pf-out'), ps = stage.querySelector('.pf-stack');
+      var prevOut = 0;
+      return {
+        n: F.length, draw: function (i) {
+          var f = F[i];
+          tk.forEach(function (e, j) { e.classList.toggle('cur', j === f.k); e.classList.toggle('done', j < f.k); });
+          var before = i > 0 ? F[i - 1].out.length : 0;
+          po.innerHTML = f.out.map(function (c, j) { return '<span class="chip' + (j >= before ? ' new' : '') + '">' + c + '</span>'; }).join('');
+          ps.innerHTML = f.st.map(function (c) { return '<div class="sq-box sm">' + c + '</div>'; }).join('') || '<span class="muted">비어 있음</span>';
+          prevOut = f.out.length;
+          return f.msg;
+        }
+      };
+    }
+  };
+
+  /* ---------- 정렬 ---------- */
+  D.sort = {
+    title: '정렬이 진행되는 모습', speed: 850, modes: [['bubble', '버블'], ['selection', '선택'], ['insertion', '삽입']],
+    init: function (stage, m) {
+      var a = [5, 2, 8, 1, 6, 3], n = a.length, F = [], sorted = {};
+      function push(cmp, msg, swap) { F.push({ arr: a.slice(), cmp: cmp || [], swap: !!swap, sorted: Object.assign({}, sorted), msg: msg }); }
+      function sw(i, j) { var t = a[i]; a[i] = a[j]; a[j] = t; }
+      push([], '정렬 전: 5 2 8 1 6 3');
+      var i, j;
+      if (m === 'bubble') {
+        for (i = 0; i < n - 1; i++) {
+          for (j = 0; j < n - 1 - i; j++) {
+            push([j, j + 1], '이웃한 ' + a[j] + ' 와 ' + a[j + 1] + ' 비교');
+            if (a[j] > a[j + 1]) { sw(j, j + 1); push([j, j + 1], '앞이 더 커서 자리 바꿈', true); }
+          }
+          sorted[n - 1 - i] = 1; push([], (i + 1) + '회전 끝: 남은 것 중 가장 큰 ' + a[n - 1 - i] + ' 가 맨 뒤에 확정');
+        }
+      } else if (m === 'selection') {
+        for (i = 0; i < n - 1; i++) {
+          var mi = i;
+          for (j = i + 1; j < n; j++) { push([mi, j], '지금까지 최솟값 ' + a[mi] + ' 와 ' + a[j] + ' 비교'); if (a[j] < a[mi]) mi = j; }
+          if (mi !== i) { sw(i, mi); push([i, mi], '최솟값 ' + a[i] + ' 를 ' + (i + 1) + '번째 자리로 교환', true); }
+          sorted[i] = 1; push([], (i + 1) + '회전 끝: ' + (i + 1) + '번째 자리 확정');
+        }
+      } else {
+        sorted[0] = 1;
+        for (i = 1; i < n; i++) {
+          j = i; push([j - 1, j], a[j] + ' 를 앞쪽 정렬된 부분의 알맞은 자리에 끼워 넣기');
+          while (j > 0 && a[j - 1] > a[j]) { sw(j - 1, j); push([j - 1, j], a[j] + ' 가 더 커서 한 칸 뒤로 밀림', true); j--; }
+          for (var k = 0; k <= i; k++) sorted[k] = 1;
+          push([], '앞의 ' + (i + 1) + '개 정렬 완료');
+        }
+      }
+      range(n).forEach(function (p) { sorted[p] = 1; });
+      push([], '정렬 완료: ' + a.join(' ') + ' · 버블·선택·삽입 모두 평균 O(n²)');
+      stage.innerHTML = '<div class="bars">' + [1, 2, 3, 5, 6, 8].map(function (v) { return '<div class="bar" data-v="' + v + '" style="height:' + (v / 8 * 82 + 12) + '%">' + v + '</div>'; }).join('') + '</div>';
+      var bars = {};
+      [].forEach.call(stage.querySelectorAll('.bar'), function (b) { bars[b.dataset.v] = b; });
+      return {
+        n: F.length, draw: function (i) {
+          var f = F[i];
+          f.arr.forEach(function (v, p) {
+            var b = bars[v];
+            b.style.left = (p * 100 / n) + '%';
+            b.classList.toggle('cmp', f.cmp.indexOf(p) > -1 && !f.swap);
+            b.classList.toggle('swap', f.cmp.indexOf(p) > -1 && f.swap);
+            b.classList.toggle('sorted', !!f.sorted[p] && f.cmp.indexOf(p) < 0);
+          });
+          return f.msg;
+        }
+      };
+    }
+  };
+
+  /* ---------- 이진 검색 ---------- */
+  D.bin = {
+    title: '이진 검색으로 42 찾기', speed: 1700,
+    init: function (stage) {
+      var arr = [3, 8, 12, 17, 23, 31, 42, 56, 64, 77], t = 42, F = [], lo = 0, hi = arr.length - 1;
+      F.push({ lo: lo, hi: hi, mid: -1, msg: '정렬된 배열에서 <b>42</b>를 찾습니다. low = 0, high = 9' });
+      while (lo <= hi) {
+        var mid = Math.floor((lo + hi) / 2);
+        if (arr[mid] === t) { F.push({ lo: lo, hi: hi, mid: mid, found: 1, msg: 'mid = (' + lo + '+' + hi + ')/2 = ' + mid + ' → ' + arr[mid] + ' 찾음! 비교 ' + F.length + '번 (순차 검색이면 7번)' }); break; }
+        F.push({ lo: lo, hi: hi, mid: mid, msg: 'mid = (' + lo + '+' + hi + ')/2 = ' + mid + ' → ' + arr[mid] + (arr[mid] < t ? ' &lt; 42 이므로 오른쪽 절반만 남김' : ' &gt; 42 이므로 왼쪽 절반만 남김') });
+        if (arr[mid] < t) lo = mid + 1; else hi = mid - 1;
+      }
+      stage.innerHTML = '<div class="cells">' + arr.map(function (v, k) { return '<div class="cell"><small>' + k + '</small>' + v + '<em></em></div>'; }).join('') + '</div>';
+      var cells = [].slice.call(stage.querySelectorAll('.cell'));
+      return {
+        n: F.length, draw: function (i) {
+          var f = F[i];
+          cells.forEach(function (c, k) {
+            c.classList.toggle('out', k < f.lo || k > f.hi);
+            c.classList.toggle('mid', k === f.mid && !f.found);
+            c.classList.toggle('found', k === f.mid && !!f.found);
+            c.querySelector('em').textContent = (k === f.lo ? 'L' : '') + (k === f.mid ? 'M' : '') + (k === f.hi ? 'H' : '');
+          });
+          return f.msg;
+        }
+      };
+    }
+  };
+
+  /* ---------- 경계값 · 동치 분할 ---------- */
+  D.boundary = {
+    title: '블랙박스: 점수 입력(0~100)을 어떻게 테스트할까', speed: 2000,
+    init: function (stage) {
+      function x(v) { return ((v + 20) / 140 * 100) + '%'; }
+      stage.innerHTML = '<div class="bv"><div class="bv-zone bad" style="left:0;width:' + x(0) + '">무효</div><div class="bv-zone ok" style="left:' + x(0) + ';width:calc(' + x(100) + ' - ' + x(0) + ')">유효 0 ~ 100</div><div class="bv-zone bad" style="left:' + x(100) + ';right:0">무효</div>' +
+        '<div class="bv-line"></div><div class="bv-tick" style="left:' + x(0) + '">0</div><div class="bv-tick" style="left:' + x(100) + '">100</div>' +
+        '<div class="bv-pts eq">' + [-10, 50, 110].map(function (v) { return '<span class="bv-pt" style="left:' + x(v) + '">' + v + '</span>'; }).join('') + '</div>' +
+        '<div class="bv-pts bd"><span class="bv-grp" style="left:' + x(0) + '">-1 · 0 · 1</span><span class="bv-grp" style="left:' + x(100) + '">99 · 100 · 101</span></div></div>';
+      var root = stage.querySelector('.bv');
+      var caps = ['입력 조건: 점수는 0 이상 100 이하만 받습니다.',
+        '<b>동치(동등) 분할</b>: 결과가 같을 구간으로 나누고, 구간마다 대표값 하나씩만 테스트합니다 (-10, 50, 110).',
+        '<b>경계값 분석</b>: 오류는 경계에서 잘 나므로 경계와 그 바로 안·밖을 테스트합니다 (-1, 0, 1, 99, 100, 101).',
+        '둘 다 내부 코드를 보지 않는 <b>블랙박스</b> 기법입니다. 코드를 보는 기초 경로·조건 검사는 화이트박스.'];
+      return { n: 4, draw: function (i) { root.className = 'bv s' + i; return caps[i]; } };
+    }
+  };
+
+  /* ---------- 하향식 · 상향식 통합 ---------- */
+  D.integ = {
+    title: '통합 테스트: 스텁과 드라이버', speed: 1900, modes: [['top', '하향식'], ['bottom', '상향식']],
+    init: function (stage, m) {
+      var P = [[250, 35], [150, 115], [350, 115], [90, 195], [210, 195]], names = ['M1', 'M2', 'M3', 'M4', 'M5'];
+      var E = [[0, 1], [0, 2], [1, 3], [1, 4]];
+      var S = m === 'top' ? [
+        [['real', 'stub', 'stub', 'none', 'none'], '맨 위 M1부터 테스트합니다. 아직 없는 하위 모듈 M2, M3 자리는 <b>스텁</b>(가짜 하위 모듈)으로 채웁니다.'],
+        [['real', 'real', 'stub', 'stub', 'stub'], 'M2를 진짜로 바꿉니다. 이제 M2 아래 M4, M5가 스텁이 됩니다 (깊이 우선).'],
+        [['real', 'real', 'stub', 'real', 'stub'], 'M4를 진짜로 바꿉니다.'],
+        [['real', 'real', 'stub', 'real', 'real'], 'M5를 진짜로 바꿉니다.'],
+        [['real', 'real', 'real', 'real', 'real'], 'M3까지 바꾸면 스텁이 모두 사라지고 통합 완료. <b>하향식 = 스텁</b>.']
+      ] : [
+        [['none', 'drv', 'none', 'real', 'real'], '맨 아래 M4, M5를 묶어(클러스터) 먼저 테스트합니다. 이들을 불러 줄 상위 모듈 자리는 <b>드라이버</b>(가짜 호출자).'],
+        [['drv', 'real', 'none', 'real', 'real'], 'M2를 진짜로 연결합니다. 그 위 M1 자리는 드라이버가 대신 부릅니다.'],
+        [['drv', 'real', 'real', 'real', 'real'], 'M3도 드라이버로 테스트합니다.'],
+        [['real', 'real', 'real', 'real', 'real'], 'M1을 붙이면 드라이버가 필요 없어지고 통합 완료. <b>상향식 = 드라이버</b>.']
+      ];
+      stage.innerHTML = '<svg viewBox="0 0 500 230" class="svg" role="img" aria-label="모듈 구조">' + E.map(function (e, k) {
+        return '<line class="edge ie" data-k="' + k + '" x1="' + P[e[0]][0] + '" y1="' + P[e[0]][1] + '" x2="' + P[e[1]][0] + '" y2="' + P[e[1]][1] + '"/>';
+      }).join('') + P.map(function (p, k) {
+        return '<g class="mod" transform="translate(' + p[0] + ',' + p[1] + ')"><rect x="-46" y="-19" width="92" height="38" rx="5"/><text dy="5"></text></g>';
+      }).join('') + '</svg><div class="legend"><span class="lg real">진짜 모듈</span><span class="lg stub">스텁</span><span class="lg drv">드라이버</span></div>';
+      var mods = [].slice.call(stage.querySelectorAll('.mod')), eds = [].slice.call(stage.querySelectorAll('.ie'));
+      return {
+        n: S.length, draw: function (i) {
+          var st = S[i][0];
+          mods.forEach(function (g, k) {
+            g.setAttribute('class', 'mod ' + st[k]);
+            g.querySelector('text').textContent = st[k] === 'stub' ? names[k] + ' 스텁' : st[k] === 'drv' ? '드라이버' : names[k];
+          });
+          eds.forEach(function (l, k) { var e = E[k]; l.style.opacity = (st[e[0]] !== 'none' && st[e[1]] !== 'none') ? 1 : 0; });
+          return S[i][1];
+        }
+      };
+    }
+  };
+
+  /* ---------- 정규화 ---------- */
+  function tbl(name, cols, rows, o) {
+    o = o || {};
+    return '<div class="nt' + (o.cls ? ' ' + o.cls : '') + '"><div class="nt-name">' + name + '</div><table><tr>' + cols.map(function (c) {
+      return '<th class="' + ((o.pk || []).indexOf(c) > -1 ? 'pk ' : '') + ((o.hl || {})[c] || '') + ((o.fade || []).indexOf(c) > -1 ? ' fade' : '') + '">' + c + '</th>';
+    }).join('') + '</tr>' + rows.map(function (r, ri) {
+      return '<tr class="' + ((o.fadeRows || []).indexOf(ri) > -1 ? 'fade' : '') + ((o.hlRows || []).indexOf(ri) > -1 ? 'hlr' : '') + '">' + r.map(function (v, ci) {
+        var c = cols[ci]; return '<td class="' + ((o.hl || {})[c] || '') + ((o.fade || []).indexOf(c) > -1 ? ' fade' : '') + '">' + v + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</table></div>';
+  }
+  D.normal = {
+    title: '정규화: 표를 쪼개며 중복 없애기', speed: 2600,
+    init: function (stage) {
+      var c1 = ['학번', '과목', '이름', '학과', '학과장', '성적'];
+      var r1 = [['101', 'DB', '김민수', '컴공', '이교수', '90'], ['101', 'OS', '김민수', '컴공', '이교수', '85'], ['102', 'DB', '박지영', '전자', '최교수', '75']];
+      var sugang = tbl('수강', ['학번', '과목', '성적'], [['101', 'DB', '90'], ['101', 'OS', '85'], ['102', 'DB', '75']], { pk: ['학번', '과목'] });
+      var S = [
+        [tbl('수강신청 (비정규)', ['학번', '이름', '학과', '학과장', '과목', '성적'], [['101', '김민수', '컴공', '이교수', 'DB, OS', '90, 85'], ['102', '박지영', '전자', '최교수', 'DB', '75']], { hl: { '과목': 'ha', '성적': 'ha' } }),
+          '한 칸에 <b>DB, OS</b>처럼 값이 여러 개 들어 있습니다. 원자값이 아니므로 1NF도 아닙니다.'],
+        [tbl('수강신청 (1NF)', c1, r1, { pk: ['학번', '과목'] }), '<b>1NF</b>: 한 칸에 값 하나(원자값)가 되도록 행을 나눴습니다. 기본키는 (학번, 과목).'],
+        [tbl('수강신청 (1NF)', c1, r1, { pk: ['학번', '과목'], hl: { '이름': 'ha', '학과': 'ha', '학과장': 'ha' } }),
+          '이름·학과·학과장은 기본키 전체가 아니라 <b>학번만</b>으로 정해집니다 → <b>부분 함수 종속</b>. 그래서 김민수 정보가 두 번 반복됩니다.'],
+        [sugang + tbl('학생', ['학번', '이름', '학과', '학과장'], [['101', '김민수', '컴공', '이교수'], ['102', '박지영', '전자', '최교수']], { pk: ['학번'], cls: 'new' }),
+          '<b>2NF</b>: 부분 종속인 열을 학생 테이블로 떼어냈습니다. 이제 모든 열이 기본키 전체에 종속됩니다.'],
+        [sugang + tbl('학생', ['학번', '이름', '학과', '학과장'], [['101', '김민수', '컴공', '이교수'], ['102', '박지영', '전자', '최교수']], { pk: ['학번'], hl: { '학과': 'hb', '학과장': 'hb' } }),
+          '학번 → 학과 → 학과장. 학과장은 학번이 아니라 학과를 거쳐 정해집니다 → <b>이행 함수 종속</b>.'],
+        [sugang + tbl('학생', ['학번', '이름', '학과'], [['101', '김민수', '컴공'], ['102', '박지영', '전자']], { pk: ['학번'] }) + tbl('학과', ['학과', '학과장'], [['컴공', '이교수'], ['전자', '최교수']], { pk: ['학과'], cls: 'new' }),
+          '<b>3NF</b>: 학과 테이블을 따로 만들어 이행 종속을 없앴습니다. 학과장이 바뀌어도 한 곳만 고치면 됩니다 (갱신 이상 해결).']
+      ];
+      stage.innerHTML = '<div class="nt-wrap"></div>';
+      var w = stage.querySelector('.nt-wrap');
+      return { n: S.length, draw: function (i) { w.innerHTML = S[i][0]; return S[i][1]; } };
+    }
+  };
+
+  /* ---------- 관계대수 ---------- */
+  D.relalg = {
+    title: '셀렉트(σ)와 프로젝트(π)', speed: 2200,
+    init: function (stage) {
+      var cols = ['학번', '이름', '학년', '학과'], rows = [['1', '김민수', '3', '컴공'], ['2', '박지영', '2', '전자'], ['3', '이서준', '3', '전자'], ['4', '최유나', '1', '컴공']];
+      var S = [
+        [tbl('학생', cols, rows), '학생 릴레이션입니다. 차수(열) 4, 카디널리티(행) 4.'],
+        [tbl('σ 학년=3 (학생)', cols, rows, { fadeRows: [1, 3], hlRows: [0, 2] }), '<b>σ (Select)</b>: 조건에 맞는 <b>행</b>만 고릅니다. SQL의 WHERE 학년 = 3'],
+        [tbl('π 이름,학과 (σ 학년=3 (학생))', cols, rows, { fadeRows: [1, 3], hlRows: [0, 2], fade: ['학번', '학년'] }), '<b>π (Project)</b>: 원하는 <b>열</b>만 고릅니다. SQL의 SELECT 이름, 학과'],
+        [tbl('결과', ['이름', '학과'], [['김민수', '컴공'], ['이서준', '전자']], { cls: 'new' }), '결과 = SELECT 이름, 학과 FROM 학생 WHERE 학년 = 3; σ는 가로(행), π는 세로(열)로 자릅니다.']
+      ];
+      stage.innerHTML = '<div class="nt-wrap"></div>';
+      var w = stage.querySelector('.nt-wrap');
+      return { n: S.length, draw: function (i) { w.innerHTML = S[i][0]; return S[i][1]; } };
+    }
+  };
+
+  /* ---------- 트랜잭션 ---------- */
+  D.tx = {
+    title: '계좌 이체로 보는 원자성 (All or Nothing)', speed: 1800, modes: [['ok', '정상 완료'], ['fail', '중간 실패']],
+    init: function (stage, m) {
+      var S = m === 'ok' ? [
+        [100, 50, '', '', [], 'A가 B에게 30원을 보냅니다. 출금과 입금은 하나의 트랜잭션입니다.'],
+        [100, 50, '', '', ['BEGIN'], '트랜잭션 시작.'],
+        [70, 50, 'pend', '', ['BEGIN', 'A −30'], 'A에서 30 출금. 아직 확정되지 않았습니다 (부분 완료 전).'],
+        [70, 80, 'pend', 'pend', ['BEGIN', 'A −30', 'B +30'], 'B에 30 입금. 모든 연산 실행 = 부분 완료.'],
+        [70, 80, 'ok', 'ok', ['BEGIN', 'A −30', 'B +30', 'COMMIT'], '<b>COMMIT</b>: 결과가 영구히 반영됩니다 (영속성). 합계 150원 유지 (일관성).']
+      ] : [
+        [100, 50, '', '', [], 'A가 B에게 30원을 보냅니다.'],
+        [100, 50, '', '', ['BEGIN'], '트랜잭션 시작.'],
+        [70, 50, 'pend', '', ['BEGIN', 'A −30'], 'A에서 30 출금 (아직 미확정).'],
+        [70, 50, 'pend', 'err', ['BEGIN', 'A −30', '장애 발생!'], 'B에 입금하기 전에 장애. 이대로면 30원이 사라집니다.'],
+        [100, 50, 'ok', 'ok', ['BEGIN', 'A −30', '장애 발생!', 'ROLLBACK'], '<b>ROLLBACK</b>: A도 원래 100으로 되돌립니다. 전부 하거나 전혀 안 하거나 = <b>원자성</b>.']
+      ];
+      stage.innerHTML = '<div class="tx"><div class="acc" data-a="A"><span>계좌 A</span><b></b></div><div class="tx-arrow">30원 →</div><div class="acc" data-a="B"><span>계좌 B</span><b></b></div><ol class="tlog"></ol></div>';
+      var A = stage.querySelector('[data-a=A]'), B = stage.querySelector('[data-a=B]'), L = stage.querySelector('.tlog');
+      return {
+        n: S.length, draw: function (i) {
+          var s = S[i];
+          A.querySelector('b').textContent = s[0]; B.querySelector('b').textContent = s[1];
+          A.className = 'acc ' + s[2]; B.className = 'acc ' + s[3];
+          L.innerHTML = s[4].map(function (x, k) { return '<li class="' + (k === s[4].length - 1 ? 'new ' : '') + (x.indexOf('장애') > -1 ? 'bad' : '') + '">' + x + '</li>'; }).join('');
+          return s[5];
+        }
+      };
+    }
+  };
+
+  /* ---------- 비트 연산 ---------- */
+  D.bits = {
+    title: '비트 연산 (a = 5, b = 3, 8비트)', speed: 2200,
+    init: function (stage) {
+      function b8(x) { return (x & 255).toString(2).padStart(8, '0').split(''); }
+      var ops = [['a &amp; b', 5 & 3, 1, '둘 다 1일 때만 1 → 0000 0001 = <b>1</b>'], ['a | b', 5 | 3, 1, '하나라도 1이면 1 → <b>7</b>'],
+        ['a ^ b', 5 ^ 3, 1, '서로 다르면 1 (XOR) → <b>6</b>'], ['~a', ~5, 0, '0과 1을 모두 뒤집기 → 1111 1010 = <b>-6</b> (공식: -(a+1))'],
+        ['a &lt;&lt; 1', 5 << 1, 0, '왼쪽으로 한 칸 밀기 → <b>10</b> (×2)'], ['a &gt;&gt; 1', 5 >> 1, 0, '오른쪽으로 한 칸 밀기 → <b>2</b> (÷2, 나머지 버림)']];
+      stage.innerHTML = '<div class="bits"></div>';
+      var w = stage.querySelector('.bits');
+      function row(label, bits, cls) {
+        return '<div class="bitrow"><span class="bl">' + label + '</span>' + bits.map(function (b, k) { return '<span class="bit' + (b === '1' ? ' one' : '') + (cls ? ' ' + cls : '') + '" style="animation-delay:' + (k * 70) + 'ms">' + b + '</span>'; }).join('') + '</div>';
+      }
+      return {
+        n: ops.length, draw: function (i) {
+          var o = ops[i];
+          w.innerHTML = row('a = 5', b8(5)) + (o[2] ? row('b = 3', b8(3)) : '') + '<div class="bit-op">' + o[0] + '</div>' + row('= ' + o[1], b8(o[1]), 'new');
+          return o[3];
+        }
+      };
+    }
+  };
+
+  /* ---------- 포인터 ---------- */
+  D.ptr = {
+    title: '포인터가 가리키는 곳', speed: 2200,
+    init: function (stage) {
+      var S = [[0, 'p = a', '*p = <b>10</b>', 'p는 배열의 시작 주소 1000을 가리킵니다. *p는 그 자리의 값 10.'],
+        [1, 'p + 1', '*(p+1) = <b>20</b>', 'p+1은 1001이 아니라 <b>1004</b>. int는 4바이트라 한 칸에 4씩 늘어납니다.'],
+        [2, 'p + 2', '*(p+2) = p[2] = <b>30</b>', '*(p+2)와 p[2]는 같은 뜻입니다.'],
+        [0, 'p', '*p + 1 = 10 + 1 = <b>11</b>', '주의: *p+1은 값 10에 1을 더한 11. *(p+1)=20과 다릅니다 (* 가 + 보다 먼저).']];
+      stage.innerHTML = '<div class="ptr"><div class="ptr-arrow"><span class="pa-l"></span><span class="pa-v">▼</span></div><div class="ptr-cells">' +
+        [10, 20, 30, 40].map(function (v, k) { return '<div class="pc"><b>' + v + '</b><small>a[' + k + ']<br>' + (1000 + k * 4) + '번지</small></div>'; }).join('') + '</div><div class="ptr-res"></div></div>';
+      var ar = stage.querySelector('.ptr-arrow'), lab = stage.querySelector('.pa-l'), res = stage.querySelector('.ptr-res'), pcs = [].slice.call(stage.querySelectorAll('.pc'));
+      return {
+        n: S.length, draw: function (i) {
+          var s = S[i];
+          ar.style.left = (s[0] * 25) + '%'; lab.textContent = s[1]; res.innerHTML = s[2];
+          pcs.forEach(function (c, k) { c.classList.toggle('on', k === s[0]); });
+          return s[3];
+        }
+      };
+    }
+  };
+
+  /* ---------- 프로세스 상태 ---------- */
+  D.proc = {
+    title: '프로세스 상태 전이', speed: 1700,
+    init: function (stage) {
+      var id = nid();
+      var N = { '생성': [60, 70], '준비': [190, 70], '실행': [330, 70], '종료': [450, 70], '대기': [260, 205] };
+      var EDGE = {
+        'gen-ready': ['M 98 70 L 150 70', '', 124, 58],
+        'ready-run': ['M 215 50 Q 260 10 305 50', '디스패치', 260, 22],
+        'run-ready': ['M 305 92 Q 260 128 215 92', '타이머 런아웃', 260, 130],
+        'run-wait': ['M 330 94 L 288 182', '블록', 330, 150],
+        'wait-ready': ['M 232 182 L 196 94', '웨이크업', 186, 150],
+        'run-exit': ['M 370 70 L 412 70', '', 391, 58]
+      };
+      var seq = [['생성', null, '새 프로세스가 만들어졌습니다 (PCB 생성).'], ['준비', 'gen-ready', '승인되어 <b>준비</b> 큐에 들어갑니다. CPU를 기다립니다.'],
+        ['실행', 'ready-run', '<b>디스패치</b>: 스케줄러가 CPU를 줍니다. 준비 → 실행.'], ['준비', 'run-ready', '<b>타이머 런아웃</b>: 할당 시간을 다 써서 다시 준비로.'],
+        ['실행', 'ready-run', '다시 디스패치되어 실행합니다.'], ['대기', 'run-wait', '<b>블록</b>: 입출력을 요청해서 대기 상태로 갑니다.'],
+        ['준비', 'wait-ready', '<b>웨이크업</b>: 입출력이 끝나 준비로. 대기에서 바로 실행으로는 못 갑니다!'],
+        ['실행', 'ready-run', '디스패치되어 실행합니다.'], ['종료', 'run-exit', '작업을 마치고 <b>종료</b>합니다.']];
+      stage.innerHTML = '<div class="ps"><svg viewBox="0 0 500 260" class="svg-abs" role="img" aria-label="프로세스 상태 전이도"><defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>' +
+        Object.keys(EDGE).map(function (k) { var e = EDGE[k]; return '<g class="pe" data-e="' + k + '"><path d="' + e[0] + '" marker-end="url(#' + id + ')"/><text x="' + e[2] + '" y="' + e[3] + '" class="pl">' + e[1] + '</text></g>'; }).join('') +
+        Object.keys(N).map(function (k) { return '<g class="pn" data-n="' + k + '" transform="translate(' + N[k][0] + ',' + N[k][1] + ')"><rect x="-38" y="-20" width="76" height="40" rx="20"/><text dy="5">' + k + '</text></g>'; }).join('') +
+        '</svg><div class="dot"></div></div>';
+      var dot = stage.querySelector('.dot'), eds = stage.querySelectorAll('.pe'), nds = stage.querySelectorAll('.pn');
+      return {
+        n: seq.length, draw: function (i) {
+          var s = seq[i], p = N[s[0]];
+          dot.style.left = (p[0] / 500 * 100) + '%'; dot.style.top = ((p[1] - 26) / 260 * 100) + '%';
+          [].forEach.call(eds, function (g) { g.classList.toggle('on', g.dataset.e === s[1]); });
+          [].forEach.call(nds, function (g) { g.classList.toggle('on', g.dataset.n === s[0]); });
+          return s[2];
+        }
+      };
+    }
+  };
+
+  /* ---------- CPU 스케줄링 ---------- */
+  function simCPU(m) {
+    var P = [{ id: 'P1', a: 0, b: 5 }, { id: 'P2', a: 1, b: 3 }, { id: 'P3', a: 2, b: 1 }, { id: 'P4', a: 3, b: 2 }].map(function (p) { return { id: p.id, a: p.a, b: p.b, r: p.b, f: 0 }; });
+    var tl = [], t = 0, left = function () { return P.some(function (p) { return p.r > 0; }); };
+    if (m === 'fcfs' || m === 'sjf') {
+      while (left()) {
+        var ready = P.filter(function (p) { return p.a <= t && p.r > 0; });
+        if (!ready.length) { tl.push(null); t++; continue; }
+        ready.sort(m === 'fcfs' ? function (x, y) { return x.a - y.a; } : function (x, y) { return x.b - y.b || x.a - y.a; });
+        var p = ready[0];
+        for (var k = 0; k < p.b; k++) { tl.push(p.id); t++; }
+        p.r = 0; p.f = t;
+      }
+    } else if (m === 'srt') {
+      while (left()) {
+        var rd = P.filter(function (p) { return p.a <= t && p.r > 0; }).sort(function (x, y) { return x.r - y.r || x.a - y.a; });
+        var c = rd[0]; tl.push(c.id); c.r--; t++; if (!c.r) c.f = t;
+      }
+    } else {
+      var Q = 2, q = [], i = 0;
+      var arrive = function () { while (i < P.length && P[i].a <= t) { q.push(P[i]); i++; } };
+      arrive();
+      while (left()) {
+        if (!q.length) { tl.push(null); t++; arrive(); continue; }
+        var x = q.shift(), run = Math.min(Q, x.r);
+        for (var j = 0; j < run; j++) { tl.push(x.id); t++; x.r--; arrive(); }
+        if (x.r > 0) q.push(x); else x.f = t;
+      }
+    }
+    return { tl: tl, P: P };
+  }
+  D.cpu = {
+    title: 'CPU 스케줄링 간트 차트', speed: 900, modes: [['fcfs', 'FCFS'], ['sjf', 'SJF'], ['srt', 'SRT'], ['rr', 'RR (q=2)']],
+    init: function (stage, m) {
+      var r = simCPU(m), tl = r.tl, P = r.P, T = tl.length;
+      var desc = { fcfs: '먼저 도착한 순서대로 (비선점)', sjf: '실행 시간이 가장 짧은 것부터, 끝날 때까지 (비선점)', srt: '남은 시간이 가장 짧은 것으로 매 순간 교체 (선점)', rr: '2초씩 돌아가며 실행, 다 못 끝내면 큐 뒤로 (선점)' }[m];
+      stage.innerHTML = '<div class="cpu"><table class="ptab"><tr><th>프로세스</th><th>도착</th><th>실행</th><th>종료</th><th>대기</th></tr>' + P.map(function (p) {
+        return '<tr data-p="' + p.id + '"><td><span class="sw ' + p.id + '"></span>' + p.id + '</td><td>' + p.a + '</td><td>' + p.b + '</td><td class="tf">-</td><td class="tw">-</td></tr>';
+      }).join('') + '</table><div class="gantt-wrap"><div class="gantt" style="grid-template-columns:repeat(' + T + ',minmax(24px,1fr))">' + tl.map(function (id) {
+        return '<div class="gc ' + (id || 'idle') + '">' + (id || '') + '</div>';
+      }).join('') + '</div><div class="gticks" style="grid-template-columns:repeat(' + T + ',minmax(24px,1fr))">' + tl.map(function (x, k) { return '<span>' + k + '</span>'; }).join('') + '<b>' + T + '</b></div></div></div>';
+      var gcs = [].slice.call(stage.querySelectorAll('.gc')), rows = {};
+      [].forEach.call(stage.querySelectorAll('.ptab tr[data-p]'), function (tr) { rows[tr.dataset.p] = tr; });
+      var avg = P.reduce(function (s, p) { return s + (p.f - p.a - p.b); }, 0) / P.length;
+      return {
+        n: T + 1, draw: function (i) {
+          gcs.forEach(function (g, k) { g.classList.toggle('show', k < i); g.classList.toggle('now', k === i - 1); });
+          P.forEach(function (p) {
+            var done = p.f <= i;
+            rows[p.id].querySelector('.tf').textContent = done ? p.f : '-';
+            rows[p.id].querySelector('.tw').textContent = done ? (p.f - p.a - p.b) : '-';
+          });
+          if (i === 0) return '<b>' + desc + '</b>. 대기 시간 = 종료 − 도착 − 실행';
+          if (i === T) return '시각 ' + (T - 1) + '~' + T + ': <b>' + (tl[T - 1] || '쉼') + '</b> 실행으로 끝. 평균 대기 시간 = <b>' + avg.toFixed(2) + '</b> (FCFS 4 · SJF 3.25 · SRT 2.25 · RR 4.5 비교해 보세요)';
+          return '시각 ' + (i - 1) + '~' + i + ': <b>' + (tl[i - 1] || '쉼') + '</b> 실행';
+        }
+      };
+    }
+  };
+
+  /* ---------- 교착상태 ---------- */
+  D.dead = {
+    title: '교착상태가 생기는 과정', speed: 2000,
+    init: function (stage) {
+      var id = nid(), idb = nid();
+      var E = [['M 100 160 L 100 92', 'hold', 'R1 → P1 점유'], ['M 400 92 L 400 160', 'hold', 'R2 → P2 점유'], ['M 132 60 L 362 60', 'req', 'P1 → R2 요청'], ['M 368 190 L 138 190', 'req', 'P2 → R1 요청']];
+      stage.innerHTML = '<svg viewBox="0 0 500 240" class="svg" role="img" aria-label="자원 할당 그래프"><defs>' +
+        '<marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-ink"/></marker>' +
+        '<marker id="' + idb + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-bad"/></marker></defs>' +
+        E.map(function (e, k) { return '<g class="de ' + e[1] + '" data-k="' + k + '"><path d="' + e[0] + '" marker-end="url(#' + id + ')" data-m1="' + id + '" data-m2="' + idb + '"/><text class="pl" x="' + (k < 2 ? (k ? 412 : 88) : 250) + '" y="' + (k < 2 ? 130 : (k === 2 ? 48 : 214)) + '" text-anchor="' + (k === 0 ? 'end' : k === 1 ? 'start' : 'middle') + '">' + e[2] + '</text></g>'; }).join('') +
+        '<g class="dn" transform="translate(100,60)"><circle r="30"/><text dy="5">P1</text></g><g class="dn" transform="translate(400,190)"><circle r="30"/><text dy="5">P2</text></g>' +
+        '<g class="dn res" transform="translate(100,190)"><rect x="-30" y="-28" width="60" height="56" rx="4"/><text dy="5">R1</text></g><g class="dn res" transform="translate(400,60)"><rect x="-30" y="-28" width="60" height="56" rx="4"/><text dy="5">R2</text></g></svg>';
+      var es = [].slice.call(stage.querySelectorAll('.de'));
+      var caps = ['프로세스 P1, P2와 자원 R1, R2 (각각 하나뿐).', '<b>상호 배제</b>: P1이 R1을 차지합니다. 한 번에 한 프로세스만 쓸 수 있습니다.', 'P2가 R2를 차지합니다.',
+        '<b>점유와 대기</b>: P1이 R1을 쥔 채로 R2를 요청하고 기다립니다.', '<b>비선점</b>: P2도 R2를 쥔 채 R1을 요청. 남의 자원을 빼앗을 수 없습니다.',
+        '<b>환형 대기</b>: P1 → R2 → P2 → R1 → P1 원형으로 서로 기다립니다. 교착상태! 네 조건 중 하나만 깨도 예방됩니다.'];
+      return {
+        n: 6, draw: function (i) {
+          es.forEach(function (g, k) {
+            g.classList.toggle('on', k < i); g.classList.toggle('cyc', i === 5);
+            var p = g.querySelector('path'); p.setAttribute('marker-end', 'url(#' + (i === 5 ? p.dataset.m2 : p.dataset.m1) + ')');
+          });
+          return caps[i];
+        }
+      };
+    }
+  };
+
+  /* ---------- 메모리 배치 ---------- */
+  D.fit = {
+    title: '13K 프로그램을 어디에 넣을까', speed: 2200,
+    init: function (stage) {
+      var B = [[10, 1], [16, 0], [8, 1], [14, 0], [6, 1], [30, 0]], tot = 84;
+      stage.innerHTML = '<div class="mem">' + B.map(function (b, k) {
+        return '<div class="blk' + (b[1] ? ' used' : '') + '" style="flex:' + b[0] + '"><div class="fill"></div><span>' + (b[1] ? '사용 중' : b[0] + 'K') + '</span></div>';
+      }).join('') + '</div><div class="mem-tag"></div>';
+      var bl = [].slice.call(stage.querySelectorAll('.blk')), tag = stage.querySelector('.mem-tag');
+      var S = [[-1, '', '빈 공간은 16K, 14K, 30K 세 곳. 13K 프로그램을 넣어 봅니다.'],
+        [1, '최초 적합 (First Fit)', '앞에서부터 찾다가 <b>처음 들어가는</b> 16K에 넣습니다. 3K가 남습니다.'],
+        [3, '최적 적합 (Best Fit)', '남는 공간이 <b>가장 작은</b> 14K에 넣습니다. 1K만 남습니다.'],
+        [5, '최악 적합 (Worst Fit)', '<b>가장 큰</b> 30K에 넣습니다. 17K가 남습니다.']];
+      return {
+        n: S.length, draw: function (i) {
+          var s = S[i];
+          bl.forEach(function (b, k) { b.classList.toggle('sel', k === s[0]); b.querySelector('.fill').style.width = k === s[0] ? (13 / B[k][0] * 100) + '%' : '0'; });
+          tag.textContent = s[1] ? s[1] + ' · 남는 공간 ' + (B[s[0]][0] - 13) + 'K (내부 단편화)' : '';
+          return s[2];
+        }
+      };
+    }
+  };
+
+  /* ---------- 페이지 교체 ---------- */
+  function simPage(m, ref, F) {
+    var fr = [], meta = [], out = [];
+    ref.forEach(function (p, t) {
+      var idx = fr.indexOf(p), victim = null, slot;
+      if (idx > -1) { meta[idx].last = t; out.push({ fr: fr.slice(), hit: 1, slot: idx }); return; }
+      if (fr.length < F) { fr.push(p); meta.push({ load: t, last: t }); slot = fr.length - 1; }
+      else {
+        if (m === 'fifo') slot = meta.reduce(function (b, x, k) { return x.load < meta[b].load ? k : b; }, 0);
+        else if (m === 'lru') slot = meta.reduce(function (b, x, k) { return x.last < meta[b].last ? k : b; }, 0);
+        else {
+          var nx = fr.map(function (q) { var n = ref.indexOf(q, t + 1); return n < 0 ? 1e9 : n; });
+          slot = nx.reduce(function (b, x, k) { return x > nx[b] ? k : b; }, 0);
+        }
+        victim = fr[slot]; fr[slot] = p; meta[slot] = { load: t, last: t };
+      }
+      out.push({ fr: fr.slice(), hit: 0, slot: slot, victim: victim });
+    });
+    return out;
+  }
+  D.page = {
+    title: '페이지 교체 (프레임 3개)', speed: 1200, modes: [['fifo', 'FIFO'], ['lru', 'LRU'], ['opt', 'OPT']],
+    init: function (stage, m) {
+      var ref = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3], F = 3, R = simPage(m, ref, F);
+      var why = { fifo: '가장 <b>먼저 들어온</b>', lru: '가장 <b>오랫동안 안 쓴</b>', opt: '앞으로 가장 <b>늦게 쓰일</b>' }[m];
+      var total = R.filter(function (r) { return !r.hit; }).length;
+      stage.innerHTML = '<div class="pg-wrap"><table class="pg"><tr><th>참조</th>' + ref.map(function (p, k) { return '<th data-c="' + k + '">' + p + '</th>'; }).join('') + '</tr>' +
+        range(F).map(function (f) { return '<tr><th>프레임' + (f + 1) + '</th>' + ref.map(function (p, k) { return '<td data-c="' + k + '" data-f="' + f + '"></td>'; }).join('') + '</tr>'; }).join('') +
+        '<tr><th>결과</th>' + ref.map(function (p, k) { return '<td data-c="' + k + '" class="res"></td>'; }).join('') + '</tr></table></div>';
+      var cells = [].slice.call(stage.querySelectorAll('[data-c]'));
+      return {
+        n: ref.length + 1, draw: function (i) {
+          cells.forEach(function (c) {
+            var k = +c.dataset.c, r = R[k];
+            c.classList.toggle('future', k >= i); c.classList.toggle('now', k === i - 1);
+            if (c.tagName === 'TH') return;
+            if (k >= i) { c.textContent = ''; c.className = c.className.replace(/ ?(new|hit|miss)/g, ''); return; }
+            if (c.classList.contains('res')) { c.textContent = r.hit ? '적중' : '부재'; c.classList.toggle('hit', !!r.hit); c.classList.toggle('miss', !r.hit); }
+            else { var f = +c.dataset.f; c.textContent = r.fr[f] == null ? '' : r.fr[f]; c.classList.toggle('new', !r.hit && r.slot === f); c.classList.toggle('hit', !!r.hit && r.slot === f); }
+          });
+          if (i === 0) return '참조열 7 0 1 2 0 3 0 4 2 3. 꽉 차면 ' + why + ' 페이지를 내보냅니다.';
+          var r = R[i - 1], p = ref[i - 1], s;
+          if (r.hit) s = '<b>' + p + '</b> 이미 있음 → 적중';
+          else if (r.victim == null) s = '<b>' + p + '</b> 없음 → 부재. 빈 프레임에 넣기';
+          else s = '<b>' + p + '</b> 없음 → 부재. ' + why + ' <b>' + r.victim + '</b> 를 내보냄';
+          if (i === ref.length) s += ' · 총 페이지 부재 <b>' + total + '회</b> (FIFO 9 · LRU 8 · OPT 6)';
+          return s;
+        }
+      };
+    }
+  };
+
+  /* ---------- OSI 캡슐화 ---------- */
+  D.osi = {
+    title: '데이터가 계층을 지나는 모습 (캡슐화)', speed: 1200,
+    init: function (stage) {
+      var L = ['응용', '표현', '세션', '전송', '네트워크', '데이터 링크', '물리'];
+      function pk(level) {
+        if (level <= 2) return [['데이터', 'dt']];
+        if (level === 3) return [['TCP', 'h4'], ['데이터', 'dt']];
+        if (level === 4) return [['IP', 'h3'], ['TCP', 'h4'], ['데이터', 'dt']];
+        if (level === 5) return [['MAC', 'h2'], ['IP', 'h3'], ['TCP', 'h4'], ['데이터', 'dt'], ['FCS', 'h2']];
+        return [['0110101001…', 'bt']];
+      }
+      var pdu = ['메시지', '메시지', '메시지', '세그먼트', '패킷', '프레임', '비트'];
+      var sendCap = ['응용 계층: 사용자가 보낼 데이터를 만듭니다.', '표현 계층: 암호화·압축·코드 변환.', '세션 계층: 대화(연결)를 관리합니다.',
+        '전송 계층: <b>TCP 헤더</b>(포트 번호)를 붙임 → <b>세그먼트</b>', '네트워크 계층: <b>IP 헤더</b>(IP 주소)를 붙임 → <b>패킷</b>',
+        '데이터 링크 계층: <b>MAC 헤더 + 트레일러(FCS)</b> → <b>프레임</b>', '물리 계층: 전기 신호 <b>비트</b>로 바꿉니다.'];
+      var steps = [];
+      range(7).forEach(function (k) { steps.push({ side: 's', lv: k, cap: sendCap[k] }); });
+      steps.push({ side: 'm', lv: 6, cap: '케이블(전송 매체)을 타고 상대에게 갑니다.' });
+      for (var k = 6; k >= 0; k--) steps.push({ side: 'r', lv: k, cap: (k === 6 ? '받는 쪽은 아래에서 위로 올라가며 ' : '') + L[k] + ' 계층: ' + (k >= 3 && k <= 5 ? '자기 계층의 헤더를 떼어냅니다 (역캡슐화).' : k === 6 ? '비트를 받습니다.' : k === 0 ? '원래 데이터가 도착했습니다.' : '처리 후 위로 전달.') });
+      stage.innerHTML = '<div class="osi"><div class="osi-h">보내는 쪽</div><div class="osi-h">받는 쪽</div>' + L.map(function (n, k) {
+        return '<div class="ol" data-s="s" data-l="' + k + '"><span class="ln">' + (7 - k) + ' ' + n + '</span><span class="slot"></span></div><div class="ol" data-s="r" data-l="' + k + '"><span class="ln">' + (7 - k) + ' ' + n + '</span><span class="slot"></span></div>';
+      }).join('') + '<div class="ol medium" data-s="m" data-l="6"><span class="ln">전송 매체</span><span class="slot"></span></div></div>';
+      var rows = [].slice.call(stage.querySelectorAll('.ol'));
+      return {
+        n: steps.length, draw: function (i) {
+          var s = steps[i];
+          rows.forEach(function (r) {
+            var on = r.dataset.s === s.side && +r.dataset.l === s.lv;
+            r.classList.toggle('on', on);
+            r.querySelector('.slot').innerHTML = on ? '<span class="pkt new">' + pk(s.lv).map(function (g) { return '<span class="seg ' + g[1] + '">' + g[0] + '</span>'; }).join('') + '</span><em>' + pdu[s.lv] + '</em>' : '';
+          });
+          return s.cap;
+        }
+      };
+    }
+  };
+
+  /* ---------- TCP 3-way handshake / SYN Flooding ---------- */
+  function hsDef(defMode) {
+    var modes = [['normal', '정상 연결'], ['flood', 'SYN Flooding']];
+    if (defMode === 'flood') modes.reverse();
+    return {
+      title: 'TCP 3-way handshake와 SYN Flooding', speed: 1500, modes: modes,
+      init: function (stage, m) {
+        var S;
+        if (m === 'normal') S = [
+          [[], 'LISTEN', 0, '서버는 연결 요청을 기다립니다 (LISTEN).'],
+          [[['r', 'SYN']], 'SYN_RECEIVED', 1, '① 클라이언트: "연결하자" (<b>SYN</b>). 서버는 대기 큐에 자리를 하나 잡습니다.'],
+          [[['r', 'SYN'], ['l', 'SYN + ACK']], 'SYN_RECEIVED', 1, '② 서버: "알았어, 너도 확인해" (<b>SYN+ACK</b>).'],
+          [[['r', 'SYN'], ['l', 'SYN + ACK'], ['r', 'ACK']], 'ESTABLISHED', 0, '③ 클라이언트: "확인" (<b>ACK</b>) → 연결 성립. 대기 큐를 비웁니다. TCP는 연결형이라 이 과정이 필요합니다.']];
+        else {
+          S = [[[], 'LISTEN', 0, '공격자가 출발지 IP를 가짜로 바꿔 SYN만 계속 보냅니다.']];
+          var msgs = [];
+          for (var k = 1; k <= 4; k++) { msgs = msgs.concat([['r', 'SYN (가짜 IP ' + k + ')'], ['l', 'SYN+ACK → 응답 없음', 'lost']]); S.push([msgs.slice(-4), 'SYN_RECEIVED', k, '서버는 오지 않을 ACK를 기다리며 대기 큐를 채웁니다 (' + k + '/4).']); }
+          S.push([[['r', 'SYN (가짜 IP 4)'], ['l', 'SYN+ACK → 응답 없음', 'lost'], ['r', 'SYN (정상 사용자)', 'deny']], '큐 가득 참', 4, '대기 큐가 꽉 차서 <b>정상 사용자의 접속이 거부</b>됩니다 → 서비스 거부(DoS). 대책: SYN 쿠키, 대기 시간 단축, 방화벽·IPS.']);
+        }
+        stage.innerHTML = '<div class="hs"><div class="hs-top"><b>' + (m === 'normal' ? '클라이언트' : '공격자') + '</b><span class="hs-st"></span><b>서버</b></div><div class="hs-msgs"></div><div class="hs-q"><span>서버 대기 큐 (Backlog)</span><div class="hq">' + range(4).map(function () { return '<i></i>'; }).join('') + '</div></div></div>';
+        var ms = stage.querySelector('.hs-msgs'), st = stage.querySelector('.hs-st'), qs = [].slice.call(stage.querySelectorAll('.hq i'));
+        return {
+          n: S.length, draw: function (i) {
+            var s = S[i], prevLen = i > 0 ? S[i - 1][0].length : 0;
+            ms.innerHTML = s[0].map(function (x, k) { return '<div class="msg ' + x[0] + ' ' + (x[2] || '') + (k >= prevLen || m === 'flood' && k >= s[0].length - 2 ? ' new' : '') + '"><span class="ml">' + x[1] + '</span><span class="line"></span></div>'; }).join('') || '<div class="muted hs-empty">아직 주고받은 메시지 없음</div>';
+            st.textContent = '서버 상태: ' + s[1];
+            qs.forEach(function (q, k) { q.classList.toggle('full', k < s[2]); q.classList.toggle('bad', m === 'flood' && k < s[2]); });
+            return s[3];
+          }
+        };
+      }
+    };
+  }
+  D.hs = hsDef('normal');
+  D.flood = hsDef('flood');
+
+  /* ---------- 임계 경로 ---------- */
+  D.cpm = {
+    title: '임계 경로(CPM) 찾기', speed: 2200,
+    init: function (stage) {
+      var id = nid(), N = { 1: [45, 120], 2: [200, 45], 3: [200, 195], 4: [345, 120], 5: [460, 120] };
+      var E = [['1', '2', 'A', 3], ['1', '3', 'B', 2], ['2', '4', 'C', 4], ['3', '4', 'D', 6], ['4', '5', 'E', 2]];
+      stage.innerHTML = '<svg viewBox="0 0 500 240" class="svg" role="img" aria-label="작업 네트워크"><defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-ink"/></marker></defs>' +
+        E.map(function (e, k) {
+          var a = N[e[0]], b = N[e[1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), r = 22;
+          return '<g class="ce" data-k="' + k + '"><line x1="' + (a[0] + dx / L * r) + '" y1="' + (a[1] + dy / L * r) + '" x2="' + (b[0] - dx / L * r) + '" y2="' + (b[1] - dy / L * r) + '" marker-end="url(#' + id + ')"/><text class="pl cl" x="' + ((a[0] + b[0]) / 2) + '" y="' + ((a[1] + b[1]) / 2 - 8) + '">' + e[2] + ' (' + e[3] + '일)</text></g>';
+        }).join('') + Object.keys(N).map(function (k) { return '<g class="dn" transform="translate(' + N[k][0] + ',' + N[k][1] + ')"><circle r="20"/><text dy="5">' + k + '</text></g>'; }).join('') + '</svg>';
+      var es = [].slice.call(stage.querySelectorAll('.ce'));
+      var S = [[[], '', '화살표 = 작업, 숫자 = 걸리는 날. 1에서 5까지 가는 경로는 두 개입니다.'],
+        [[0, 2, 4], 'p1', '경로 A → C → E = 3 + 4 + 2 = <b>9일</b>'],
+        [[1, 3, 4], 'p2', '경로 B → D → E = 2 + 6 + 2 = <b>10일</b>'],
+        [[1, 3, 4], 'crit', '<b>가장 긴</b> B → D → E 가 임계 경로. 프로젝트는 최소 10일 걸립니다. 이 경로 작업이 늦으면 전체가 늦고, A·C 경로는 1일 여유가 있습니다.']];
+      return { n: S.length, draw: function (i) { var s = S[i]; es.forEach(function (g, k) { g.setAttribute('class', 'ce' + (s[0].indexOf(k) > -1 ? ' ' + s[1] : '')); }); return s[2]; } };
+    }
+  };
+
+  /* ---------- 암호화 ---------- */
+  D.crypto = {
+    title: '대칭키 · 공개키 · 전자서명', speed: 1900, modes: [['sym', '대칭키'], ['asym', '공개키'], ['sign', '전자서명']],
+    init: function (stage, m) {
+      var K = { sh: ['비밀키 K', 'k-sh'], bpub: ['Bob 공개키', 'k-pub'], bpri: ['Bob 개인키', 'k-pri'], apub: ['Alice 공개키', 'k-pub'], apri: ['Alice 개인키', 'k-pri'] };
+      var S = {
+        sym: [[['sh'], ['sh'], 'a', '평문', '', '두 사람이 <b>같은 비밀키 K</b>를 미리 나눠 갖습니다. 키를 안전하게 나누는 것이 어렵습니다.'],
+          [['sh'], ['sh'], 'a', '암호문', 'sh', 'Alice가 K로 암호화합니다.'],
+          [['sh'], ['sh'], 'mid', '암호문', 'sh', '중간에 가로채도 K가 없으면 읽을 수 없습니다.'],
+          [['sh'], ['sh'], 'b', '평문', 'sh', 'Bob이 <b>같은 K</b>로 복호화. 빠르지만 n명이면 키가 n(n−1)/2개 필요합니다. 예: DES, AES, SEED']],
+        asym: [[['bpub'], ['bpub', 'bpri'], 'a', '평문', '', 'Bob이 키 한 쌍을 만듭니다. <b>공개키</b>는 모두에게, <b>개인키</b>는 Bob만.'],
+          [['bpub'], ['bpub', 'bpri'], 'a', '암호문', 'bpub', 'Alice는 <b>Bob의 공개키</b>로 암호화합니다.'],
+          [['bpub'], ['bpub', 'bpri'], 'mid', '암호문', 'bpub', '공개키로 잠근 것은 공개키로 열 수 없습니다.'],
+          [['bpub'], ['bpub', 'bpri'], 'b', '평문', 'bpri', 'Bob만 <b>자기 개인키</b>로 복호화합니다. 키는 1인당 2개 → 2n개. 예: RSA, ECC']],
+        sign: [[['apri', 'apub'], ['apub'], 'a', '문서', '', 'Alice가 키 한 쌍을 갖고 있고, Bob은 Alice의 공개키를 압니다.'],
+          [['apri', 'apub'], ['apub'], 'a', '문서+서명', 'apri', 'Alice가 <b>자기 개인키</b>로 서명합니다.'],
+          [['apri', 'apub'], ['apub'], 'mid', '문서+서명', 'apri', '서명된 문서를 보냅니다.'],
+          [['apri', 'apub'], ['apub'], 'b', '검증 완료', 'apub', 'Bob이 <b>Alice 공개키</b>로 검증 → Alice만 만들 수 있는 서명이므로 나중에 안 보냈다고 못 합니다 (<b>부인 방지</b>).']]
+      }[m];
+      stage.innerHTML = '<div class="cr"><div class="who wa"><b>Alice</b><div class="keys"></div></div><div class="chan"></div><div class="who wb"><b>Bob</b><div class="keys"></div></div><div class="env"><span class="env-t"></span><span class="env-k"></span></div></div>';
+      var ka = stage.querySelector('.wa .keys'), kb = stage.querySelector('.wb .keys'), env = stage.querySelector('.env');
+      function chips(list) { return list.map(function (k) { return '<span class="key ' + K[k][1] + '">' + K[k][0] + '</span>'; }).join(''); }
+      return {
+        n: S.length, draw: function (i) {
+          var s = S[i];
+          ka.innerHTML = chips(s[0]); kb.innerHTML = chips(s[1]);
+          env.className = 'env at-' + s[2] + (s[3] === '평문' || s[3] === '문서' ? '' : ' locked') + (s[3] === '검증 완료' ? ' verified' : '');
+          env.querySelector('.env-t').textContent = s[3];
+          env.querySelector('.env-k').innerHTML = s[4] ? '<span class="key ' + K[s[4]][1] + '">' + K[s[4]][0] + '</span>' : '';
+          return s[5];
+        }
+      };
+    }
+  };
+
+  /* ---------- 벨-라파듈라 / 비바 ---------- */
+  D.blp = {
+    title: '보안 모델: 위·아래로 읽기와 쓰기', speed: 2000, modes: [['blp', '벨-라파듈라 (기밀성)'], ['biba', '비바 (무결성)']],
+    init: function (stage, m) {
+      var V = m === 'blp'
+        ? [['up', '읽기', 0, '자기보다 높은 등급 문서를 읽으면 비밀이 새어 나갑니다 → <b>No Read Up</b>'], ['down', '읽기', 1, '낮은 등급 문서 읽기는 허용.'],
+          ['up', '쓰기', 1, '높은 등급에 쓰는 것은 허용. 비밀이 아래로 새지 않습니다.'], ['down', '쓰기', 0, '낮은 등급에 쓰면 비밀이 아래로 흘러갑니다 → <b>No Write Down</b>']]
+        : [['up', '읽기', 1, '더 믿을 만한(높은 등급) 정보 읽기는 허용.'], ['down', '읽기', 0, '오염됐을 수 있는 낮은 등급을 읽으면 무결성이 깨집니다 → <b>No Read Down</b>'],
+          ['up', '쓰기', 0, '높은 등급 데이터를 오염시킬 수 있어 금지 → <b>No Write Up</b>'], ['down', '쓰기', 1, '아래로 쓰기는 허용.']];
+      stage.innerHTML = '<div class="blp"><div class="band" data-b="up">높은 등급 (1급 비밀)<span class="vd"></span></div><div class="band me">주체: 2급 사용자</div><div class="band" data-b="down">낮은 등급 (3급)<span class="vd"></span></div></div><div class="blp-sum"></div>';
+      var up = stage.querySelector('[data-b=up]'), dn = stage.querySelector('[data-b=down]'), sum = stage.querySelector('.blp-sum');
+      return {
+        n: V.length + 1, draw: function (i) {
+          [up, dn].forEach(function (b) { b.classList.remove('ok', 'no'); b.querySelector('.vd').textContent = ''; });
+          sum.innerHTML = V.slice(0, i).map(function (v) { return '<span class="pill ' + (v[2] ? 'ok' : 'no') + '">' + (v[0] === 'up' ? '위로' : '아래로') + ' ' + v[1] + ' ' + (v[2] ? '✓ 허용' : '✕ 금지') + '</span>'; }).join('');
+          if (i === 0) return m === 'blp' ? '<b>벨-라파듈라</b>는 비밀 유출을 막는 <b>기밀성</b> 모델입니다.' : '<b>비바</b>는 데이터 오염을 막는 <b>무결성</b> 모델입니다. 벨-라파듈라와 정반대.';
+          var v = V[i - 1], b = v[0] === 'up' ? up : dn;
+          b.classList.add(v[2] ? 'ok' : 'no');
+          b.querySelector('.vd').textContent = (v[0] === 'up' ? '↑ ' : '↓ ') + v[1] + ' ' + (v[2] ? '✓ 허용' : '✕ 금지');
+          return v[3];
+        }
+      };
+    }
+  };
+
+  /* ---------- RAID ---------- */
+  D.raid = {
+    title: 'RAID는 블록을 어떻게 나눠 담을까', speed: 1300, modes: [['r0', 'RAID 0'], ['r1', 'RAID 1'], ['r5', 'RAID 5']],
+    init: function (stage, m) {
+      var disks = m === 'r1' ? 2 : 3, place = [];
+      if (m === 'r0') ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'].forEach(function (b, k) { place.push([[k % 3, b]]); });
+      if (m === 'r1') ['A1', 'A2', 'A3'].forEach(function (b) { place.push([[0, b], [1, b]]); });
+      if (m === 'r5') place = [[[0, 'A1'], [1, 'A2'], [2, 'P1']], [[0, 'A3'], [1, 'P2'], [2, 'A4']], [[0, 'P3'], [1, 'A5'], [2, 'A6']]];
+      var intro = { r0: '<b>스트라이핑</b>: 블록을 디스크에 번갈아 나눠 씁니다.', r1: '<b>미러링</b>: 같은 블록을 두 디스크에 똑같이 씁니다.', r5: '<b>패리티 분산</b>: 데이터와 패리티(P)를 디스크마다 돌아가며 씁니다.' }[m];
+      var fail = { r0: '디스크 2 고장 → 그 디스크의 블록이 사라져 <b>복구 불가</b>. 빠르지만 안전장치가 없습니다.', r1: '디스크 2 고장 → 디스크 1에 똑같은 사본이 있어 <b>안전</b>. 대신 용량은 절반만 씁니다.', r5: '디스크 2 고장 → 남은 블록과 패리티로 계산해 <b>복구</b> (A2 = A1 ⊕ P1). 최소 3개 디스크 필요.' }[m];
+      stage.innerHTML = '<div class="raid">' + range(disks).map(function (d) { return '<div class="disk"><h5>디스크 ' + (d + 1) + '</h5><div class="dblk"></div></div>'; }).join('') + '</div>';
+      var ds = [].slice.call(stage.querySelectorAll('.disk'));
+      return {
+        n: place.length + 2, draw: function (i) {
+          var upto = Math.min(i, place.length);
+          ds.forEach(function (d, k) {
+            var html = '';
+            place.slice(0, upto).forEach(function (row, r) { row.forEach(function (p) { if (p[0] === k) html += '<div class="rb' + (p[1][0] === 'P' ? ' par' : '') + (r === upto - 1 && i <= place.length ? ' new' : '') + '">' + p[1] + '</div>'; }); });
+            d.querySelector('.dblk').innerHTML = html;
+            d.classList.toggle('fail', i === place.length + 1 && k === 1);
+          });
+          if (i === 0) return intro;
+          if (i <= place.length) return intro + ' (' + i + '/' + place.length + ')';
+          return fail;
+        }
+      };
+    }
+  };
+
+  /* ---------- 서브네팅 (직접 해보기) ---------- */
+  D.subnet = {
+    title: '서브넷 계산기: 192.168.1.0', interactive: function (stage) {
+      stage.innerHTML = '<div class="sn"><label for="snr">프리픽스 <b class="snp"></b></label><input id="snr" type="range" min="24" max="30" value="26"><div class="sn-bits"></div><div class="sn-info"></div><div class="sn-list"></div></div>';
+      var r = stage.querySelector('#snr'), pv = stage.querySelector('.snp'), bits = stage.querySelector('.sn-bits'), info = stage.querySelector('.sn-info'), list = stage.querySelector('.sn-list');
+      function up() {
+        var p = +r.value, size = Math.pow(2, 32 - p), subs = Math.pow(2, p - 24), last = 256 - size;
+        pv.textContent = '/' + p;
+        bits.innerHTML = range(32).map(function (k) { return '<span class="b ' + (k < p ? 'net' : 'host') + (k % 8 === 7 && k < 31 ? ' gap' : '') + '">' + (k < p ? 1 : 0) + '</span>'; }).join('');
+        info.innerHTML = '<span>서브넷 마스크 <b>255.255.255.' + last + '</b></span><span>빌린 비트 ' + (p - 24) + ' → 서브넷 <b>2<sup>' + (p - 24) + '</sup> = ' + subs + '개</b></span><span>서브넷당 주소 2<sup>' + (32 - p) + '</sup> = ' + size + ' → 호스트 <b>' + (size - 2) + '개</b> (네트워크·브로드캐스트 주소 제외)</span>';
+        list.innerHTML = range(Math.min(subs, 8)).map(function (s) {
+          var a = s * size; return '<div><b>' + (s + 1) + '</b> 192.168.1.' + a + ' ~ .' + (a + size - 1) + ' <small>사용 가능 .' + (a + 1) + ' ~ .' + (a + size - 2) + '</small></div>';
+        }).join('') + (subs > 8 ? '<div class="muted">… 외 ' + (subs - 8) + '개</div>' : '');
+      }
+      r.addEventListener('input', up); up();
+    }
+  };
+
+  /* ---------- chmod (직접 해보기) ---------- */
+  D.chmod = {
+    title: 'chmod 권한 계산기', interactive: function (stage) {
+      var who = ['소유자', '그룹', '기타'], perm = [['r', 4, '읽기'], ['w', 2, '쓰기'], ['x', 1, '실행']], init = [7, 5, 4];
+      stage.innerHTML = '<div class="chm"><table><tr><th></th>' + perm.map(function (p) { return '<th>' + p[0] + ' (' + p[1] + ')<br><small>' + p[2] + '</small></th>'; }).join('') + '<th>합</th></tr>' +
+        who.map(function (w, i) { return '<tr><th>' + w + '</th>' + perm.map(function (p, j) { var idn = 'chm-' + i + '-' + j; return '<td><input type="checkbox" id="' + idn + '" data-i="' + i + '" data-v="' + p[1] + '"' + (init[i] & p[1] ? ' checked' : '') + ' aria-label="' + w + ' ' + p[2] + '"></td>'; }).join('') + '<td class="sum" data-i="' + i + '"></td></tr>'; }).join('') +
+        '</table><div class="chm-out"></div></div>';
+      var boxes = [].slice.call(stage.querySelectorAll('input')), out = stage.querySelector('.chm-out');
+      function up() {
+        var n = [0, 0, 0];
+        boxes.forEach(function (b) { if (b.checked) n[+b.dataset.i] += +b.dataset.v; });
+        stage.querySelectorAll('.sum').forEach(function (s) { s.textContent = n[+s.dataset.i]; });
+        var str = n.map(function (v) { return (v & 4 ? 'r' : '-') + (v & 2 ? 'w' : '-') + (v & 1 ? 'x' : '-'); }).join(' ');
+        out.innerHTML = '<code>chmod ' + n.join('') + ' file</code> → <b>' + str + '</b>';
+      }
+      stage.addEventListener('change', up); up();
+    }
+  };
+
+  /* ---------- 차시 제목 → 애니메이션 ---------- */
+  var MAP = [
+    ['소프트웨어 생명주기 모델', ['waterfall']], ['요구사항 공학', ['req']], ['결합도 · 응집도', ['coupling', 'cohesion']],
+    ['자료구조 분류', ['stack']], ['트리 · 그래프', ['trav']], ['수식 표기법 변환', ['postfix']], ['정렬 · 검색', ['sort', 'bin']],
+    ['화이트박스 vs 블랙박스', ['boundary']], ['테스트 레벨 · 통합 테스트', ['integ']], ['형상 관리', ['scm']],
+    ['DB 설계 순서', ['dbdesign']], ['관계대수', ['relalg']], ['정규화', ['normal']], ['SELECT 문', ['sqlorder']], ['트랜잭션 ACID', ['tx']],
+    ['비트 · 증감 연산', ['bits']], ['C 포인터', ['ptr']], ['운영체제 · 프로세스', ['proc']], ['CPU 스케줄링', ['cpu']], ['교착상태', ['dead']],
+    ['기억장치 관리', ['fit']], ['페이지 교체 알고리즘', ['page']], ['디스크 스케줄링', ['chmod']], ['OSI 7계층', ['osi']], ['프로토콜 · 포트', ['hs']],
+    ['IP 주소 · 서브네팅', ['subnet']], ['일정 관리', ['cpm']], ['프로세스 성숙도', ['cmmi']], ['암호화 알고리즘', ['crypto']], ['접근 통제', ['blp']],
+    ['서비스 거부', ['flood']], ['저장 · 가용성 · 백업', ['raid']]
+  ];
+  window.Anim = {
+    defs: D, mount: mount,
+    forTitle: function (t) {
+      // 그림 비유 장면(scenes-*.js)이 먼저, 그다음 기존 애니메이션
+      var hits = (window.AnimExtra || []).filter(function (e) { return t.indexOf(e[0]) === 0; });
+      // '객체지향' 이 '객체지향 설계 원칙 SOLID' 에도 걸리지 않게 가장 긴 접두사만 사용
+      var best = Math.max.apply(null, hits.map(function (e) { return e[0].length; }).concat([0]));
+      var out = hits.filter(function (e) { return e[0].length === best; }).map(function (e) { e[1].pic = true; return e[1]; });
+      for (var k = 0; k < MAP.length; k++) if (t.indexOf(MAP[k][0]) === 0) return out.concat(MAP[k][1].map(function (x) { return D[x]; }));
+      return out;
+    }
+  };
+})();

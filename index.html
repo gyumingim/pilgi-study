@@ -1,0 +1,2365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>정보처리기사 필기 완전정리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 파란 펜 답안지 느낌 — 상단 시험 정보 띠, 과목 탭 고정 바, 과목별 카드 2열 그리드 */
+:root{
+  --paper:#f5f8fc; --surface:#ffffff; --ink:#141c2b; --muted:#56637a; --line:#dbe3ee;
+  --accent:#1d5fd6; --accent-soft:#e5eefd; --mark:#fff1a8; --mark-ink:#141c2b; --code:#edf2f9;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0e131b; --surface:#151c27; --ink:#e7edf6; --muted:#97a3b7; --line:#28324a;
+  --accent:#6fa3ff; --accent-soft:#18284a; --mark:#5b4d12; --mark-ink:#fff6cf; --code:#1b2433; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0e131b; --surface:#151c27; --ink:#e7edf6; --muted:#97a3b7; --line:#28324a;
+  --accent:#6fa3ff; --accent-soft:#18284a; --mark:#5b4d12; --mark-ink:#fff6cf; --code:#1b2433; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:0.9375rem;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 18px}
+h1{font-size:clamp(26px,4vw,36px);margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+.exam{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:18px;border:1.5px solid var(--accent);border-radius:6px;overflow:hidden;background:var(--surface)}
+.exam div{padding:10px 14px;border-right:1px solid var(--accent-soft)}
+.exam div:last-child{border-right:0}
+.exam b{display:block;font-size:0.75rem;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.exam span{font-weight:700;font-variant-numeric:tabular-nums}
+
+nav.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-block:1px solid var(--line)}
+nav.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 420px;min-width:0;scrollbar-width:none}
+.tabs a{white-space:nowrap;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:0.8125rem;display:flex;gap:6px;align-items:center}
+.tabs a:hover,.tabs a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.bub{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-size:0.75rem;font-weight:700;font-family:var(--f-mono)}
+.tools{display:flex;gap:8px;flex:1 1 300px;min-width:0}
+#q{flex:1;min-width:0;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;font-size:0.875rem}
+#q:focus{outline:2px solid var(--accent);outline-offset:-1px}
+button{font:inherit;font-size:0.8125rem;cursor:pointer;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:6px;padding:6px 12px;white-space:nowrap}
+button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+main{padding-block:10px 60px}
+section.subj{padding-top:26px}
+.shead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px;scroll-margin-top:70px}
+.shead .no{font-family:var(--f-mono);font-weight:600;color:var(--accent);font-size:0.875rem;letter-spacing:.06em}
+.shead h2{margin:0;font-size:1.5rem;letter-spacing:-.01em}
+.shead p{margin:0;color:var(--muted);font-size:0.8125rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px 12px;min-width:0}
+.card h3{margin:0 0 8px;font-size:1rem;display:flex;gap:8px;align-items:center}
+.card h3 .tag{font-size:0.75rem;font-weight:500;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;letter-spacing:.03em}
+.card p{margin:6px 0}
+.card ul,.card ol{margin:6px 0;padding-left:20px}
+.card li{margin:2px 0}
+.tbl{overflow-x:auto;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:0.8438rem}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--code);font-weight:700;white-space:nowrap}
+pre{background:var(--code);border-radius:5px;padding:10px 12px;overflow-x:auto;font-family:var(--f-mono);font-size:0.8125rem;line-height:1.55;margin:6px 0}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--code);padding:0 4px;border-radius:3px}
+pre code{background:none;padding:0}
+.k{background:var(--mark);color:var(--mark-ink);padding:0 3px;border-radius:2px;font-weight:700;transition:filter .15s}
+.tip{border-left:3px solid var(--accent);background:var(--accent-soft);padding:6px 10px;margin:8px 0 2px;font-size:0.8438rem;border-radius:0 4px 4px 0}
+.tip b{color:var(--accent)}
+.order{font-family:var(--f-mono);font-size:0.8438rem;background:var(--code);padding:6px 10px;border-radius:5px;overflow-x:auto;white-space:nowrap}
+body.hide .k{filter:blur(5px);cursor:pointer;user-select:none}
+body.hide .k.show{filter:none}
+.card.off{display:none}
+.empty{color:var(--muted);padding:20px 0}
+footer{color:var(--muted);font-size:0.8125rem;padding-block:20px 40px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.k{transition:none}}
+</style>
+<link rel="stylesheet" href="app.css?v=32">
+<link rel="stylesheet" href="visual.css?v=32">
+<link rel="stylesheet" href="theme.css?v=32">
+</head>
+<body>
+
+<header class="top wrap">
+  <h1>정보처리기사 필기 완전정리</h1>
+  <p class="sub">2027년 개편 4과목 핵심 개념 · 순서/공식 · 자주 나오는 함정. 노란 글씨는 시험에 그대로 나오는 단어입니다.</p>
+  <div class="exam">
+    <div><b>문항</b><span>4과목 × 20문항 = 80문항</span></div>
+    <div><b>시간</b><span>120분 (CBT)</span></div>
+    <div><b>합격</b><span>평균 60점 이상</span></div>
+    <div><b>과락</b><span>과목당 40점 미만 (8문항 미만)</span></div>
+  </div>
+</header>
+
+<nav class="bar">
+  <div class="wrap">
+    <div class="tabs">
+      <a href="#s1"><span class="bub">1</span>소프트웨어 설계</a>
+      <a href="#s2"><span class="bub">2</span>소프트웨어 개발</a>
+      <a href="#s3"><span class="bub">3</span>데이터베이스 구축</a>
+      <a href="#s4"><span class="bub">4</span>프로그래밍 언어 활용</a>
+      <a href="#s5"><span class="bub">5</span>정보시스템 구축관리</a>
+      <a href="#s6"><span class="bub">★</span>두문자 암기</a>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="키워드 검색 (예: 응집도, LRU, RAID)" aria-label="키워드 검색">
+      <button id="hideBtn" type="button" aria-pressed="false">핵심어 가리기</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===================== 1과목 ===================== -->
+<section class="subj" id="s1">
+<div class="shead"><span class="no">SUBJECT 1</span><h2>소프트웨어 개발</h2><p>요구사항 확인 · 화면 설계 · 애플리케이션 설계 · 인터페이스 설계 · 소프트웨어개발 방법론 활용 · 통합 구현 · 제품소프트웨어 패키징 · 애플리케이션 테스트 관리 · 인터페이스 구현</p></div>
+<div class="grid">
+
+<div class="card"><h3>애자일 (Agile)</h3>
+<p>고객과의 소통, 변화에 유연. 애자일 선언: 프로세스·도구보다 <b>개인과 상호작용</b>, 문서보다 <b>작동하는 소프트웨어</b>, 계약보다 <b>고객 협업</b>, 계획보다 <b>변화 대응</b>.</p>
+<ul>
+<li><span class="k">XP</span>(eXtreme Programming): 5가치 = <span class="k">용기, 단순성, 의사소통, 피드백, 존중</span>. 짝 프로그래밍, TDD, 지속적 통합, 리팩토링, 작은 릴리즈</li>
+<li><span class="k">스크럼</span>: 제품 책임자(PO, 백로그 우선순위 결정), 스크럼 마스터(SM, 팀 조력자·장애 제거), 개발팀. <b>스프린트</b>(보통 2~4주), 제품/스프린트 백로그, 일일 스크럼(15분), 스프린트 리뷰·회고, <b>번다운 차트</b>(남은 작업량을 시간 흐름에 따라 표시)</li>
+<li>칸반(작업 시각화), 린(낭비 제거), FDD(기능 중심), 크리스탈(프로젝트 규모·중요도에 따라 방법을 고름, 사람 중심)</li>
+</ul>
+<div class="tip"><b>함정</b> 폭포수·나선형은 애자일이 아님. 애자일은 문서보다 실행 가능한 소프트웨어를 중시.</div>
+</div>
+
+<div class="card"><h3>요구사항 공학</h3>
+<p><b>기능</b> 요구사항: 시스템이 <i>무엇을</i> 하는가 (입출력, 처리). <b>비기능</b> 요구사항: 성능·보안·품질·제약 등 <i>어떻게</i>.</p>
+<p>개발 프로세스: <span class="k">도출 → 분석 → 명세 → 확인(검증)</span></p>
+<ul>
+<li>도출 기법: 인터뷰, 브레인스토밍, 설문, 프로토타이핑, 유스케이스, 워크숍</li>
+<li>명세 기법: 정형(수학적, Z, VDM, Petri-net) / 비정형(자연어, 다이어그램)</li>
+<li>확인: 요구사항 검토(동료검토, 워크스루, <b>인스펙션</b>), 프로토타이핑, 테스트 설계</li>
+</ul>
+<p>요구 분석 도구: <span class="k">DFD</span>(자료 흐름도), <span class="k">DD</span>(자료사전), 소단위 명세서(Mini-Spec), ERD(개체-관계 다이어그램), STD(상태전이도)</p>
+</div>
+
+<div class="card"><h3>구조적 분석 도구 <span class="tag">기호</span></h3>
+<p><b>DFD</b>(자료 흐름도) 구성: 프로세스(원), 자료흐름(화살표), 자료저장소(평행선), 단말(사각형)</p>
+<p><b>자료사전(DD) 기호</b></p>
+<div class="tbl"><table>
+<tr><th>기호</th><th>의미</th><th>기호</th><th>의미</th></tr>
+<tr><td><code>=</code></td><td>정의</td><td><code>+</code></td><td>연결(구성)</td></tr>
+<tr><td><code>[ | ]</code></td><td><span class="k">선택</span></td><td><code>{ }</code></td><td><span class="k">반복</span></td></tr>
+<tr><td><code>( )</code></td><td><span class="k">생략</span> 가능</td><td><code>* *</code></td><td>주석</td></tr>
+</table></div>
+<p><b>HIPO</b>: 하향식 설계 도구. 가시적 도표(전체 기능을 계층(트리)으로 보인 목차) · 총체적 도표(입력·처리·출력 개괄) · 세부적 도표(총체적 도표 내용을 상세히)</p>
+</div>
+
+<div class="card"><h3>UML 구성요소</h3>
+<p>구성: <span class="k">사물(Things) · 관계(Relationships) · 다이어그램</span></p>
+<p>사물: 구조 사물(클래스·유스케이스·컴포넌트 등 정적 요소), 행동 사물(상호작용·상태 머신 등 동작), 그룹 사물(패키지, 요소 묶음), 주해 사물(노트, 부가 설명)</p>
+<div class="tbl"><table>
+<tr><th>관계</th><th>의미 / 표기</th></tr>
+<tr><td>연관(Association)</td><td>서로 관련. 실선</td></tr>
+<tr><td>집합(Aggregation)</td><td>전체-부분, 부분이 독립적. 빈 마름모 ◇</td></tr>
+<tr><td>포함(Composition)</td><td>전체-부분, 생명주기 같이함. 채운 마름모 ◆</td></tr>
+<tr><td><span class="k">일반화</span></td><td>상속(is-a). 빈 삼각형 화살표</td></tr>
+<tr><td>의존(Dependency)</td><td>짧은 시간 사용. 점선 화살표</td></tr>
+<tr><td>실체화(Realization)</td><td>인터페이스 구현. 점선 + 빈 삼각형</td></tr>
+</table></div>
+<p>스테레오타입: UML 기본 요소 외에 새 의미를 붙이는 확장 표기. <code>&lt;&lt; &gt;&gt;</code> (길러멧), 예: <code>&lt;&lt;interface&gt;&gt;</code></p>
+</div>
+
+<div class="card"><h3>UML 다이어그램</h3>
+<div class="tbl"><table>
+<tr><th>구조적(정적)</th><th>행위적(동적)</th></tr>
+<tr><td><span class="k">클래스</span>, 객체, 컴포넌트, <span class="k">배치</span>, 복합 구조, <span class="k">패키지</span></td>
+<td><span class="k">유스케이스</span>, <span class="k">시퀀스</span>, 커뮤니케이션, <span class="k">상태</span>, <span class="k">활동</span>, 상호작용 개요, 타이밍</td></tr>
+</table></div>
+<ul>
+<li>시퀀스: 객체 간 메시지를 <b>시간 순서</b>로. 구성: 액터, 객체, 생명선, 실행(활성화), 메시지</li>
+<li>유스케이스 관계: <span class="k">포함(include)</span> = 반드시 실행, <span class="k">확장(extend)</span> = 조건에 따라 실행</li>
+<li>상태: 객체의 상태 변화(이벤트) / 활동: 처리 흐름 순서</li>
+</ul>
+<div class="tip"><b>함정</b> 시퀀스·상태·활동은 <b>행위</b>, 패키지·배치·컴포넌트는 <b>구조</b>.</div>
+</div>
+
+<div class="card"><h3>요구 분석 자동화 · 관리 도구</h3>
+<p>요구사항 <b>분석 기법</b>: 요구사항 분류, <span class="k">개념 모델링</span>, 요구사항 할당, <span class="k">요구사항 협상</span>, 정형 분석</p>
+<p><b>분석 자동화 도구(CASE)</b>: 표준 표기로 분석 모델을 만들고 <span class="k">일관성·완전성 검사</span>, 문서 자동 작성, 변경 영향 추적을 지원. 상위 CASE(요구분석·설계) / 하위 CASE(코드 생성·테스트) / 통합 CASE</p>
+<div class="tbl"><table>
+<tr><th>도구</th><th>특징</th></tr>
+<tr><td><span class="k">SADT</span></td><td>SoftTech사. 구조적 분석·설계, 블록 다이어그램으로 기능 모델링</td></tr>
+<tr><td><span class="k">SREM</span></td><td>TRW사. 실시간 처리 요구 명세. RSL(언어) · REVS(분석기)</td></tr>
+<tr><td><span class="k">PSL/PSA</span></td><td>미시간대학. PSL(문제 기술 언어) + PSA(분석기)</td></tr>
+<tr><td>TAGS</td><td>시스템 공학 방법을 응용한 자동 접근. 개발 주기 전 과정 지원</td></tr>
+</table></div>
+<p><b>요구사항 관리 도구</b>: 요구사항의 저장·분류, <span class="k">변경 이력(버전)</span>, 영향 분석, <span class="k">추적성</span> 관리. 요구사항 추적표(RTM)로 요구사항 ↔ 설계 ↔ 테스트를 연결. 예: IBM DOORS, Jama</p>
+<div class="tip"><b>함정</b> SREM = TRW, SADT = SoftTech. 상위 CASE = 앞 단계(분석·설계), 하위 CASE = 뒤 단계(구현·테스트).</div>
+</div>
+
+<div class="card"><h3>UI 표준 · 지침 · 감성공학</h3>
+<ul>
+<li><span class="k">UI 표준</span>: 전체 시스템에 <b>공통</b>으로 적용하는 UI 규칙 (화면 구성, 화면 이동, 용어·아이콘 등) → 일관성 확보</li>
+<li><span class="k">UI 지침</span>: UI 요구사항·구현 제약 사항 등 개발 과정에서 <b>꼭 지켜야 할 세부 조건</b></li>
+<li>UI 요구사항 확인 순서: <span class="k">목표 정의 → 활동 사항 정의 → UI 요구사항 작성</span></li>
+<li>웹 접근성 4원칙(KWCAG): <span class="k">인식의 용이성, 운용의 용이성, 이해의 용이성, 견고성</span></li>
+</ul>
+<p><b>감성공학</b>: 인간의 감성(느낌·이미지)을 측정·분석해 <b>제품 설계 요소로 바꿔 반영</b>하는 공학</p>
+<div class="tbl"><table>
+<tr><th>접근</th><th>방법</th></tr>
+<tr><td>1류</td><td>감성 어휘(형용사)를 조사해 디자인 요소와 연결</td></tr>
+<tr><td>2류</td><td>개인의 생활 방식·문화 등 감성 차이를 고려</td></tr>
+<tr><td>3류</td><td>감성 어휘 대신 공학적 모델(수학·컴퓨터)로 감성을 디자인으로 변환</td></tr>
+</table></div>
+<p>UX(사용자 경험) 특징: <span class="k">주관성, 정황성(상황 의존), 총체성</span></p>
+<div class="tip"><b>함정</b> 표준 = 모두에게 같은 규칙, 지침 = 지켜야 할 조건·제약. 와이어프레임·스토리보드는 표준이 아니라 UI 설계 <b>도구</b>.</div>
+</div>
+
+<div class="card"><h3>UI 설계</h3>
+<p>UI 설계 원칙: <span class="k">직관성, 유효성, 학습성, 유연성</span></p>
+<ul>
+<li>직관성: 누구나 쉽게 이해·사용 / 유효성: 사용자의 목적을 정확히 달성</li>
+<li>학습성: 누구나 쉽게 배우고 익힘 / 유연성: 사용자 요구를 최대한 수용, 실수 최소화</li>
+</ul>
+<p>UI 종류: CLI(명령어), GUI(그래픽), <b>NUI</b>(자연스러운 몸짓·말, 터치), VUI(음성), OUI(유기적, 사물 자체가 입출력)</p>
+<p>UI 설계 도구</p>
+<ul>
+<li><b>와이어프레임</b>: 화면 단위 레이아웃 뼈대</li>
+<li><b>스토리보드</b>: 와이어프레임 + 콘텐츠 설명, 페이지 흐름 (최종 산출물)</li>
+<li><b>프로토타입</b>: 동적 효과를 넣은 시뮬레이션 / <b>목업</b>: 실물과 비슷한 정적 모형</li>
+</ul>
+<p>UI 품질 요구(ISO 9126 기반): 기능성, 신뢰성, 사용성, 효율성, 유지보수성, 이식성</p>
+</div>
+
+<div class="card"><h3>설계 기본 원리 · 아키텍처</h3>
+<p>설계 원리: <span class="k">모듈화, 추상화, 단계적 분해, 정보 은닉</span></p>
+<ul>
+<li>모듈화: 시스템을 기능 단위(모듈)로 나눔 → 복잡도 감소, 재사용·유지보수 쉬움</li>
+<li>추상화 종류: 과정(기능) 추상화, 데이터 추상화, 제어 추상화</li>
+<li>단계적 분해: Niklaus Wirth, 하향식</li>
+<li>정보 은닉: 다른 모듈이 접근 못하게 숨김 → 변경 영향 최소화</li>
+</ul>
+<p>아키텍처 패턴</p>
+<div class="tbl"><table>
+<tr><td>계층화(Layered)</td><td>OSI 7계층처럼 서로 마주보는 두 계층만 상호작용</td></tr>
+<tr><td>클라이언트-서버</td><td>하나의 서버 + 다수 클라이언트</td></tr>
+<tr><td><span class="k">파이프-필터</span></td><td>데이터 스트림을 단계별 처리 (UNIX 쉘)</td></tr>
+<tr><td><span class="k">MVC</span></td><td>모델(데이터)·뷰(화면)·컨트롤러(입력 처리) 분리</td></tr>
+<tr><td>마스터-슬레이브</td><td>마스터가 작업 분할, 슬레이브가 처리 후 반환</td></tr>
+<tr><td>브로커 / P2P / 이벤트-버스 / 블랙보드</td><td>중개 / 대등 / 채널 구독 / 공유 지식</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>코드 설계 · 공통 모듈</h3>
+<p>코드 기능: 식별, 분류, 배열(+표준화, 간소화)</p>
+<div class="tbl"><table>
+<tr><td>순차 코드</td><td>일정 순서대로 일련번호</td></tr>
+<tr><td>블록 코드</td><td>공통성 있는 것끼리 블록 구분 후 일련번호</td></tr>
+<tr><td>10진 코드</td><td>0~9로 10진 분할 (도서 분류)</td></tr>
+<tr><td>그룹 분류</td><td>대·중·소 분류</td></tr>
+<tr><td>연상 코드</td><td>명칭을 연상할 문자·숫자 (TV-40)</td></tr>
+<tr><td>표의 숫자</td><td>길이·무게 등 실제 수치 반영</td></tr>
+<tr><td>합성 코드</td><td>2개 이상 코드 조합 (항공편 KE-711)</td></tr>
+</table></div>
+<p>코드 오류: 필사(사본) 오류(한 자리를 잘못 기록), <b>전위</b>(Transposition, 좌우 자리 바뀜: 1234→1243), 이중 오류(전위 오류가 2개 이상), 생략(한 자리 빠뜨림), 추가(한 자리 더 붙음), 임의(두 가지 이상 오류가 결합)</p>
+<p>공통 모듈 재사용 범위: 함수·객체, 컴포넌트, 애플리케이션</p>
+<p><b>CASE</b>: 개발 과정 자동화 도구. 상위(요구분석·설계), 하위(코드·테스트), 통합</p>
+</div>
+
+<div class="card"><h3>결합도 · 응집도 <span class="tag">최다 출제</span></h3>
+<p>좋은 설계 = <span class="k">결합도는 낮게, 응집도는 높게</span></p>
+<p><b>결합도</b> (약함 → 강함, 왼쪽이 좋음)</p>
+<div class="order">자료 &lt; 스탬프 &lt; 제어 &lt; 외부 &lt; 공통 &lt; 내용</div>
+<ul>
+<li>자료: 값만 전달 / 스탬프: 자료구조(배열·레코드) 전달 / 제어: 제어 신호(플래그) 전달</li>
+<li>외부: 외부 선언 변수 참조 / 공통: 전역 변수 공유 / 내용: 다른 모듈 내부를 직접 참조</li>
+</ul>
+<p><b>응집도</b> (강함 → 약함, 왼쪽이 좋음)</p>
+<div class="order">기능 &gt; 순차 &gt; 교환(통신) &gt; 절차 &gt; 시간 &gt; 논리 &gt; 우연</div>
+<ul>
+<li>기능: 모듈 안 모든 요소가 한 가지 기능만 수행 (가장 좋음)</li>
+<li>순차: 한 활동의 출력이 다음 입력 / 교환: 같은 입력·출력 사용 / 절차: 순차적으로 수행</li>
+<li>시간: 같은 시기에 처리(초기화) / 논리: 유사한 성격 / 우연: 관련 없음</li>
+</ul>
+<p>팬인(Fan-in): 나를 호출하는 상위 모듈 수 / 팬아웃(Fan-out): 내가 호출하는 하위 모듈 수. 팬인 높고 팬아웃 낮게.</p>
+</div>
+
+<div class="card"><h3>객체지향</h3>
+<p>특징: <span class="k">캡슐화, 상속, 다형성, 추상화, 정보 은닉</span></p>
+<ul>
+<li>캡슐화: 데이터와 연산을 하나로 묶음 / 상속: 상위 클래스의 속성·연산을 물려받음</li>
+<li>다형성: 같은 메시지에 객체마다 다르게 응답 / 추상화: 공통 핵심만 뽑아 단순화 / 정보 은닉: 내부를 숨기고 인터페이스로만 접근</li>
+<li>클래스: 같은 속성·연산을 가진 객체 집합 / 인스턴스: 클래스에 속한 객체 / 메시지: 객체에 보내는 명령</li>
+<li><b>오버로딩</b>: 같은 이름, 매개변수 다름 / <b>오버라이딩</b>: 상속받은 메서드 재정의</li>
+</ul>
+<p><b>분석 방법론</b></p>
+<ul>
+<li><span class="k">럼바우(Rumbaugh, OMT)</span>: <b>객체 → 동적 → 기능</b> 모델링. 객체=객체 다이어그램, 동적=<b>상태</b> 다이어그램, 기능=<b>DFD</b>(자료 흐름도) — 비유: <b>그림 세 장</b>(무엇이 있나 → 언제 바뀌나 → 무엇을 하나), "객동기"</li>
+<li>부치(Booch): 미시적·거시적 개발 프로세스 — 비유: 현미경(미시)과 망원경(거시)을 둘 다 씀</li>
+<li>제이콥슨(Jacobson): <span class="k">유스케이스</span> 강조 — 비유: "사용자가 무엇을 하려나" 시나리오부터</li>
+<li>코드-요든(Coad-Yourdon): E-R 다이어그램 사용 — 비유: 데이터 설계도(E-R)로 객체를 그림</li>
+<li>워프스-브록(Wirfs-Brock): 분석·설계 구분 없음, 고객 명세서 평가 — 비유: 분석과 설계를 한 번에, 고객 명세서부터 시작</li>
+</ul>
+</div>
+
+<div class="card"><h3>객체지향 설계 원칙 SOLID</h3>
+<div class="tbl"><table>
+<tr><th>원칙</th><th>뜻</th></tr>
+<tr><td>SRP 단일 책임</td><td>클래스는 하나의 책임만</td></tr>
+<tr><td>OCP 개방-폐쇄</td><td>확장에는 열려 있고 변경에는 닫혀 있음</td></tr>
+<tr><td>LSP 리스코프 치환</td><td>자식 클래스는 부모 클래스를 대체할 수 있어야</td></tr>
+<tr><td>ISP 인터페이스 분리</td><td>사용하지 않는 인터페이스에 의존하지 않음</td></tr>
+<tr><td>DIP 의존 역전</td><td>구체가 아닌 추상(인터페이스)에 의존</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>GoF 디자인 패턴 (23개)</h3>
+<div class="tbl"><table>
+<tr><th>분류</th><th>패턴</th></tr>
+<tr><td><span class="k">생성</span> 5</td><td>Abstract Factory, Builder, Factory Method, Prototype, <b>Singleton</b></td></tr>
+<tr><td><span class="k">구조</span> 7</td><td>Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy</td></tr>
+<tr><td><span class="k">행위</span> 11</td><td>Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, <b>Observer</b>, State, Strategy, Template Method, Visitor</td></tr>
+</table></div>
+<ul>
+<li>Singleton: 인스턴스 하나만 / Adapter: 호환 안 되는 인터페이스 연결 / Bridge: 구현과 추상 분리</li>
+<li>Composite: 트리 구조(부분-전체) / Decorator: 기능 동적 추가 / Facade: 복잡한 서브시스템에 단순 창구</li>
+<li>Proxy: 대리자 / Observer: 상태 변화를 다른 객체에 알림 / Strategy: 알고리즘 교체</li>
+<li>Template Method: 상위가 골격, 하위가 세부 구현 / Visitor: 처리 기능을 분리 / Memento: 이전 상태 복원(Undo)</li>
+<li>Abstract Factory: 관련 객체 <b>묶음</b>을 한 번에 생성 (가구 세트: 같은 스타일 의자·책상) / Builder: 복잡한 객체를 단계별 조립 (햄버거 재료 하나씩 쌓기)</li>
+<li>Factory Method(=<b>Virtual Constructor</b>): 생성할 클래스를 <b>하위 클래스가 결정</b> (지점마다 다른 피자) / Prototype: 원본을 <b>복제</b>해 생성 (도장 찍기)</li>
+<li>Flyweight: 같은 부분을 <b>공유</b>해 메모리 절약 (글자 모양 하나를 여러 곳에서 씀)</li>
+<li>Chain of Responsibility: 요청을 처리할 때까지 <b>다음 객체로 넘김</b> (민원 창구 돌리기) / Command: 요청을 <b>객체로 포장</b> (주문서 → 실행·취소·기록)</li>
+<li>Interpreter: 문법 규칙을 클래스로 표현해 해석 (번역기) / Iterator: 내부 구조 몰라도 <b>순서대로 접근</b> (리모컨 채널 다음 버튼)</li>
+<li>Mediator: 객체 간 통신을 <b>중재자</b>가 맡음 (관제탑) / State: <b>상태에 따라</b> 행동이 바뀜 (신호등 색마다 다른 동작)</li>
+</ul>
+<div class="tip"><b>암기</b> 구조 7 = "<b>A</b>dapter <b>B</b>ridge <b>C</b>omposite <b>D</b>ecorator <b>F</b>acade <b>F</b>lyweight <b>P</b>roxy" → ABCDFFP</div>
+</div>
+
+<div class="card"><h3>인터페이스 요구사항 검증</h3>
+<p><b>내부</b> 인터페이스: 같은 조직 안 시스템·모듈 사이 / <b>외부</b> 인터페이스: 다른 기관·외부 시스템과 연계</p>
+<p>인터페이스 요구사항 = <b>기능적</b>(연계 기능, 송수신 데이터) + <b>비기능적</b>(성능, 보안, 제약)</p>
+<p>명세 항목: 인터페이스 이름, 송신·수신 시스템, 연계 방식, 송수신 데이터, 처리 주기, 제약 사항</p>
+<p>인터페이스 대상 식별: 송신 시스템 · 수신 시스템 · 중계 서버, 송수신 데이터(표준 항목, 업무 데이터, 공통 코드)</p>
+<div class="order">요구사항 검토 계획 수립 → 검토 및 오류 수정 → 베이스라인 설정</div>
+<ul>
+<li>검증 방법: 요구사항 검토(<span class="k">동료 검토, 워크스루, 인스펙션</span>), 프로토타이핑, 테스트 설계, CASE 도구</li>
+<li>검증 항목: <span class="k">완전성, 일관성, 명확성</span>, 기능성, 검증 가능성, 추적 가능성, 변경 용이성</li>
+</ul>
+<p>인터페이스 설계서: 송수신 흐름을 정적·동적 모형으로 표현 + 인터페이스별 상세 기능 명세</p>
+<div class="tip"><b>함정</b> 워크스루 = 미리 배포 후 짧은 검토 회의, <b>인스펙션</b> = 작성자 외 전문가의 가장 공식적인 검사.</div>
+</div>
+
+<div class="card"><h3>인터페이스 · 미들웨어</h3>
+<p><b>EAI 구축 유형</b>: <span class="k">Point-to-Point</span>(1:1 직접), <span class="k">Hub &amp; Spoke</span>(허브 중앙, 허브 장애 시 전체 영향), <span class="k">Message Bus</span>(ESB 방식, 버스로 확장성 좋음), <span class="k">Hybrid</span>(그룹 안은 Hub &amp; Spoke, 그룹 사이는 Message Bus)</p>
+<p><b>ESB</b>: 애플리케이션 간 표준 기반 통합, 버스 중심, 느슨한 결합</p>
+<p><b>미들웨어 종류</b></p>
+<ul>
+<li>DB 미들웨어(애플리케이션과 DB 연결, ODBC), <b>RPC</b>(원격 프로시저 호출), <b>MOM</b>(메시지 기반, 비동기), <b>TP-Monitor</b>(트랜잭션 처리 감시, 은행·항공), ORB(객체 간 원격 호출 중개, CORBA 표준), <b>WAS</b>(동적 웹 콘텐츠: Tomcat, WebLogic)</li>
+</ul>
+<p>인터페이스 보안: 네트워크 영역 IPSec·SSL·S-HTTP, 애플리케이션 영역 시큐어 코딩, DB 영역 암호화</p>
+</div>
+
+<div class="card"><h3>인터페이스 송수신 · 명세화</h3>
+<div class="tbl"><table>
+<tr><th>연계 방식</th><th>기술</th><th>특징</th></tr>
+<tr><td><span class="k">직접</span> 연계</td><td>DB Link, DB Connection, API/Open API, JDBC, 화면 링크</td><td>구현 단순·빠름 / 결합도 높고 보안 처리 약함</td></tr>
+<tr><td><span class="k">간접</span> 연계</td><td>연계 솔루션(<b>EAI, ESB</b>), 소켓, 웹 서비스</td><td>이기종 통합·변경에 유연 / 구성 복잡, 성능 저하 가능</td></tr>
+</table></div>
+<p>송수신 방식: <b>실시간</b>(발생 즉시) / <b>배치</b>(모아서 정해진 주기에), <b>동기</b>(응답이 올 때까지 기다림) / <b>비동기</b>(응답을 기다리지 않고 다음 처리)</p>
+<p><b>데이터 명세화</b>: 송수신 항목마다 이름·타입·길이·필수 여부·코드값을 정함. 전문 구성 = <span class="k">헤더(공통부) + 데이터(개별부) + 테일(종료부)</span></p>
+<p><b>오류 처리방안 명세화</b></p>
+<ul>
+<li>오류 유형: 연결 실패, 송신 실패, 데이터 형식·값 오류, 수신 처리 실패</li>
+<li>오류 코드·메시지 정의, 처리 방법(재전송, 롤백, <b>오류 로그</b> 기록, 관리자 알림)</li>
+</ul>
+<div class="tip"><b>함정</b> DB Link·API·JDBC는 <b>직접</b>, EAI·ESB·소켓·웹 서비스는 <b>간접</b> 연계.</div>
+</div>
+
+<div class="card"><h3>소프트웨어 생명주기 모델</h3>
+<div class="tbl"><table>
+<tr><th>모델</th><th>특징</th></tr>
+<tr><td><span class="k">폭포수</span></td><td>가장 오래된 고전적 모델. 단계 순차 진행, 이전 단계로 되돌아가기 어려움. 산출물 명확</td></tr>
+<tr><td><span class="k">프로토타입</span></td><td>견본(시제품)을 만들어 고객 요구를 확인. 요구사항이 불명확할 때</td></tr>
+<tr><td><span class="k">나선형</span>(Spiral)</td><td>Boehm. 반복하며 <b>위험 분석</b>에 중점. 대규모 시스템에 적합</td></tr>
+<tr><td>반복적</td><td>일부분씩 반복 개발(증분형, 진화형)</td></tr>
+</table></div>
+<p>나선형 4단계: <span class="k">계획 및 정의 → 위험 분석 → 공학적 개발 → 고객 평가</span></p>
+<p>폭포수 순서: 타당성 검토 → 계획 → 요구분석 → 설계 → 구현 → 시험 → 유지보수</p>
+</div>
+
+<div class="card"><h3>프로세스 성숙도 · 방법론</h3>
+<p><b>CMMI</b> 5단계</p>
+<div class="order">초기 → 관리 → 정의 → 정량적 관리 → 최적화</div>
+<p><b>SPICE</b>(ISO/IEC 15504) 6단계 (0~5)</p>
+<div class="order">0 불완전 → 1 수행 → 2 관리 → 3 확립 → 4 예측 → 5 최적화</div>
+<ul>
+<li>방법론: 구조적(DFD 자료 흐름도 중심), 정보공학(데이터 중심, ERD 개체-관계 다이어그램), 객체지향, CBD(컴포넌트 기반), 애자일, 제품 계열(특정 제품군의 공통 기능을 정의해 개발, 임베디드 SW에 적합)</li>
+<li><b>테일러링</b>: 표준 방법론을 프로젝트에 맞게 수정. 내부 기준(목표, 요구사항, 구성원 능력) / 외부 기준(법적 제약, 표준 품질)</li>
+<li>프레임워크: Spring(Java), <b>전자정부 프레임워크</b>(한국 공공), .NET</li>
+</ul>
+</div>
+
+<div class="card"><h3>비용 산정 기법</h3>
+<p>하향식: 전문가 감정, <b>델파이</b>(전문가 + 조정자) / 상향식: LOC, 단계별 인원수(Effort per Task)</p>
+<ul>
+<li><span class="k">LOC</span>: 예측치 = <span class="k">(낙관치 + 4×기대치 + 비관치) / 6</span></li>
+<li>노력(인월) = LOC / 1인당 월평균 생산 코드 라인 수</li>
+<li>개발 기간 = 노력(인월) / 투입 인원 · 개발 비용 = 노력 × 단위 비용</li>
+</ul>
+<pre><code>예) 50,000 라인, 개발자 10명, 1인 월 200라인
+노력 = 50,000 / 200 = 250 인월
+기간 = 250 / 10 = 25 개월</code></pre>
+</div>
+
+<div class="card"><h3>수학적 산정 모델</h3>
+<div class="tbl"><table>
+<tr><th>모델</th><th>특징</th></tr>
+<tr><td><span class="k">COCOMO</span></td><td>Boehm, <b>LOC 기반</b>. 유형: <br>조직형(Organic) 5만 라인 이하<br>반분리형(Semi-detached) 30만 라인 이하<br>내장형(Embedded) 30만 라인 이상<br>Basic(규모(LOC)와 개발 유형만) · Intermediate(+ 15개 비용 요인 가중치) · Detailed(+ 개발 단계별 적용)</td></tr>
+<tr><td><span class="k">Putnam</span></td><td>생명주기 전 과정 노력 분포 가정. <b>Rayleigh-Norden 곡선</b>. 자동화 도구 <b>SLIM</b></td></tr>
+<tr><td><span class="k">FP</span>(기능 점수)</td><td>Albrecht, 기능 수 × 가중치. 자동화 도구 ESTIMACS</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> SLIM = Putnam, ESTIMACS = FP. 서로 바꿔 냄.</div>
+</div>
+
+<div class="card"><h3>일정 관리</h3>
+<ul>
+<li><span class="k">PERT</span>: 불확실한 작업 기간을 낙관·중간·비관치로 추정. 예상 시간 = (낙관 + 4×중간 + 비관)/6</li>
+<li><span class="k">CPM</span>(임계 경로): 노드(작업)와 간선으로 네트워크. <b>임계 경로 = 가장 긴 경로</b> = 프로젝트 최소 기간</li>
+<li><span class="k">간트 차트</span>: 막대로 작업 일정 표시(시간선 차트). 작업 간 관계 표현은 약함</li>
+</ul>
+<p>프로젝트 관리 3대 요소(3P): People, Problem, Process</p>
+<p>위험 관리: 위험 식별 → 분석·평가 → 관리 계획 → 감시·조치. 대응: 회피(원인 제거·계획 변경), 전가(보험 등 제3자에게 넘김), 완화(발생 확률·영향 줄임), 수용(대비하고 그대로 감수)</p>
+</div>
+
+<div class="card"><h3>개발 표준 · 프레임워크</h3>
+<p><b>소프트웨어 개발 표준</b></p>
+<div class="tbl"><table>
+<tr><td><span class="k">ISO/IEC 12207</span></td><td>생명주기 프로세스 표준. <b>기본</b>(획득·공급·개발·운영·유지보수) / <b>지원</b>(문서화·형상관리·품질보증·검증·확인·합동검토·감사·문제해결) / <b>조직</b>(관리·기반구조·개선·교육)</td></tr>
+<tr><td>CMMI</td><td>조직의 프로세스 성숙도 5단계</td></tr>
+<tr><td>SPICE (ISO/IEC 15504)</td><td>프로세스 능력 평가 6단계(0~5)</td></tr>
+</table></div>
+<p>테일러링 절차: 프로젝트 특성 정의 → 표준 프로세스 선정·검증 → 상위 커스터마이징 → 세부 커스터마이징 → 문서화</p>
+<p><b>개발 프레임워크</b>: 공통 기능·구조를 미리 만들어 둔 반제품 뼈대. 특성 = <span class="k">모듈화, 재사용성, 확장성, 제어의 역흐름(IoC)</span></p>
+<ul>
+<li>라이브러리: 개발자가 필요할 때 <b>호출</b> / 프레임워크: 프레임워크가 흐름을 쥐고 개발자 코드를 호출</li>
+<li>예: Spring(Java), <b>전자정부 표준프레임워크</b>(Spring 기반, 공공), .NET Framework, Django(Python)</li>
+<li>효과: 품질 보증, 개발 용이, 변경 용이, 유지보수 비용 감소</li>
+</ul>
+<div class="tip"><b>함정</b> IoC = 흐름 제어권이 개발자가 아니라 프레임워크에 있음. 12207은 <b>생명주기</b>, 15504는 <b>프로세스 평가</b>.</div>
+</div>
+
+<div class="card"><h3>단위 모듈 구현 · IDE · 협업 도구</h3>
+<p><b>단위 모듈</b>: 한 가지 기능을 수행하는 가장 작은 구현 단위. 독립 컴파일, 재사용, 교체 가능</p>
+<div class="order">단위 기능 명세서 작성 → 입·출력 기능 구현 → 알고리즘 구현</div>
+<p><b>단위 모듈 테스트</b>: 모듈 하나를 따로 검사. 주로 화이트박스, 드라이버·스텁·목 객체로 주변을 대신. 도구 <span class="k">xUnit</span>(JUnit, NUnit, CppUnit), <span class="k">TDD</span>(테스트 주도 개발: 테스트를 <b>먼저</b> 작성 → 통과할 코드 작성 → 리팩토링)</p>
+<p><b>IDE</b>(통합 개발 환경): 코딩·컴파일·디버깅·배포를 한 프로그램에서. 기능: 편집, 컴파일, 디버깅, 형상관리·DB 연동</p>
+<p>예: <span class="k">Eclipse</span>(Java, 오픈소스), IntelliJ IDEA, Visual Studio(MS), Xcode(Apple), Android Studio</p>
+<p><b>협업 도구</b>: 여러 사람이 함께 일하도록 돕는 도구</p>
+<div class="tbl"><table>
+<tr><td>일정·이슈 관리</td><td>Jira, Trello, Redmine</td></tr>
+<tr><td>대화·정보 공유</td><td>Slack, Microsoft Teams, Confluence, Notion</td></tr>
+<tr><td>소스 공유</td><td>GitHub, GitLab</td></tr>
+<tr><td>디자인 공유</td><td>Figma, Zeplin</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> IDE = 개발 작업대, 협업 도구 = 사람 사이 소통, 빌드 도구(Maven·Gradle) = 빌드 자동화. 셋을 섞어 냄.</div>
+</div>
+
+<div class="card"><h3>형상 관리 (SCM)</h3>
+<p>개발 과정의 변경 사항을 관리. 산출물을 버전으로 관리.</p>
+<div class="order">형상 식별 → 버전 제어 → 형상 통제 → 형상 감사 → 형상 기록(보고)</div>
+<ul>
+<li>형상 통제: 변경 요구를 검토·승인(형상통제위원회, CCB), 기준선(Baseline)에 반영</li>
+<li>형상 감사: 기준선 무결성 평가</li>
+</ul>
+<p>도구: <span class="k">CVS, SVN</span>(중앙 집중), <span class="k">Git</span>(분산).</p>
+<p><b>용어</b></p>
+<ul>
+<li>저장소: 최신 버전 파일·변경 내역 보관 / Import: 빈 저장소에 처음 파일 복사 / Export: 관리 정보 빼고 파일만 꺼내기</li>
+<li>체크아웃: 저장소에서 파일 받아오기 / 체크인: 수정한 파일을 새 버전으로 갱신 / 커밋: 변경을 저장소에 확정(충돌 시 diff로 해결) / 동기화(Update): 내 작업 공간을 저장소 최신본으로</li>
+</ul>
+<p>빌드 자동화: Ant, Maven, Gradle, <b>Jenkins</b>(CI 서버)</p>
+</div>
+
+<div class="card"><h3>패키징 · DRM</h3>
+<p>패키징: <b>사용자 중심</b>으로, 신규·변경 이력 관리, 다양한 환경 고려</p>
+<p>릴리즈 노트: 헤더, 개요, 목적, 이슈 요약, 재현 항목, 수정·개선 내용, 사용자 영향도, SW 지원 영향도, 노트, 면책 조항, 연락처</p>
+<p><b>DRM 구성</b>: 콘텐츠 제공자(저작권자), 콘텐츠 분배자(암호화 콘텐츠 유통, 쇼핑몰 등), 패키저(콘텐츠 + 메타데이터를 배포 단위로 묶음), 보안 컨테이너(원본을 안전하게 유통하는 전자 보안 장치), DRM 컨트롤러(배포된 콘텐츠 이용 권한 통제), 클리어링 하우스(라이선스·키 관리)</p>
+<p>DRM 기술: 암호화, 키 관리, 암호화 파일 생성, 식별 기술, 저작권 표현, 정책 관리, 크랙 방지, 인증</p>
+<p>설치·사용자 매뉴얼: 목차 → 개요 → 기본 사항 → 설치 절차 …</p>
+</div>
+
+<div class="card"><h3>애플리케이션 배포 · 모니터링 도구</h3>
+<p><b>패키징 절차</b></p>
+<div class="order">기능 식별 → 모듈화 → 빌드 진행 → 사용자 환경 분석 → 패키징 적용 시험 → 패키징 변경 개선</div>
+<p><b>배포 도구</b>(패키징 도구): 배포용 설치 파일을 만들고 콘텐츠를 <b>암호화·보안</b> 처리(DRM 연계). 고려: 반영할 OS·하드웨어 환경, 내부 콘텐츠 암호화, 이기종 연동, 사용자 편의성, 알맞은 암호 알고리즘</p>
+<p>배포 자동화(CI/CD): 빌드 → 테스트 → 배포를 자동으로. 예: Jenkins, GitLab CI</p>
+<p><b>모니터링 도구</b>: 운영 중인 애플리케이션의 동작 상태·성능을 감시</p>
+<div class="tbl"><table>
+<tr><th>구분</th><th>내용 · 도구</th></tr>
+<tr><td>변경 관리</td><td>변경이 미치는 영향 분석: ChangeMiner</td></tr>
+<tr><td>성능 관리(APM)</td><td>트랜잭션 수, 응답 시간, 자원 사용 감시. 리소스 방식(Nagios, Zabbix, Cacti) / 엔드투엔드 방식(VisualVM, <span class="k">Jennifer, Scouter</span>)</td></tr>
+<tr><td>정적 분석</td><td>실행 없이 코드 검사: PMD, Cppcheck, SonarQube, Checkstyle</td></tr>
+<tr><td>동적 분석</td><td>실행하며 결함·메모리 누수 검사: Avalanche, Valgrind</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> Jennifer·Scouter = 성능 감시(APM). Avalanche·Valgrind = <b>동적</b> 분석.</div>
+</div>
+
+<div class="card"><h3>제품 SW 매뉴얼 작성</h3>
+<p><b>설치 매뉴얼</b>: 처음 설치하는 사용자 기준으로 설치 과정을 단계별로 (화면 캡처 포함)</p>
+<ul>
+<li>구성: 서문(문서 이력, 설치 도구 구성) → 기본 사항(제품 개요, 설치 파일, 시스템 환경) → 설치 절차 → 설치 후 확인 → 삭제(Uninstall) 방법 → FAQ·고객 지원</li>
+<li>작성 순서: <span class="k">기능 식별 → UI 분류 → 설치·백업 파일 확인 → Uninstall 절차 확인 → 이상 Case 확인 → 최종 매뉴얼 적용</span></li>
+</ul>
+<p><b>사용자 매뉴얼</b>: 설치 후 기능 사용법</p>
+<ul>
+<li>구성: 사용자 화면·UI 설명, 주요 기능, 설정 방법, 구동 환경, 사용 시 주의사항, <b>관리 정보(버전·빌드 번호)</b>, 고객 지원, 준수 정보(저작권)</li>
+<li>작성 순서: <span class="k">작성 지침 정의 → 구성 요소 정의 → 구성 요소별 내용 작성 → 검토</span></li>
+</ul>
+<div class="tip"><b>함정</b> 매뉴얼은 개발자가 아니라 <b>사용자 관점</b>. 문제가 생겼을 때 대처(이상 Case·FAQ)도 매뉴얼에 넣는다.</div>
+</div>
+
+<div class="card"><h3>소프트웨어 품질 표준</h3>
+<p><b>ISO/IEC 9126</b> 품질 특성: <span class="k">기능성, 신뢰성, 사용성, 효율성, 유지보수성, 이식성</span></p>
+<p><b>ISO/IEC 25010</b>: 위 6개 + <span class="k">호환성, 보안성</span> (총 8개)</p>
+<p>뜻: 기능성(요구 기능 제공), 신뢰성(오류 없이 정확히 동작 유지), 사용성(쉽게 배우고 사용), 효율성(시간·자원 대비 성능), 유지보수성(수정·개선 쉬움), 이식성(다른 환경으로 옮겨도 동작), 호환성(다른 시스템과 정보 교환·공존), 보안성(허가 안 된 접근 차단)</p>
+<ul>
+<li>ISO/IEC 12119: 패키지 소프트웨어 품질 요구사항·테스트</li>
+<li>ISO/IEC 14598: 품질 평가 절차</li>
+<li>ISO/IEC 25000 (SQuaRE): 9126 + 14598 + 12119 통합</li>
+<li>ISO/IEC 12207: 소프트웨어 생명주기 프로세스 표준</li>
+</ul>
+<p>정적 분석 도구: pmd, checkstyle, SonarQube, cppcheck / 동적: Avalanche, Valgrind</p>
+</div>
+
+<div class="card"><h3>버전 관리 방식 · 빌드 도구</h3>
+<div class="tbl"><table>
+<tr><th>방식</th><th>특징</th><th>도구</th></tr>
+<tr><td>공유 폴더</td><td>개발 파일을 약속된 공유 폴더에 복사</td><td>SCCS, RCS, PVCS, QVCS</td></tr>
+<tr><td>클라이언트/서버</td><td><b>중앙 서버</b> 저장소 하나. 서버 장애 시 작업 곤란</td><td><span class="k">CVS, SVN</span>, Clear Case</td></tr>
+<tr><td>분산 저장소</td><td>각자 <b>로컬 저장소</b>에 커밋 후 원격 저장소에 반영</td><td><span class="k">Git</span>, Mercurial, Bazaar</td></tr>
+</table></div>
+<p><b>Git 흐름</b>: 작업 폴더 —<code>add</code>→ 스테이징 영역 —<code>commit</code>→ 로컬 저장소 —<code>push</code>→ 원격 저장소</p>
+<p>그 외: <code>clone</code>(원격 복제), <code>pull</code>(원격 변경 가져와 병합), <code>branch</code>(갈래 만들기), <code>merge</code>(병합), <code>status</code>, <code>log</code></p>
+<p><b>빌드 자동화 도구</b></p>
+<ul>
+<li><span class="k">Ant</span>: Apache, XML(build.xml) 빌드 스크립트, 정해진 규칙이 적음</li>
+<li><span class="k">Maven</span>: Apache, <b>pom.xml</b>, 의존성(라이브러리) 자동 관리</li>
+<li><span class="k">Gradle</span>: Groovy·Kotlin 스크립트, <b>안드로이드 기본 빌드 도구</b>, 증분 빌드</li>
+<li><span class="k">Jenkins</span>: Java 기반 <b>CI 서버</b>, 웹 화면, Git·SVN 연동</li>
+</ul>
+<div class="tip"><b>함정</b> Git의 <code>commit</code>은 <b>로컬</b>에만 저장, 원격에 올리는 건 <code>push</code>. SVN의 commit은 바로 중앙 서버.</div>
+</div>
+
+<div class="card"><h3>테스트 기본 원리</h3>
+<ul>
+<li>테스트는 결함이 <b>있음</b>을 밝히는 것 (결함 없음 증명 불가)</li>
+<li>완벽한 테스트는 불가능</li>
+<li><span class="k">결함 집중</span>: 파레토 법칙, 20% 모듈에서 80% 결함</li>
+<li><span class="k">살충제 패러독스</span>: 같은 테스트 반복 시 새 결함 못 찾음 → 케이스 주기적 개선</li>
+<li><span class="k">오류-부재의 궤변</span>: 결함 없어도 요구사항을 못 맞추면 품질 낮음</li>
+<li>초기 집중: 개발 초기부터 테스트해 결함 비용을 줄임 / 정황 의존: SW 성격·상황에 따라 테스트 방법이 다름</li>
+</ul>
+<p>검증(Verification): 제품을 <b>올바르게</b> 만드는가(개발자 관점) / 확인(Validation): <b>올바른 제품</b>인가(사용자 관점)</p>
+</div>
+
+<div class="card"><h3>화이트박스 vs 블랙박스</h3>
+<div class="tbl"><table>
+<tr><th>화이트박스(구조)</th><th>블랙박스(명세)</th></tr>
+<tr><td>내부 논리·소스코드 보면서<br><span class="k">기초 경로 검사</span><br>제어 구조 검사: 조건 검사, 루프 검사, 데이터 흐름 검사</td>
+<td>요구사항 기능만 보고<br><span class="k">동치(동등) 분할</span><br><span class="k">경계값 분석</span><br>원인-효과 그래프<br>오류 예측<br>비교 검사</td></tr>
+</table></div>
+<p><b>기법 뜻</b></p>
+<ul>
+<li><span class="k">기초 경로</span>: McCabe 순환 복잡도로 기본 경로를 정해 모두 실행</li>
+<li><span class="k">동치 분할</span>: 입력을 유효·무효 그룹으로 나눠 대표값만 검사 / <span class="k">경계값 분석</span>: 경계 근처 값 검사(오류가 경계에 많음)</li>
+<li>원인-효과 그래프: 입력(원인)과 출력(효과)의 관계를 그래프로 분석해 케이스 선정 / 오류 예측: 경험으로 오류 날 만한 곳 검사 / 비교 검사: 여러 버전에 같은 입력을 넣어 결과 비교</li>
+</ul>
+<p><b>커버리지</b> (화이트박스)</p>
+<ul>
+<li>구문(문장): 모든 문장 1번 이상</li>
+<li>결정(분기): 각 분기 참/거짓 1번 이상</li>
+<li>조건: 각 개별 조건식 참/거짓</li>
+<li>조건/결정(결정 + 조건 커버리지 둘 다 만족), <b>MC/DC</b>(각 조건이 독립적으로 결과에 영향), 다중 조건(모든 조합)</li>
+</ul>
+<div class="tip"><b>함정</b> 경계값 분석·동치 분할은 블랙박스. 기초 경로는 화이트박스.</div>
+</div>
+
+<div class="card"><h3>테스트 도구 · 오라클</h3>
+<p><b>테스트 하네스</b> 구성: 테스트 드라이버(상위 모듈 대신 하위 모듈 호출, 상향식), 테스트 스텁(하위 모듈 대신하는 가짜, 하향식), 테스트 슈트(케이스 묶음), 테스트 케이스(입력·조건·기대 결과), 테스트 스크립트(자동화 실행 절차), 목 오브젝트(미리 정한 조건대로 행동하는 가짜 객체)</p>
+<p>테스트 케이스 구성: 식별자, 테스트 항목, 입력값, 기대 결과, 환경, 절차</p>
+<p><b>테스트 오라클</b>(기대 결과 판단 기준)</p>
+<ul>
+<li><span class="k">참</span> 오라클: 모든 입력에 기대 결과 제공, 모든 오류 검출</li>
+<li><span class="k">샘플링</span> 오라클: 특정 몇 개 입력에만</li>
+<li><span class="k">추정(휴리스틱)</span> 오라클: 샘플링 + 나머지는 추정</li>
+<li><span class="k">일관성 검사</span> 오라클: 변경 전후 결과 비교</li>
+</ul>
+<p>자동화 도구: 정적 분석(코드 실행 X), 테스트 실행, 성능 테스트, 테스트 통제</p>
+</div>
+
+<div class="card"><h3>테스트 레벨 · 통합 테스트</h3>
+<p>V-모델: 요구분석↔인수, 분석↔시스템, 설계↔통합, 구현↔단위</p>
+<div class="order">단위 → 통합 → 시스템 → 인수</div>
+<ul>
+<li><b>알파</b> 테스트: <span class="k">개발자 장소</span>에서 사용자가, 개발자가 지켜봄</li>
+<li><b>베타</b> 테스트: <span class="k">사용자 장소</span>에서, 개발자 없이</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>통합 방식</th><th>필요한 것</th></tr>
+<tr><td><span class="k">하향식</span> (위→아래)</td><td><span class="k">스텁(Stub)</span>: 하위 모듈 대신하는 가짜 모듈. 깊이/너비 우선</td></tr>
+<tr><td><span class="k">상향식</span> (아래→위)</td><td><span class="k">드라이버(Driver)</span>: 상위 모듈 대신 호출. 하위 모듈을 클러스터로 묶음</td></tr>
+<tr><td>빅뱅</td><td>한꺼번에 통합</td></tr>
+<tr><td>샌드위치</td><td>하향식 + 상향식</td></tr>
+</table></div>
+<p><b>회귀 테스트</b>: 수정 후 새 오류가 생기지 않았는지 반복 확인</p>
+</div>
+
+<div class="card"><h3>테스트 시나리오 · 지식 체계</h3>
+<ul>
+<li>테스트 케이스: 입력값·실행 조건·기대 결과 한 묶음</li>
+<li><span class="k">테스트 시나리오</span>: 여러 테스트 케이스를 <b>동작 순서대로 묶은 집합</b> (업무 흐름 단위)</li>
+<li>테스트 스크립트: 자동화 도구가 실행할 단계별 절차</li>
+</ul>
+<p>시나리오 작성 유의: 시스템별·모듈별·항목별로 <b>분리</b>, 고객 요구사항·설계 문서 근거, 유스케이스 사이 업무 흐름이 정상인지 확인</p>
+<div class="order">테스트 계획 → 분석·설계 → 케이스·시나리오 작성 → 수행 → 결과 평가·리포팅</div>
+<p>산출물: 테스트 계획서, 테스트 케이스, 테스트 시나리오, 테스트 결과서</p>
+<div class="tbl"><table>
+<tr><th>목적별 테스트</th><th>확인하는 것</th></tr>
+<tr><td><span class="k">회복</span>(Recovery)</td><td>일부러 고장 낸 뒤 올바르게 복구되는지</td></tr>
+<tr><td><span class="k">안전</span>(Security)</td><td>불법 침입·접근을 막는지</td></tr>
+<tr><td><span class="k">강도</span>(Stress)</td><td>과부하(한계 이상)에서도 동작하는지</td></tr>
+<tr><td><span class="k">성능</span>(Performance)</td><td>응답 시간, 처리량, 반응 속도</td></tr>
+<tr><td>구조(Structure)</td><td>내부 논리 경로, 복잡도</td></tr>
+<tr><td>회귀(Regression)</td><td>변경 후 새 결함이 생기지 않았는지</td></tr>
+<tr><td><span class="k">병행</span>(Parallel)</td><td>기존 시스템과 같은 데이터를 넣어 결과 비교</td></tr>
+</table></div>
+<p>기반별: 명세 기반(블랙박스), 구조 기반(화이트박스), <b>경험 기반</b>(탐색적 테스트, 오류 예측). 탐색적 테스트 = 문서 없이 경험·직관으로 바로 탐색하며 테스트</p>
+<div class="tip"><b>함정</b> 강도 = 과부하, 성능 = 속도. 병행 = 옛 시스템과 비교, 회귀 = 고친 뒤 재확인.</div>
+</div>
+
+<div class="card"><h3>결함 관리 · 테스트 자동화</h3>
+<p>결함 관리 프로세스: 관리 계획 → 결함 기록 → 검토 → 수정 → 재확인 → 상태 추적·모니터링 → 최종 분석·보고서</p>
+<div class="order">등록(Open) → 검토(Reviewed) → 할당(Assigned) → 수정(Resolved) → 종료(Closed)</div>
+<p>그 밖의 상태: 보류(<b>Deferred</b>, 수정을 뒤로 미룸), 해제(<b>Clarified</b>, 검토해 보니 결함이 아님)</p>
+<ul>
+<li>결함 분류: 시스템 결함, 기능 결함, GUI 결함, 문서 결함</li>
+<li>심각도: 치명적 → 주요 → 보통 → 경미 → 단순 / 우선순위는 수정 순서(긴급도)</li>
+<li>결함 관리 도구: <span class="k">Mantis</span>, <span class="k">Trac</span>, <span class="k">Redmine</span>, Bugzilla, Jira</li>
+</ul>
+<p><b>테스트 자동화</b> 장점: 반복 작업 감소, 객관적·일관된 평가, 다중 플랫폼 지원 / 단점: 도구 교육, 초기 비용, 상용 도구 가격</p>
+<ul>
+<li><span class="k">데이터 주도</span>: 스프레드시트에 테스트 데이터를 두고 읽어서 실행</li>
+<li><span class="k">키워드 주도</span>: 스프레드시트에 데이터 + <b>동작 키워드</b>를 두고 실행</li>
+<li>도구 유형: 정적 분석, 테스트 실행, 성능 테스트, 테스트 통제, 테스트 하네스</li>
+</ul>
+<div class="tip"><b>함정</b> 심각도(얼마나 나쁜가) ≠ 우선순위(얼마나 빨리 고칠까). Mantis·Trac·Redmine = 결함 관리 도구.</div>
+</div>
+
+<div class="card"><h3>정렬 · 검색 <span class="tag">시간복잡도</span></h3>
+<div class="tbl"><table>
+<tr><th>정렬</th><th>평균</th><th>최악</th><th>핵심</th></tr>
+<tr><td>삽입</td><td>O(n²)</td><td>O(n²)</td><td>정렬된 부분에 끼워 넣기</td></tr>
+<tr><td>선택</td><td>O(n²)</td><td>O(n²)</td><td>최솟값 골라 앞으로</td></tr>
+<tr><td>버블</td><td>O(n²)</td><td>O(n²)</td><td>인접 두 값 교환</td></tr>
+<tr><td>셸</td><td>O(n<sup>1.5</sup>)</td><td>O(n²)</td><td>간격(h)을 두고 삽입정렬</td></tr>
+<tr><td><span class="k">퀵</span></td><td>O(n log n)</td><td><b>O(n²)</b></td><td>피벗 기준 분할 정복</td></tr>
+<tr><td>힙</td><td>O(n log n)</td><td>O(n log n)</td><td>완전 이진 트리</td></tr>
+<tr><td>2-Way 병합</td><td>O(n log n)</td><td>O(n log n)</td><td>나눠서 합치기</td></tr>
+<tr><td>기수(Radix)</td><td>O(dn)</td><td>O(dn)</td><td>자릿수별 버킷</td></tr>
+</table></div>
+<p><b>이진 검색</b>: <span class="k">정렬된</span> 자료에서 중간값 비교, O(log n). 중간 = (low+high)/2</p>
+<p><b>해싱 함수</b>: 제산법(키를 소수로 나눈 나머지), 제곱법(키를 제곱한 값의 중간 자리), 폴딩법(키를 여러 조각으로 나눠 더하거나 XOR), 기수 변환법(다른 진법으로 바꾼 뒤 넘친 자리 버림), 숫자 분석법(키 자릿수 중 고르게 퍼진 자리만 사용), 무작위법(난수로 주소 생성)</p>
+<p>충돌(Collision): 다른 키가 같은 주소로 / 동의어(Synonym): 같은 주소로 충돌한 키들 / 오버플로: 버킷이 꽉 차 저장 불가</p>
+<p><b>최선 복잡도</b>: 삽입 <span class="k">O(n)</span>(이미 정렬됨), 버블 개선형(교환 없으면 멈춤) O(n), 퀵 O(n log n) / <b>선형 검색</b> 평균 비교 <span class="k">(n+1)/2</span>회</p>
+<p><b>충돌 해결</b>: 개방 주소법 — <span class="k">선형 탐사</span>(다음 빈칸 1칸씩), <span class="k">이차 탐사</span>(1², 2², 3² 칸씩 건너뜀) / <span class="k">체이닝</span>(같은 주소끼리 연결 리스트)</p>
+<div class="tip"><b>정렬 과정 문제</b> 선택 정렬 1회전 = 최솟값과 첫 자리 교환. 버블 1회전 = 가장 큰 값이 맨 뒤로. 삽입 1회전 = 2번째 값을 앞에 끼움: 5 3 8 1 → <b>3 5 8 1</b>.</div>
+</div>
+
+<div class="card"><h3>알고리즘 · 복잡도</h3>
+<p>Big-O 크기: <span class="order">O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)</span></p>
+<p>설계 기법</p>
+<ul>
+<li>분할 정복: 작게 나눠 풀고 합침(퀵·병합) / 동적 계획법: 작은 문제 답을 <b>저장해 재사용</b></li>
+<li>탐욕법(Greedy): 매 순간 최선 선택(전체 최적 보장 X) / 백트래킹: 해가 아니면 <b>되돌아가</b> 다른 길 / 근사: 최적 대신 가까운 해를 빨리</li>
+</ul>
+<p><b>McCabe 순환 복잡도</b>: <span class="k">V(G) = E − N + 2</span> (E 간선, N 노드) 또는 <b>영역 수</b>(닫힌 영역 + 1), 또는 조건 분기 수 + 1</p>
+</div>
+
+<div class="card"><h3>소스코드 품질 분석 · 최적화</h3>
+<p><b>정적</b> 분석: 실행하지 않고 코드 검사(코딩 표준, 복잡도, 잠재 결함) / <b>동적</b> 분석: 실행하면서 메모리 누수·스레드 결함 검사</p>
+<div class="tbl"><table>
+<tr><th>도구</th><th>구분</th><th>특징</th></tr>
+<tr><td>PMD</td><td>정적</td><td>Java 등. 버그, 미사용 변수, 중복 코드</td></tr>
+<tr><td>Cppcheck</td><td>정적</td><td>C/C++. 메모리 누수, 오버플로</td></tr>
+<tr><td>Checkstyle</td><td>정적</td><td>Java <b>코딩 표준</b> 준수 검사</td></tr>
+<tr><td>SonarQube</td><td>정적</td><td>중복·복잡도·코딩 표준 통합 분석, 플러그인</td></tr>
+<tr><td>ccm / Cobertura</td><td>정적</td><td>순환 복잡도 측정 / Java 테스트 커버리지</td></tr>
+<tr><td>Avalanche / Valgrind</td><td>동적</td><td>결함·취약점 / 메모리 누수·스레드 결함</td></tr>
+</table></div>
+<p><b>코드 인스펙션</b>: 계획 → 사전 교육 → 준비 → 인스펙션 회의 → 수정 → 후속 조치</p>
+<p><b>코드 최적화</b>: 클래스는 한 역할씩 분할, 인터페이스로 <b>느슨한 결합</b>, 코딩 형식(들여쓰기·줄바꿈) 준수, 좋은 이름, 알맞은 주석. 코드 스멜(중복 코드, 긴 메서드, 큰 클래스) → 리팩토링</p>
+<p>성능 지표: <span class="k">처리량</span>(Throughput, 단위 시간당 처리한 작업 수), <span class="k">응답 시간</span>(Response Time, 요청 후 <b>첫 응답</b>까지), 경과 시간(Turnaround Time, 요청부터 처리 <b>완료</b>까지), 자원 사용률(CPU·메모리·네트워크 사용량)</p>
+<div class="tip"><b>함정</b> Cppcheck·PMD·Checkstyle = 정적, Valgrind·Avalanche = 동적.</div>
+</div>
+
+<div class="card"><h3>클린 코드 · 리팩토링</h3>
+<p>클린 코드 원칙: <span class="k">가독성</span>(누구나 쉽게 읽게), <span class="k">단순성</span>(한 번에 한 가지 일), <span class="k">의존성 배제</span>(다른 모듈에 주는 영향 최소), <span class="k">중복성 최소화</span>(중복 코드 제거), <span class="k">추상화</span>(상위는 간략히, 자세한 건 하위에)</p>
+<p>나쁜 코드: 스파게티 코드(복잡하게 얽힘), 외계인 코드(오래되어 유지보수 어려움)</p>
+<ul>
+<li><b>리팩토링</b>: 기능은 유지하며 내부 구조 개선</li>
+<li><b>역공학</b>: 기존 코드로 설계·명세를 역으로 추출</li>
+<li><b>재공학</b>: 분석 → 재구성 → 역공학 → 이식. 유지보수성 향상</li>
+<li>재사용: 합성 중심(블록 조립) / 생성 중심(패턴 구성)</li>
+</ul>
+<p>유지보수 종류: 수정(Corrective, 발견된 오류 수정), 적응(Adaptive, 환경 변화), 완전화(Perfective, 기능 추가·개선), 예방(Preventive, 앞으로 생길 문제 미리 대비)</p>
+</div>
+
+<div class="card"><h3>인터페이스 기능 · 데이터 표준 확인</h3>
+<p><b>기능 확인</b>: 인터페이스 설계서(정적·동적 모형, 상세 기능 명세)와 정의서를 보고 모듈 사이 기능이 맞게 구현되는지 확인</p>
+<div class="tbl"><table>
+<tr><th>구현 방법</th><th>방식</th><th>예외 처리</th></tr>
+<tr><td>데이터 통신</td><td>JSON·XML 등으로 객체를 만들어 직접 송수신 (AJAX 등)</td><td>예외 메시지·응답 코드로 처리</td></tr>
+<tr><td>인터페이스 엔티티</td><td>송신·수신 <b>테이블</b>을 두고 상태값으로 주기적 처리</td><td>테이블에 오류 상태·코드 기록 후 재처리</td></tr>
+</table></div>
+<p><b>데이터 표준 확인</b>: 송수신 데이터의 항목명·타입·길이·코드값·필수 여부를 표준으로 통일. 송신 항목 ↔ 수신 항목 <span class="k">매핑</span>, 서로 다른 코드값 변환</p>
+<p><b>인터페이스 보안</b>: 취약점 분석 → 영역별 보안 적용</p>
+<ul>
+<li>네트워크: IPSec, SSL/TLS, S-HTTP / 애플리케이션: 시큐어 코딩 / DB: 암호화, 접근 통제</li>
+<li><span class="k">데이터 무결성 검사 도구</span>: Tripwire, AIDE, Samhain, Fcheck, Claymore, Slipwire (파일의 해시를 저장해 두고 변조 탐지)</li>
+</ul>
+<div class="tip"><b>함정</b> Tripwire는 암호화 도구가 아니라 <b>무결성(변조) 검사</b> 도구.</div>
+</div>
+
+<div class="card"><h3>인터페이스 구현 기술</h3>
+<ul>
+<li><span class="k">JSON</span>: 속성-값 쌍, 경량 데이터 교환</li>
+<li><span class="k">XML</span>: 태그 기반, HTML 단점 보완</li>
+<li><span class="k">AJAX</span>: 비동기로 웹 페이지 일부만 갱신</li>
+<li><span class="k">SOAP</span>: XML 기반 메시지 프로토콜 / <b>WSDL</b>: 웹 서비스 명세 / <b>UDDI</b>: 웹 서비스 등록·검색</li>
+<li><span class="k">REST</span>: HTTP URI + 메서드(GET·POST·PUT·DELETE)로 자원 처리</li>
+</ul>
+<p>인터페이스 검증 도구</p>
+<ul>
+<li>xUnit: Java(JUnit)·C++ 등 단위 테스트 프레임워크 / STAF: 서비스 호출·컴포넌트 재사용, 각 테스트 대상에 데몬을 두고 분산 테스트</li>
+<li>FitNesse: <b>웹 기반</b>으로 케이스 설계·실행·결과 확인 / NTAF: NHN 개발, STAF + FitNesse 장점 통합</li>
+<li>Selenium: 여러 브라우저·언어 지원 웹 앱 테스트 / watir: <b>Ruby</b> 기반 웹 앱 테스트</li>
+</ul>
+<p>인터페이스 감시 도구(APM): Scouter, Jennifer</p>
+</div>
+
+<div class="card"><h3>연계 테스트 · 인터페이스 명세서</h3>
+<p><b>연계 테스트</b>: 송신 시스템 → 연계(중계) 서버 → 수신 시스템 <b>전 구간</b>에서 데이터가 정확히 전달되는지 확인</p>
+<div class="order">연계 테스트 케이스 작성 → 연계 테스트 환경 구축 → 연계 테스트 수행 → 수행 결과 검증</div>
+<ul>
+<li>송·수신 단위 테스트: 각 시스템의 송신·수신 기능만 따로 확인</li>
+<li>연계 통합 테스트: 전 구간 흐름, 송신 건수 = 수신 건수, 데이터 값 일치</li>
+</ul>
+<p><b>설계 산출물</b>(검증 근거): 인터페이스 정의서(목록·송수신 시스템), 인터페이스 명세서, 데이터·코드 정의서, 아키텍처 정의서, 연계 테스트 케이스·결과서</p>
+<p><b>인터페이스 명세서</b> 항목: 인터페이스 ID·이름, 송신·수신 시스템, 연계 방식, 송수신 방식(실시간·배치, 주기), 데이터 항목(이름·타입·길이·필수), 오류 처리 방식</p>
+<p>구현 검증: 검증 도구(xUnit, STAF, FitNesse, NTAF, Selenium, watir)로 기능 확인 + 감시 도구(APM)로 운영 중 확인</p>
+<div class="tip"><b>함정</b> 연계 테스트는 한 시스템만이 아니라 <b>송신~수신 전 구간</b>. 건수와 값이 모두 맞아야 통과.</div>
+</div>
+
+</div>
+</section>
+
+<section class="subj" id="s2">
+<div class="shead"><span class="no">SUBJECT 2</span><h2>데이터베이스 구축</h2><p>SQL 응용 · SQL 활용 · 논리 데이터베이스 설계 · 물리 데이터베이스 설계 · 데이터 전환</p></div>
+<div class="grid">
+
+<div class="card"><h3>절차형 SQL (프로시저 · 트리거 · 함수)</h3>
+<p>SQL에 변수·조건·반복 같은 <b>절차적 기능</b>을 더해 DBMS 안에서 실행하는 프로그램 (Oracle PL/SQL, SQL Server T-SQL 등). 서버 안에서 돌아 네트워크 왕복이 줄어듦</p>
+<div class="tbl"><table>
+<tr><th>종류</th><th>실행 방식</th><th>특징</th></tr>
+<tr><td><span class="k">프로시저</span></td><td><code>CALL</code> / <code>EXECUTE</code> 로 호출</td><td>일련의 작업 처리. 반환값 없어도 됨 (OUT 매개변수로 여러 값 가능)</td></tr>
+<tr><td><span class="k">사용자 정의 함수</span></td><td>SQL 문 안에서 호출 (<code>SELECT 세금(가격)</code>)</td><td><b>RETURN 으로 값 하나 반환</b>. 주로 조회·계산용 (DML 로 테이블 변경 X)</td></tr>
+<tr><td><span class="k">트리거</span></td><td>INSERT·UPDATE·DELETE <b>이벤트가 생기면 자동</b> 실행</td><td>BEFORE/AFTER, 행 단위(<code>FOR EACH ROW</code>, NEW·OLD) / 문장 단위. 무결성 유지·로그 기록</td></tr>
+<tr><td><span class="k">이벤트</span></td><td><b>정해진 시각·주기</b>에 자동 실행 (스케줄러)</td><td><code>CREATE EVENT … ON SCHEDULE EVERY 1 DAY</code> (MySQL)</td></tr>
+</table></div>
+<p><b>블록 구성</b>: <span class="k">DECLARE</span>(선언부: 이름·변수·커서) → <span class="k">BEGIN … END</span>(실행부: 제어문 IF·LOOP·WHILE, SQL, COMMIT/ROLLBACK) → <span class="k">EXCEPTION</span>(예외 처리, 선택)</p>
+<p><b>커서</b>: 여러 행 결과를 한 행씩 처리. <span class="k">DECLARE → OPEN → FETCH → CLOSE</span></p>
+<p><b>오류 처리</b>: PL/SQL <code>EXCEPTION WHEN 오류 THEN …</code> / MySQL <code>DECLARE CONTINUE|EXIT HANDLER FOR SQLEXCEPTION</code> (CONTINUE = 처리 후 계속, EXIT = 블록 종료). 직접 오류 발생: <code>RAISE</code> / <code>SIGNAL</code>. 처리하지 않은 오류는 블록을 중단시킴</p>
+<pre><code>CREATE TRIGGER 주문_후 AFTER INSERT ON 주문
+FOR EACH ROW
+BEGIN
+  UPDATE 재고 SET 수량 = 수량 - NEW.수량 WHERE 상품 = NEW.상품;
+END;</code></pre>
+<div class="tip"><b>함정</b> 트리거는 사용자가 호출하지 않는다(이벤트로 자동). 트리거 안에서는 COMMIT·ROLLBACK 같은 트랜잭션 제어문을 쓸 수 없다 (교재에선 "DCL 사용 불가"로 표현). 값을 <b>반드시 반환</b>하는 것은 함수.</div>
+</div>
+
+<div class="card"><h3>SQL 분류</h3>
+<div class="tbl"><table>
+<tr><th>DDL 정의</th><td><code>CREATE</code> <code>ALTER</code> <code>DROP</code> <code>TRUNCATE</code></td></tr>
+<tr><th>DML 조작</th><td><code>SELECT</code> <code>INSERT</code> <code>UPDATE</code> <code>DELETE</code></td></tr>
+<tr><th>DCL 제어</th><td><code>GRANT</code> <code>REVOKE</code> <code>COMMIT</code> <code>ROLLBACK</code> <code>SAVEPOINT</code></td></tr>
+</table></div>
+<pre><code>INSERT INTO 학생(학번, 이름) VALUES (1, '홍길동');
+UPDATE 학생 SET 학년 = 2 WHERE 학번 = 1;
+DELETE FROM 학생 WHERE 학번 = 1;
+ALTER TABLE 학생 ADD 주소 VARCHAR(50);
+DROP TABLE 학생 CASCADE;   -- 참조하는 것까지 삭제
+DROP TABLE 학생 RESTRICT;  -- 참조되면 삭제 거부
+GRANT SELECT ON 학생 TO 김철수 WITH GRANT OPTION;
+REVOKE SELECT ON 학생 FROM 김철수 CASCADE;</code></pre>
+<div class="tip"><b>함정</b> 테이블 구조 변경은 <b>ALTER</b>(DDL), 값 변경은 <b>UPDATE</b>(DML). DELETE는 DML, DROP은 DDL.</div>
+</div>
+
+<div class="card"><h3>SELECT 문</h3>
+<pre><code>SELECT [DISTINCT] 열, 집계함수
+FROM 테이블
+WHERE 조건
+GROUP BY 열
+HAVING 그룹 조건
+ORDER BY 열 [ASC | DESC];</code></pre>
+<ul>
+<li>실행 순서: <span class="k">FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</span></li>
+<li>집계: <code>COUNT SUM AVG MAX MIN</code>. 집계 조건은 <b>HAVING</b>에</li>
+<li><code>LIKE '김%'</code> (% 여러 글자, _ 한 글자) · <code>BETWEEN a AND b</code> · <code>IN (…)</code> · <code>IS NULL</code></li>
+<li>ORDER BY 기본값 = <b>ASC</b>(오름차순)</li>
+<li>집합: <code>UNION</code>(중복 제거) · <code>UNION ALL</code> · <code>INTERSECT</code> · <code>EXCEPT/MINUS</code></li>
+<li>조인: INNER, LEFT/RIGHT/FULL OUTER, CROSS, SELF</li>
+<li><code>COUNT(*)</code>는 NULL 포함 <b>행 수</b>, <code>COUNT(열)</code>은 그 열이 <b>NULL인 행 제외</b></li>
+<li>LEFT OUTER JOIN 행 수 = 짝지어진 행 수(한 행이 여러 번 짝지면 그만큼) + 짝 없는 왼쪽 행 수(오른쪽 열은 NULL)</li>
+</ul>
+</div>
+
+<div class="card"><h3>윈도우 함수 · 그룹 함수</h3>
+<p><b>윈도우 함수</b>(OLAP 함수): 행을 묶어 줄이지 않고 <b>행마다</b> 순위·누계를 붙임. <code>함수() OVER (PARTITION BY 묶을 열 ORDER BY 정렬 열)</code></p>
+<div class="tbl"><table>
+<tr><th>분류</th><th>함수</th></tr>
+<tr><td>순위</td><td><span class="k">RANK</span> 공동 순위 뒤 건너뜀 (1,2,3,3,<b>5</b>) · <span class="k">DENSE_RANK</span> 안 건너뜀 (1,2,3,3,<b>4</b>) · <span class="k">ROW_NUMBER</span> 고유 번호 (1,2,3,4,5)</td></tr>
+<tr><td>집계</td><td>SUM · AVG · COUNT · MAX · MIN <code>OVER(…)</code> → 누적 합계 등</td></tr>
+<tr><td>행 순서</td><td>LAG(앞 행 값) · LEAD(뒤 행 값) · FIRST_VALUE · LAST_VALUE</td></tr>
+<tr><td>비율</td><td>PERCENT_RANK · CUME_DIST · NTILE(n) (n개 구간으로 나눔) · RATIO_TO_REPORT</td></tr>
+</table></div>
+<p><b>그룹 함수</b>(GROUP BY 확장, 소계·총계 행을 만들어 줌)</p>
+<ul>
+<li><span class="k">ROLLUP(A, B)</span>: (A,B) 소계 → (A) 소계 → () 총계. 오른쪽부터 하나씩 뺌, <b>n+1</b>개 그룹, 열 순서가 결과를 바꿈</li>
+<li><span class="k">CUBE(A, B)</span>: 가능한 <b>모든 조합</b> (A,B)(A)(B)() → <b>2<sup>n</sup></b>개 그룹</li>
+<li><span class="k">GROUPING SETS((A),(B))</span>: 적은 묶음만 따로 집계. ()를 적지 않으면 총계 없음</li>
+<li><code>GROUPING(열)</code>: 그 열이 소계·총계로 합쳐진 행이면 <b>1</b>, 아니면 0</li>
+</ul>
+<pre><code>SELECT 이름, 급여,
+       RANK() OVER (ORDER BY 급여 DESC) AS 순위,
+       SUM(급여) OVER (PARTITION BY 부서 ORDER BY 급여 DESC
+                       ROWS UNBOUNDED PRECEDING) AS 부서누계
+FROM 사원;</code></pre>
+<div class="tip"><b>함정</b> GROUP BY 는 그룹당 1행으로 줄지만 윈도우 함수는 <b>원래 행 수 그대로</b>. ROLLUP(A,B)에는 (B)만의 소계가 없다 — 그건 CUBE.</div>
+</div>
+
+<div class="card"><h3>테이블 생성 · 칼럼 속성</h3>
+<pre><code>CREATE TABLE 수강 (
+  학번  CHAR(8)     NOT NULL,
+  과목  VARCHAR(20) NOT NULL,
+  점수  INT DEFAULT 0 CHECK (점수 BETWEEN 0 AND 100),
+  PRIMARY KEY (학번, 과목),
+  FOREIGN KEY (학번) REFERENCES 학생(학번) ON DELETE CASCADE
+);</code></pre>
+<div class="tbl"><table>
+<tr><th>제약조건</th><th>뜻</th></tr>
+<tr><td><span class="k">PRIMARY KEY</span></td><td>기본키 = UNIQUE + NOT NULL. 테이블당 하나</td></tr>
+<tr><td><span class="k">UNIQUE</span></td><td>중복 불가, <b>NULL 은 허용</b></td></tr>
+<tr><td>NOT NULL / DEFAULT</td><td>빈 값 금지 / 값을 안 주면 넣을 기본값</td></tr>
+<tr><td><span class="k">CHECK</span></td><td>값이 조건을 만족해야 입력 (도메인 무결성)</td></tr>
+<tr><td><span class="k">FOREIGN KEY</span></td><td>다른 테이블 기본키 참조 (참조 무결성)</td></tr>
+</table></div>
+<p><b>칼럼 속성</b> 정하기: 데이터 타입·길이, NULL 허용 여부, 기본값, 제약조건</p>
+<ul>
+<li><span class="k">CHAR(n)</span> 고정 길이 (남는 자리 공백 채움, 코드·주민번호처럼 길이 일정) / <span class="k">VARCHAR(n)</span> 가변 길이 (이름·주소)</li>
+<li>숫자 INT·DECIMAL(p,s)(전체 p자리, 소수 s자리) · 날짜 DATE·TIMESTAMP</li>
+<li>같은 뜻의 칼럼은 테이블이 달라도 <b>타입·길이를 같게</b> (조인·비교 시 형변환 방지)</li>
+<li><code>CREATE DOMAIN</code>: 속성이 가질 값의 범위(타입+기본값+CHECK)를 미리 정의해 재사용</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>DELETE</th><td>DML. 조건으로 일부 행 삭제, 롤백 가능</td></tr>
+<tr><th>TRUNCATE</th><td>DDL. 전체 행 삭제, 테이블 구조는 남김</td></tr>
+<tr><th>DROP</th><td>DDL. 테이블 구조까지 제거</td></tr>
+</table></div>
+<p><b>무결성 구현 방법</b>: 선언적(DDL 제약조건) · 절차적(트리거, 응용 프로그램 코드)</p>
+</div>
+
+<div class="card"><h3>트랜잭션 ACID</h3>
+<div class="tbl"><table>
+<tr><td><span class="k">원자성</span> Atomicity</td><td>전부 실행되거나 전혀 실행 안 됨 (All or Nothing). Commit/Rollback</td></tr>
+<tr><td><span class="k">일관성</span> Consistency</td><td>실행 후에도 일관된 상태 유지</td></tr>
+<tr><td><span class="k">독립성</span> Isolation</td><td>실행 중인 트랜잭션에 다른 트랜잭션이 끼어들 수 없음</td></tr>
+<tr><td><span class="k">영속성</span> Durability</td><td>완료된 결과는 영구 반영</td></tr>
+</table></div>
+<p>상태: 활동 → 부분 완료 → 완료(Commit) / 실패 → 철회(Abort)</p>
+<p>병행 제어 없을 때 문제</p>
+<ul>
+<li><span class="k">갱신 분실</span>(Lost Update): 두 트랜잭션이 같은 데이터를 고쳐 한쪽 갱신이 덮여 사라짐</li>
+<li><span class="k">비완료 의존성</span>(Dirty Read): 아직 커밋되지 않은 다른 트랜잭션의 값을 읽음 (그 뒤 롤백되면 틀린 값)</li>
+<li><span class="k">모순성</span>(Inconsistency): 다른 트랜잭션이 갱신 중인 값을 섞어 읽어 결과가 서로 맞지 않음</li>
+<li><span class="k">연쇄 복귀</span>(Cascading Rollback): 한 트랜잭션이 롤백되면 그 값을 읽은 트랜잭션도 줄줄이 롤백</li>
+</ul>
+</div>
+
+<div class="card"><h3>병행 제어 · 회복</h3>
+<p><b>병행 제어 기법</b></p>
+<ul>
+<li><span class="k">로킹</span>: 단위가 <b>크면</b> 병행성 ↓ 오버헤드 ↓ / 단위가 <b>작으면</b> 병행성 ↑ 오버헤드 ↑</li>
+<li>2단계 로킹(2PL): 확장 단계(Lock만) → 축소 단계(Unlock만). 직렬성 보장, 교착상태 가능</li>
+<li><span class="k">타임스탬프 순서</span>: 트랜잭션 시작 시각(타임스탬프) 순서대로 실행 순서를 정함. 잠금이 없어 교착상태 없음</li>
+<li><span class="k">낙관적 검증</span>: 실행 중에는 검사 없이 진행하고 끝날 때 검증해 충돌이면 롤백. 충돌이 적을 때 유리</li>
+<li><span class="k">다중 버전(MVCC)</span>: 데이터의 여러 버전을 두고 트랜잭션마다 알맞은 버전을 읽음 → 읽기·쓰기가 서로 막지 않음</li>
+</ul>
+<p><b>회복 기법</b></p>
+<ul>
+<li>REDO(재실행), UNDO(취소)</li>
+<li><span class="k">즉시 갱신</span>: 로그 + REDO/UNDO 둘 다 / <span class="k">지연 갱신</span>: 부분 완료 시까지 미반영 → <b>UNDO 불필요</b>, REDO만</li>
+<li>검사점(Checkpoint): 일정 시점 기록, 그 이후만 회복</li>
+<li>그림자 페이징: 그림자 페이지 테이블로 복구, 로그 불필요</li>
+</ul>
+</div>
+
+<div class="card"><h3>뷰 · 인덱스 · 카탈로그</h3>
+<p><b>뷰(View)</b>: 기본 테이블에서 유도된 <span class="k">가상 테이블</span></p>
+<ul>
+<li>논리적 독립성 제공, 보안(필요한 데이터만), 관리 편함</li>
+<li>뷰 정의는 <span class="k">ALTER로 변경 불가</span> → DROP 후 다시 CREATE</li>
+<li>삽입·삭제·갱신에 제약. 뷰 위에 또 뷰 생성 가능. 기본 테이블 삭제 시 뷰도 삭제</li>
+</ul>
+<p><b>인덱스</b>: 검색 속도 향상. 삽입·삭제가 잦으면 오버헤드. 클러스터드 / 넌클러스터드, B-트리</p>
+<p><b>시스템 카탈로그</b>(데이터 사전): DB 객체 정보를 담은 시스템 DB. <span class="k">DBMS가 자동 갱신</span>, 사용자는 <b>SELECT(검색)만</b> 가능. 메타데이터 저장</p>
+</div>
+
+<div class="card"><h3>조인 · 서브쿼리</h3>
+<div class="tbl"><table>
+<tr><th>조인</th><th>뜻</th></tr>
+<tr><td><span class="k">동등 조인</span> (Equi)</td><td><code>=</code> 조건으로 결합하는 내부 조인</td></tr>
+<tr><td><span class="k">자연 조인</span> (Natural)</td><td>이름이 같은 열끼리 자동으로 동등 조인, 같은 열은 <b>한 번만</b> 표시</td></tr>
+<tr><td>세타 조인 (Non-Equi)</td><td><code>&lt; &gt; BETWEEN</code> 등 = 이 아닌 조건</td></tr>
+<tr><td><span class="k">외부 조인</span></td><td>LEFT / RIGHT / FULL. 짝이 없는 행도 남기고 빈 쪽은 <b>NULL</b></td></tr>
+<tr><td>교차 조인 (CROSS)</td><td>조건 없는 카티션 곱. 행 수 = <b>m × n</b></td></tr>
+<tr><td>셀프 조인</td><td>같은 테이블에 별칭 두 개 (예: 사원 ↔ 관리자)</td></tr>
+</table></div>
+<p><b>서브쿼리</b>: 쿼리 안의 쿼리. 괄호로 감싸고 안쪽이 먼저 실행 (상관 서브쿼리 제외)</p>
+<ul>
+<li><b>단일 행</b>: 결과 1행 → <code>= &lt; &gt;</code> / <b>다중 행</b>: 여러 행 → <code>IN</code>, <code>ANY(SOME)</code>, <code>ALL</code>, <code>EXISTS</code></li>
+<li><code>&gt; ALL(…)</code> = 최댓값보다 큼 / <code>&gt; ANY(…)</code> = 최솟값보다 큼 / <code>EXISTS</code> = 결과가 1행이라도 있으면 참</li>
+<li>위치별: WHERE 안(중첩) · FROM 안(<span class="k">인라인 뷰</span>) · SELECT 안(<span class="k">스칼라 서브쿼리</span>, 값 하나)</li>
+<li><span class="k">상관 서브쿼리</span>: 바깥 쿼리의 열을 참조 → 바깥 행마다 다시 실행</li>
+</ul>
+<p><b>집합 연산자</b>: UNION(중복 제거) · UNION ALL(중복 포함) · INTERSECT · EXCEPT(MINUS). 두 SELECT 의 <b>열 개수·타입이 같아야</b> 하고 ORDER BY 는 맨 끝에 한 번</p>
+<div class="tip"><b>함정</b> 여러 행이 나오는 서브쿼리에 <code>=</code> 를 쓰면 오류 → IN 을 써야 함. 외부 조인 결과 행 수는 기준 테이블 행 수 이상.</div>
+</div>
+
+<div class="card"><h3>관계형 모델 용어</h3>
+<div class="tbl"><table>
+<tr><th>용어</th><th>뜻</th></tr>
+<tr><td>릴레이션</td><td>테이블</td></tr>
+<tr><td>튜플</td><td>행(Row). 튜플 수 = <span class="k">카디널리티</span>(기수)</td></tr>
+<tr><td>속성(Attribute)</td><td>열(Column). 속성 수 = <span class="k">차수(Degree)</span></td></tr>
+<tr><td>도메인</td><td>한 속성이 가질 수 있는 값의 범위</td></tr>
+</table></div>
+<p>릴레이션 특징: 튜플 <b>중복 없음</b>, 튜플 사이 <b>순서 없음</b>, 속성 순서 없음, 속성 값은 <b>원자값</b></p>
+<div class="tip"><b>함정</b> 차수 = 열 개수, 카디널리티 = 행 개수. 자주 반대로 냄.</div>
+</div>
+
+<div class="card"><h3>관계대수 · 관계해석</h3>
+<p>관계대수 = <span class="k">절차적</span> 언어 (어떻게 구하는지) / 관계해석 = <span class="k">비절차적</span> (무엇을 원하는지, 프레디킷 해석 기반, Codd 제안)</p>
+<div class="tbl"><table>
+<tr><th colspan="2">순수 관계 연산자</th><th colspan="2">일반 집합 연산자</th></tr>
+<tr><td>Select</td><td><span class="k">σ</span> 행(조건) 선택</td><td>합집합</td><td>∪</td></tr>
+<tr><td>Project</td><td><span class="k">π</span> 열(속성) 선택</td><td>교집합</td><td>∩</td></tr>
+<tr><td>Join</td><td><span class="k">⋈</span> 공통 속성으로 결합</td><td>차집합</td><td>−</td></tr>
+<tr><td>Division</td><td><span class="k">÷</span> 모두 포함하는 것</td><td>교차곱</td><td>× (차수는 더하고, 카디널리티는 곱함)</td></tr>
+</table></div>
+<p>관계해석 기호: ∀ 전칭 정량자(모든 것), ∃ 존재 정량자(하나라도)</p>
+</div>
+
+<div class="card"><h3>스키마 3단계 · 독립성</h3>
+<div class="tbl"><table>
+<tr><th>외부 스키마</th><td>사용자·프로그래머 관점, 서브 스키마. 여러 개 존재</td></tr>
+<tr><th>개념 스키마</th><td>조직 전체 관점, 전체 논리 구조. 하나만 존재. 접근 권한·무결성 포함</td></tr>
+<tr><th>내부 스키마</th><td>물리적 저장 장치 관점. 레코드 형식, 인덱스</td></tr>
+</table></div>
+<ul>
+<li><span class="k">논리적 독립성</span>: 개념 스키마가 바뀌어도 외부 스키마(응용)는 영향 없음</li>
+<li><span class="k">물리적 독립성</span>: 내부 스키마가 바뀌어도 개념 스키마는 영향 없음</li>
+</ul>
+<p>DBMS 필수 기능: <b>정의</b>(Definition), <b>조작</b>(Manipulation), <b>제어</b>(Control)</p>
+</div>
+
+<div class="card"><h3>DB 설계 순서</h3>
+<div class="order">요구 분석 → 개념적 설계 → 논리적 설계 → 물리적 설계 → 구현</div>
+<ul>
+<li><b>개념적</b>: <span class="k">E-R 다이어그램</span>, DBMS 독립적, 트랜잭션 모델링</li>
+<li><b>논리적</b>: 특정 DBMS 모델(관계형)로 변환, <span class="k">정규화</span>, 테이블 스키마 설계</li>
+<li><b>물리적</b>: 저장 구조·<span class="k">인덱스</span>·접근 경로, 응답시간·저장공간·트랜잭션 처리량 고려</li>
+</ul>
+<p><b>E-R 기호</b>: 사각형 = 개체, <b>마름모 = 관계</b>, 타원 = 속성, 이중 타원 = 다중값 속성, 밑줄 = 기본키, 선 = 연결</p>
+<p>데이터 모델 구성: <span class="k">구조, 연산, 제약 조건</span></p>
+</div>
+
+<div class="card"><h3>데이터 모델 · 품질 검증</h3>
+<p><b>데이터 모델</b>: 현실 세계를 DB 로 옮기기 위한 설계도. 구성 요소 <span class="k">개체 · 속성 · 관계</span>, 표시 요소 <span class="k">구조 · 연산 · 제약 조건</span></p>
+<div class="tbl"><table>
+<tr><th>단계</th><th>내용</th></tr>
+<tr><td>개념적</td><td>현실 → 추상 개념. <b>E-R 모델</b>, DBMS 독립</td></tr>
+<tr><td>논리적</td><td>특정 DBMS 모델로 변환: 키·속성·관계 정의, <b>정규화</b></td></tr>
+<tr><td>물리적</td><td>테이블·칼럼 타입·인덱스·저장 구조</td></tr>
+</table></div>
+<p><b>논리적 데이터 모델 종류</b></p>
+<ul>
+<li><span class="k">관계형</span>: 2차원 테이블, 1:1 · 1:N · N:M 모두 표현</li>
+<li><span class="k">계층형</span>: 트리 구조, 부모-자식 1:N. <b>N:M 직접 표현 불가</b></li>
+<li><span class="k">네트워크형</span>(망형, CODASYL): 그래프 구조, 오너-멤버, N:M 표현</li>
+</ul>
+<p><b>E-R → 관계형 변환</b>: 개체 → 테이블, 1:N → N 쪽에 외래키, <span class="k">N:M → 별도 교차 테이블</span>(양쪽 기본키를 외래키로)</p>
+<p><b>식별 관계</b>: 부모 키가 자식 <b>기본키의 일부</b> (실선) / <b>비식별 관계</b>: 부모 키가 자식의 일반 속성 (점선)</p>
+<p><b>모델 품질 검증 기준</b>: <span class="k">정확성</span>(요구사항·업무 규칙을 정확히) · <span class="k">완전성</span>(빠짐없이) · <span class="k">준거성</span>(표준·규칙·법규 준수) · <span class="k">최신성</span>(현재 업무 반영) · <span class="k">일관성</span>(여러 곳의 같은 데이터가 같게) · <span class="k">활용성</span>(이해 쉽고 변화에 유연)</p>
+<div class="tip"><b>암기</b> "<b>정완준 최일활</b>" — 정확 · 완전 · 준거 · 최신 · 일관 · 활용</div>
+</div>
+
+<div class="card"><h3>함수적 종속</h3>
+<ul>
+<li>X → Y: X 값이 Y 값을 결정. X = 결정자, Y = 종속자</li>
+<li>완전 함수 종속: 기본키 전체에 종속</li>
+<li>부분 함수 종속: 기본키 일부에만 종속 (복합키일 때 생김)</li>
+<li>이행 함수 종속: X → Y, Y → Z 이면 X → Z</li>
+</ul>
+<p>Armstrong 공리: 반사, 증가, 이행 (+ 결합, 분해, 의사이행)</p>
+</div>
+
+<div class="card"><h3>정규화 <span class="tag">최다 출제</span></h3>
+<p>목적: 중복 최소화, <b>이상(Anomaly)</b> 제거 — 삽입 이상, 삭제 이상, 갱신 이상</p>
+<div class="tbl"><table>
+<tr><th>단계</th><th>조건</th></tr>
+<tr><td>1NF</td><td>모든 속성 값이 <span class="k">원자값</span></td></tr>
+<tr><td>2NF</td><td><span class="k">부분 함수 종속</span> 제거 (완전 함수 종속)</td></tr>
+<tr><td>3NF</td><td><span class="k">이행 함수 종속</span> 제거 (A→B, B→C 이면 A→C)</td></tr>
+<tr><td>BCNF</td><td><span class="k">결정자</span>가 모두 후보키</td></tr>
+<tr><td>4NF</td><td><span class="k">다치 종속</span>(한 값에 여러 값이 딸림, A→→B) 제거</td></tr>
+<tr><td>5NF</td><td><span class="k">조인 종속</span>(쪼갠 뒤 조인해야 원래 표가 복원됨) 제거</td></tr>
+</table></div>
+<p><b>2NF 읽기</b>: 기본키 (A,B), (A,B)→C, A→D 이면 D는 키 일부(A)에만 종속 → <span class="k">A→D 가 부분 종속</span> → (A,D) 를 떼어 내 2NF</p>
+<p><b>BCNF 예</b>: (학생, 과목, 교수), 키 (학생, 과목), 교수→과목 → 결정자 교수가 후보키 아님 → (교수, 과목)·(학생, 교수)로 분해</p>
+<div class="tip"><b>암기</b> "<b>도부이결다조</b>" — 도메인 원자값 · 부분 · 이행 · 결정자 · 다치 · 조인</div>
+<p><b>반정규화</b>: 성능 위해 의도적으로 중복 허용 (테이블 통합·분할, 중복 속성 추가, 집계 테이블)</p>
+</div>
+
+<div class="card"><h3>분산 DB · 기타</h3>
+<p>분산 DB 투명성: 여러 곳에 흩어진 데이터를 하나처럼 쓰게 함</p>
+<ul>
+<li><span class="k">위치</span>: 데이터가 어느 사이트에 있는지 몰라도 논리적 이름으로 접근</li>
+<li><span class="k">중복(복제)</span>: 여러 곳에 복제돼 있어도 하나처럼 사용</li>
+<li><span class="k">병행</span>: 여러 트랜잭션이 동시에 실행돼도 결과가 일관됨</li>
+<li><span class="k">장애</span>: 일부 사이트·통신 장애가 나도 트랜잭션을 정확히 처리</li>
+<li>+ 분할(한 테이블이 여러 조각으로 나뉘어 저장돼도 모름), 이주(데이터가 다른 곳으로 옮겨져도 응용 영향 없음)</li>
+</ul>
+<p><b>파티셔닝</b>: 범위(Range), 해시(Hash), 리스트(List), 조합(Composite)</p>
+<p><b>OLAP 연산</b>: Roll-up(요약), Drill-down(상세), Slice &amp; Dice(자르기), Pivot(축 회전)</p>
+<p>데이터 마이닝(대량 데이터에서 숨은 규칙 찾기): <b>연관 규칙</b>(함께 일어나는 항목, 빵 사면 우유도) · <b>순차 패턴</b>(연관 + 시간 순서, 노트북 산 뒤 가방) · <b>분류</b>(정해진 범주로 나눔, 지도 학습) · <b>군집</b>(범주 없이 비슷한 것끼리 묶음, 비지도)</p>
+<p>이상(Anomaly) 예: 학생 정보 없이 과목을 넣을 수 없음 = 삽입 이상</p>
+<p>CRUD 매트릭스: 프로세스와 테이블의 Create·Read·Update·Delete 관계 표</p>
+</div>
+
+<div class="card"><h3>DB 이중화 · 암호화 · 접근제어</h3>
+<p><b>DB 이중화</b>(Replication): 같은 DB 를 여러 곳에 두어 장애가 나도 서비스를 계속하고 부하를 나눔</p>
+<ul>
+<li><span class="k">Eager</span>: 트랜잭션이 실행되는 즉시 모든 복제 DB 에 반영 / <span class="k">Lazy</span>: 트랜잭션이 끝난 뒤 따로 전달 (빠르지만 잠깐 불일치)</li>
+<li><span class="k">활동-대기</span>(Active-Standby): 한 DB 만 서비스, 장애 시 대기 DB 가 이어받음. 구성 단순</li>
+<li><span class="k">활동-활동</span>(Active-Active): 둘 다 서비스, 처리율 높지만 구성·동기화 복잡</li>
+<li>DB 클러스터링(서버): 여러 서버를 하나처럼 운영 — 고가용성(장애 대비) / 병렬 처리(성능)</li>
+</ul>
+<p><b>DB 암호화 방식</b></p>
+<div class="tbl"><table>
+<tr><td><span class="k">API 방식</span></td><td>응용 프로그램에서 암호화 모듈 호출. DB 서버 부하 X, <b>응용 프로그램 수정 필요</b></td></tr>
+<tr><td><span class="k">플러그인 방식</span></td><td>DB 서버에 암호화 모듈 설치. 응용 수정 최소, DB 서버 부하</td></tr>
+<tr><td><span class="k">TDE</span></td><td>DBMS 커널이 저장할 때 자동 암·복호화. <b>응용 수정 없음</b></td></tr>
+<tr><td>하이브리드</td><td>API + 플러그인 혼합</td></tr>
+</table></div>
+<p>비밀번호는 복호화가 필요 없으니 <b>단방향 해시</b>(+솔트), 주민번호·계좌번호처럼 다시 읽어야 하면 양방향(대칭키) 암호화</p>
+<p><b>접근제어</b>: DAC · MAC · RBAC 정책은 '접근 통제' 차시 참고. DB 에서는 <code>GRANT/REVOKE</code>(DAC 방식), 필요한 열만 보여주는 <b>뷰</b>, 권한 묶음 <span class="k">역할(ROLE)</span>, 접근 기록 <b>감사(Audit)</b></p>
+<pre><code>CREATE ROLE 조회자;
+GRANT SELECT ON 학생 TO 조회자;
+GRANT 조회자 TO 김철수;   -- 역할 기반(RBAC)</code></pre>
+<p>스토리지 DAS · NAS · SAN 은 '저장 · 가용성 · 백업' 차시 참고</p>
+</div>
+
+<div class="card"><h3>파티셔닝 · 클러스터링 · 사이징</h3>
+<p><b>파티셔닝</b>: 큰 테이블을 여러 조각(파티션)으로 나눠 저장</p>
+<ul>
+<li><span class="k">범위</span>(Range): 날짜·숫자 구간 / <span class="k">해시</span>(Hash): 해시 함수로 고르게 / <span class="k">리스트</span>(List): 지정 값 목록(지역 코드 등) / <span class="k">조합</span>(Composite): 두 방식 결합</li>
+<li>장점: 필요한 파티션만 읽어 빠름, 일부 장애가 전체로 안 번짐, 파티션 단위 백업·관리 / 단점: 파티션을 넘나드는 조인 비용 ↑, 관리 복잡</li>
+</ul>
+<p><b>클러스터링</b>: 함께 조회되는 데이터(같은 키 값)를 <b>같은 데이터 블록</b>에 모아 저장 → 디스크 I/O 감소</p>
+<ul>
+<li>조회·범위 검색이 많을 때 유리 / <b>입력·수정·삭제가 잦으면 불리</b> (재배치 부담)</li>
+<li>클러스터드 인덱스: 데이터 물리 순서 = 인덱스 순서, 테이블당 1개</li>
+</ul>
+<p><b>테이블 저장 사이징</b>: 필요한 저장 공간을 미리 계산</p>
+<div class="order">평균 행 길이 × (초기 건수 + 증가 건수 × 보관 기간) + 여유 공간</div>
+<p>예: 행 250바이트, 초기 40만 건, 연 10만 건 증가, 3년 보관 → 250 × 70만 = 약 <b>175MB</b> (인덱스는 따로 산정)</p>
+<p><b>데이터 지역화</b>(Locality): 자주·함께 쓰는 데이터를 가까이 두어 접근을 빠르게 (클러스터링·파티셔닝·캐시·분산 DB 의 지역 배치가 이용)</p>
+<ul>
+<li><span class="k">시간</span> 지역성: 최근 쓴 것을 곧 또 씀 (반복문 변수, 카운터)</li>
+<li><span class="k">공간</span> 지역성: 쓴 주소 근처를 곧 씀 (배열 순회)</li>
+<li><span class="k">순차</span> 지역성: 순서대로 이어서 씀 (분기 없는 명령 실행)</li>
+</ul>
+<p><b>DB 백업</b>: 전체·차등·증분('저장 · 가용성 · 백업' 차시) + <b>트랜잭션 로그 백업</b>. 운영 중 하면 <span class="k">핫(온라인) 백업</span>, DB 를 멈추고 하면 <span class="k">콜드(오프라인) 백업</span></p>
+</div>
+
+<div class="card"><h3>무결성 제약 조건</h3>
+<ul>
+<li><span class="k">개체 무결성</span>: 기본키는 NULL·중복 불가</li>
+<li><span class="k">참조 무결성</span>: 외래키 값은 NULL이거나 참조하는 릴레이션의 기본키 값과 같아야 함</li>
+<li><span class="k">도메인 무결성</span>: 속성 값은 정의된 도메인 범위 안</li>
+<li>사용자 정의 무결성(사용자가 정한 업무 규칙 만족) · NULL 무결성(정해진 속성은 NULL 불가) · 고유 무결성(정해진 속성 값은 서로 달라야 함) · 키 무결성(릴레이션에 키가 하나 이상 있어야 함)</li>
+</ul>
+<p>참조 무결성 옵션: <code>CASCADE</code>(같이 삭제·변경), <code>SET NULL</code>, <code>SET DEFAULT</code>, <code>RESTRICT</code>(거부)</p>
+</div>
+
+<div class="card"><h3>키 (Key)</h3>
+<div class="tbl"><table>
+<tr><td><span class="k">후보키</span></td><td>튜플을 유일하게 식별. <b>유일성 + 최소성</b></td></tr>
+<tr><td><span class="k">기본키</span></td><td>후보키 중 선택. NULL 불가, 중복 불가</td></tr>
+<tr><td>대체키</td><td>후보키 중 기본키를 제외한 나머지</td></tr>
+<tr><td><span class="k">슈퍼키</span></td><td><b>유일성만</b> 만족 (최소성 X)</td></tr>
+<tr><td><span class="k">외래키</span></td><td>다른 릴레이션의 기본키를 참조</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>반정규화 기법</h3>
+<p><b>반정규화</b>(Denormalization, 역정규화): 정규화된 모델을 <b>조회 성능·편의</b>를 위해 의도적으로 통합·중복·분리. 대가는 <b>일관성·무결성 저하</b>, 저장 공간 증가, 입력·수정 복잡</p>
+<div class="tbl"><table>
+<tr><th>분류</th><th>기법</th></tr>
+<tr><td>테이블 병합</td><td>1:1 관계 · 1:N 관계 · 슈퍼/서브타입 테이블 통합</td></tr>
+<tr><td>테이블 분할</td><td><span class="k">수평 분할</span>(행 단위, 예: 연도별) · <span class="k">수직 분할</span>(열 단위, 자주 쓰는 열과 아닌 열 분리)</td></tr>
+<tr><td>테이블 추가</td><td><b>중복</b> 테이블 · <b>통계</b>(집계) 테이블 · <b>이력</b> 테이블 · <b>부분</b> 테이블(자주 쓰는 열만) · 진행 테이블</td></tr>
+<tr><td>칼럼 반정규화</td><td><b>중복 칼럼</b>(조인 줄이기) · <b>파생 칼럼</b>(합계 등 계산값 미리 저장) · 이력 칼럼 · PK 에 의한 칼럼 · 오작동 대비 칼럼</td></tr>
+<tr><td>관계 반정규화</td><td><b>중복 관계</b> 추가 (조인 경로 단축)</td></tr>
+</table></div>
+<div class="order">반정규화 대상 조사 → 다른 방법 먼저 검토 (뷰 · 클러스터링 · 인덱스 · 응용 로직) → 반정규화 적용</div>
+<div class="tbl"><table>
+<tr><th></th><th>정규화</th><th>반정규화</th></tr>
+<tr><td>목적</td><td>중복·이상 제거, 무결성</td><td>조회 성능</td></tr>
+<tr><td>테이블</td><td>나눔 → 조인 늘어남</td><td>합치거나 중복 → 조인 줄어듦</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> 인덱스 추가·뷰·클러스터링은 반정규화가 <b>아니라 그 전에 검토하는 대안</b>이다.</div>
+</div>
+
+<div class="card"><h3>물리 모델 품질 · CRUD · 튜닝</h3>
+<p><b>물리 데이터 모델 품질 기준</b>: 논리 모델과 같은 <b>정확성 · 완전성 · 준거성 · 최신성 · 일관성 · 활용성</b>을 테이블·칼럼·인덱스에 적용 (명명 규칙, 타입·길이 통일, 키·인덱스 적절성, 반정규화 근거 점검)</p>
+<p><b>물리 E-R 다이어그램</b>: 논리 ERD(개체-관계 다이어그램: 엔터티·속성)를 테이블·칼럼·<b>데이터 타입·PK/FK·인덱스</b>까지 적은 ERD. IE(까마귀발) 표기: 까마귀발 = 多(N), 막대 | = 1·필수, 원 ○ = 0·선택</p>
+<p><b>CRUD 분석</b>: 프로세스(행) × 테이블(열) 표에 <b>C</b>reate · <b>R</b>ead · <b>U</b>pdate · <b>D</b>elete 표시</p>
+<div class="tbl"><table>
+<tr><th></th><th>회원</th><th>주문</th><th>상품</th></tr>
+<tr><td>회원 가입</td><td>C</td><td></td><td></td></tr>
+<tr><td>주문 등록</td><td>R</td><td>C</td><td>R</td></tr>
+<tr><td>주문 취소</td><td></td><td>D</td><td></td></tr>
+</table></div>
+<p>점검: 테이블마다 <b>C 가 하나 이상</b>(누가 만드는가?) · R 이 있는가 · 아무도 안 쓰는 테이블 · 테이블을 안 쓰는 프로세스 없는가. → 위 표의 상품은 C 가 없어 누락. 트랜잭션 분석·인덱스 설계 근거</p>
+<p><b>SQL 성능 튜닝</b></p>
+<ul>
+<li>옵티마이저: <span class="k">규칙 기반</span>(RBO, 정해진 우선순위) / <span class="k">비용 기반</span>(CBO, 통계로 비용이 가장 적은 실행 계획). 실행 계획 확인 <code>EXPLAIN</code>, 힌트로 유도</li>
+<li>인덱스를 못 쓰는 조건 피하기: 인덱스 열에 <b>함수·연산</b>(<code>SUBSTR(이름,1,1)</code>), <b>앞쪽 와일드카드</b>(<code>LIKE '%수'</code>), 묵시적 형변환</li>
+<li><code>SELECT *</code> 대신 필요한 열만, 부분 범위 처리</li>
+<li>조인 방식: <span class="k">NL</span>(Nested Loop, 적은 결과·인덱스) · <span class="k">Sort Merge</span>(정렬 후 병합) · <span class="k">Hash</span>(대량 데이터 동등 조인)</li>
+</ul>
+</div>
+
+<div class="card"><h3>데이터 전환 기술 · 계획</h3>
+<p><b>데이터 전환</b>(Migration, 이행): 기존(AS-IS) 시스템 데이터를 새(TO-BE) 시스템으로 옮기는 일</p>
+<p><b>초기 데이터 구축</b>: 새 시스템 운영 전에 코드·기준 정보·기존 업무 데이터를 목표 DB 에 적재하는 것 (전환 범위 정의 → 원천 분석 → 매핑 → 전환 → 검증)</p>
+<p><span class="k">ETL</span></p>
+<div class="order">Extraction 추출 (원천에서 꺼냄) → Transformation 변환 (정제·코드 변환·형식 통일·중복 제거·통합) → Loading 적재 (목표 DB·DW 에 넣음)</div>
+<p>DW(데이터 웨어하우스) 구축의 핵심 과정. 적재한 뒤 목표 시스템에서 변환하면 ELT</p>
+<p><b>파일 처리 기술</b>(레코드를 저장·접근하는 파일 편성)</p>
+<ul>
+<li><span class="k">순차 파일</span>: 입력 순서대로 저장. 일괄 처리·저장 효율 좋음, 검색 느림</li>
+<li><span class="k">색인 순차 파일</span>(ISAM, VSAM): 키 순서로 저장 + 인덱스. <b>순차·직접(랜덤) 접근 둘 다</b></li>
+<li><span class="k">직접 파일</span>: 해싱으로 주소 계산 → 바로 접근. 빠름, 공간 낭비 가능</li>
+</ul>
+<p>전환 때는 원천 데이터를 CSV·고정 길이 파일 등으로 내려받아(Unload) 목표 DB 에 올림(Load)</p>
+<p><b>전환 수행 계획서</b>: 범위·대상, 일정, 조직·역할, 전환 방법·절차, 위험 대응·<b>롤백</b> 계획, 검증 방안. 실제 전환 전 <span class="k">리허설</span>로 소요 시간·문제를 미리 확인</p>
+<p><b>체크리스트</b>: 단계별 점검표 — 전환 전(원천 백업, 데이터 동결, 전환 프로그램 준비) · 전환 중(건수·오류 로그) · 전환 후(검증, 업무 확인)</p>
+</div>
+
+<div class="card"><h3>데이터 검증 · 정제</h3>
+<p><b>데이터 검증</b>: 옮긴 데이터가 정확하고 빠짐없는지 확인</p>
+<div class="tbl"><table>
+<tr><td><span class="k">로그 검증</span></td><td>추출·전환·적재 단계의 <b>건수</b>를 로그로 비교</td></tr>
+<tr><td>기본 항목 검증</td><td>로그 외에 따로 정한 항목(금액 합계 등) 비교</td></tr>
+<tr><td>응용 프로그램 검증</td><td>새 시스템 프로그램으로 조회해 결과 확인</td></tr>
+<tr><td>응용 데이터 검증</td><td>미리 정한 <b>업무 규칙</b>에 맞는지 확인</td></tr>
+<tr><td>값 검증</td><td>숫자 합계·코드 값 등 <b>값 자체</b>가 일치하는지</td></tr>
+</table></div>
+<p>검증 단계: 추출 → 전환 → DB 적재 → 적재 후 → 전환 완료 후 (통합 검증)</p>
+<p><b>데이터 품질 분석</b>: 원천·목적 데이터의 정합성 점검. <b>프로파일링</b>으로 값 분포·NULL 비율·형식 패턴·범위·중복을 조사해 오류 후보를 찾음</p>
+<p><b>오류 데이터 측정</b>: 정상 건수와 오류 건수를 세어 오류 목록 작성 → 원인·<b>심각도</b>(상·중·하) 분류. 오류율 = 오류 건수 ÷ 전체 건수</p>
+<p>오류 처리 상태: Open(보고) → Assigned(배정) → Fixed(수정) → Closed(확인 종료) / Deferred(연기), Classified(오류 아님 판정)</p>
+<p><b>데이터 정제</b>: 측정한 오류 데이터를 고쳐 품질을 높임 — <b>원천 데이터 수정</b> 또는 <b>전환 프로그램(규칙) 수정</b> 후 다시 전환</p>
+<div class="order">품질 분석 → 오류 데이터 측정 → 정제 → 재전환 · 검증</div>
+</div>
+
+</div>
+</section>
+
+<section class="subj" id="s3">
+<div class="shead"><span class="no">SUBJECT 3</span><h2>프로그래밍 언어 활용</h2><p>서버프로그램 구현 · 프로그래밍 언어 활용 · 응용 SW 기초 기술 활용</p></div>
+<div class="grid">
+
+<div class="card"><h3>개발환경 · 서버 프레임워크 · 배치</h3>
+<p><b>개발환경 구축</b>: 목표 시스템 환경을 분석해 하드웨어·소프트웨어 도구를 고르고 설치·설정하는 일</p>
+<ul>
+<li>하드웨어: 클라이언트(PC·모바일), 서버(<span class="k">웹서버, WAS, DB서버</span>, 파일서버)</li>
+<li>시스템 SW: 운영체제, JVM, 웹서버·WAS 소프트웨어, DBMS</li>
+<li>개발 SW: 요구사항 관리, 설계·모델링, 구현(<b>IDE</b>: Eclipse, IntelliJ, Visual Studio, VS Code), 테스트, 형상 관리(Git, SVN), <b>빌드 도구</b></li>
+</ul>
+<div class="tbl"><table>
+<tr><th>빌드 도구</th><th>특징</th></tr>
+<tr><td>Ant</td><td>오래된 Java 빌드 도구, XML(build.xml), 규칙이 적어 자유롭지만 의존성 관리 약함</td></tr>
+<tr><td><span class="k">Maven</span></td><td>pom.xml, <b>의존성(라이브러리) 자동 관리</b>, 중앙 저장소</td></tr>
+<tr><td><span class="k">Gradle</span></td><td>Groovy·Kotlin 스크립트, 빠른 증분 빌드, 안드로이드 기본 빌드 도구</td></tr>
+<tr><td>Jenkins</td><td>빌드·테스트·배포를 자동 반복하는 <b>CI</b>(지속적 통합) 서버</td></tr>
+</table></div>
+<p><b>프레임워크</b>: 자주 쓰는 구조를 미리 만들어 둔 <span class="k">반제품</span> 골격. 특징 <span class="k">모듈화, 재사용성, 확장성, 제어의 역흐름(IoC)</span></p>
+<p>서버 개발 프레임워크: <b>Spring</b>(Java, 전자정부 표준프레임워크의 기반), <b>Django·Flask</b>(Python), <b>Express</b>(Node.js), Ruby on Rails(Ruby), Laravel·CodeIgniter(PHP), ASP.NET(C#). 대부분 <b>MVC</b>(Model·View·Controller) 구조</p>
+<p>Spring 핵심: <span class="k">DI</span>(의존성 주입: 쓸 객체를 직접 new 하지 않고 컨테이너가 넣어 줌), <b>AOP</b>(관점 지향: 로깅·보안·트랜잭션 같은 공통 기능을 핵심 로직에서 떼어 따로 모듈화), <b>POJO</b>(평범한 자바 객체), IoC 컨테이너</p>
+<p><b>배치 스케줄러</b>: <span class="k">Spring Batch</span>(대용량 처리, Job·Step), <span class="k">Quartz</span>(Java 스케줄러, Job·Trigger), <span class="k">cron</span>(리눅스 crontab)</p>
+<pre><code># crontab 형식: 분 시 일 월 요일 명령
+0 2 * * *   /home/app/backup.sh    # 매일 02:00
+*/10 * * * * /home/app/check.sh    # 10분마다</code></pre>
+<div class="tip"><b>함정</b> 라이브러리는 <b>내 코드가 호출</b>하고, 프레임워크는 <b>프레임워크가 내 코드를 호출</b>한다 (제어의 역흐름).</div>
+</div>
+
+<div class="card"><h3>서버 보안 취약점 · API</h3>
+<p><b>보안 취약성 식별</b>: 서버 프로그램의 보안 약점을 코드·실행 단계에서 찾아 없애는 일 (보안 약점 7가지 유형은 4과목 '시큐어 코딩' 참고)</p>
+<ul>
+<li><span class="k">정적 분석</span>: 실행하지 않고 소스 코드 검사 (코드 리뷰, 분석 도구)</li>
+<li><span class="k">동적 분석</span>: 실행하면서 입력·응답 관찰 (모의 해킹, 퍼징 = 무작위·비정상 입력을 대량으로 넣어 오류·취약점 찾기)</li>
+<li>참고 목록: <b>OWASP Top 10</b>(웹 취약점 10대), <b>CWE</b>(약점 분류 목록), <b>CVE</b>(공개된 취약점 고유 번호)</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>약점</th><th>대책</th></tr>
+<tr><td>SQL 삽입</td><td>입력값 검증, <span class="k">PreparedStatement</span>(바인딩 변수) 사용</td></tr>
+<tr><td>XSS</td><td>&lt; &gt; 등 HTML 특수문자 변환(인코딩), 스크립트 필터링</td></tr>
+<tr><td>경로 조작·OS 명령 삽입</td><td>../ 같은 경로 문자 제거, 허용 목록(화이트리스트)</td></tr>
+<tr><td>위험한 파일 업로드</td><td>확장자·크기 제한, 실행 권한 제거</td></tr>
+<tr><td>에러 메시지 노출</td><td>사용자에겐 일반 메시지만, 상세 내용은 로그로</td></tr>
+</table></div>
+<p><b>API</b>(Application Programming Interface): 운영체제·라이브러리·서비스의 기능을 다른 프로그램이 쓰도록 정한 <b>호출 규칙</b>. 예: Windows API, Java API, Web API, <b>Open API</b>(공개 API, 보통 <b>API 키</b>로 인증)</p>
+<p><b>REST API</b>: 자원(URI) + 행위(HTTP 메서드) + 표현(JSON·XML). 서버가 상태를 기억하지 않음(<b>Stateless</b>)</p>
+<div class="tbl"><table>
+<tr><th>메서드</th><td>GET 조회 · POST 생성 · PUT 전체 수정 · PATCH 일부 수정 · DELETE 삭제</td></tr>
+<tr><th>상태 코드</th><td>2xx 성공(200 OK, 201 Created) · 3xx 이동 · 4xx 클라이언트 오류(400, 401 인증 필요, 403 금지, <b>404 없음</b>) · 5xx 서버 오류(500)</td></tr>
+</table></div>
+<p>서버 구현 객체: <span class="k">DAO</span>(DB 접근 전담) · <span class="k">DTO</span>(계층 간 데이터 전달, getter·setter) · <span class="k">VO</span>(값 자체, 읽기 전용)</p>
+</div>
+
+<div class="card"><h3>데이터 타입 · 변수</h3>
+<div class="tbl"><table>
+<tr><th>분류</th><th>C</th><th>Java</th><th>Python</th></tr>
+<tr><td>정수</td><td>short 2, <b>int 4</b>, long</td><td>byte 1, short 2, int 4, <b>long 8</b></td><td>int (크기 제한 없음)</td></tr>
+<tr><td>실수</td><td>float 4, <b>double 8</b></td><td>float 4, double 8</td><td>float</td></tr>
+<tr><td>문자</td><td><b>char 1</b></td><td><b>char 2</b> (유니코드)</td><td>str (문자 1개도 문자열)</td></tr>
+<tr><td>논리</td><td>전통적으로 없음 (0 거짓, 나머지 참; C99 부터 _Bool·stdbool.h)</td><td>boolean (true/false)</td><td>bool (True/False)</td></tr>
+</table></div>
+<p>단위: 바이트. Java 기본형 8개 외(String, 배열, 클래스)는 <b>참조형</b></p>
+<p><b>형 변환</b>: 자동(묵시적, 작은 형 → 큰 형) / 강제(명시적, <code>(int)3.9</code> → 3, 소수점 <b>버림</b>)</p>
+<pre><code>int i = 7 / 2;        // 3
+double x = 7 / 2;     // 3.0  (정수끼리 먼저 나눔)
+double y = 7 / 2.0;   // 3.5
+char ch = 'A' + 2;    // 'C' (코드값 67)</code></pre>
+<p><b>변수 이름 규칙</b>: 영문자·숫자·밑줄(_) 사용, <span class="k">숫자로 시작 불가</span>, <b>예약어 불가</b>(int, class, if…), 공백 불가, 대소문자 구분(<code>sum</code> ≠ <code>Sum</code>). Java 는 $ 도 허용</p>
+<p><b>범위</b>: 전역(함수 밖, 어디서나) / 지역(블록 안). 이름이 같으면 <b>지역 변수가 우선</b></p>
+<p><b>C 기억 클래스</b>: auto(기본 지역) · register(CPU 레지스터) · <span class="k">static</span>(값을 프로그램 끝까지 유지) · extern(다른 파일의 전역)</p>
+<pre><code>void f(void) { static int c = 0; int d = 0; c++; d++; printf("%d %d\n", c, d); }
+f(); f(); f();   // 1 1 / 2 1 / 3 1</code></pre>
+<p>상수: C <code>const</code>·<code>#define</code>, Java <code>final</code>, Python 은 대문자 이름 관례</p>
+</div>
+
+<div class="card"><h3>자료구조 분류</h3>
+<p>선형: <span class="k">배열, 스택, 큐, 데크, 연결 리스트</span> / 비선형: <span class="k">트리, 그래프</span></p>
+<ul>
+<li><b>스택</b>: <span class="k">LIFO</span>. 삽입 Push, 삭제 Pop. 응용: 재귀 호출, 후위 표기 계산, 서브루틴 복귀 주소, 인터럽트 처리, DFS</li>
+<li><b>큐</b>: <span class="k">FIFO</span>. 앞(Front) 삭제, 뒤(Rear) 삽입. 응용: 작업 스케줄링, BFS</li>
+<li><b>데크</b>: 양쪽 끝에서 삽입·삭제. 입력 제한=Scroll, 출력 제한=Shelf</li>
+<li>연결 리스트: 삽입·삭제 쉬움, 포인터 공간 필요, 탐색 느림</li>
+</ul>
+<p>스택 출력 순서 문제: A,B,C,D 순 입력 시 <b>D,A,...</b>처럼 먼저 들어간 것이 위에 있는 것보다 먼저 나오는 경우는 불가능.</p>
+</div>
+
+<div class="card"><h3>트리 · 그래프</h3>
+<ul>
+<li>차수(Degree): 노드의 자식 수. 트리의 차수 = 가장 큰 차수 / 단말 노드(Leaf): 자식 없는 노드</li>
+<li>이진 트리 깊이 k의 최대 노드 수 = <span class="k">2<sup>k</sup> − 1</span></li>
+<li>무방향 그래프 최대 간선 <span class="k">n(n−1)/2</span>, 방향 그래프 <span class="k">n(n−1)</span></li>
+<li>최소 신장 트리: Kruskal, Prim / 최단 경로: Dijkstra</li>
+</ul>
+<p><b>이진 트리 순회</b></p>
+<div class="tbl"><table>
+<tr><th>전위 Preorder</th><td><span class="k">Root → Left → Right</span></td></tr>
+<tr><th>중위 Inorder</th><td><span class="k">Left → Root → Right</span></td></tr>
+<tr><th>후위 Postorder</th><td><span class="k">Left → Right → Root</span></td></tr>
+</table></div>
+<pre><code>        A          전위: A B D E C F
+       / \         중위: D B E A C F
+      B   C        후위: D E B F C A
+     / \   \
+    D   E   F</code></pre>
+</div>
+
+<div class="card"><h3>수식 표기법 변환</h3>
+<p>중위(Infix) <code>A+B</code> · 전위(Prefix) <code>+AB</code> · 후위(Postfix) <code>AB+</code></p>
+<p>중위 → 후위: 연산 우선순위대로 괄호 → 연산자를 괄호 오른쪽 끝으로 → 괄호 제거</p>
+<pre><code>A * (B + C) - D
+= ((A * (B + C)) - D)
+후위: A B C + * D -
+전위: - * A + B C D</code></pre>
+<p>후위 → 중위: 피연산자 두 개 뒤 연산자를 만나면 그 사이에 넣기. <code>3 4 + 2 *</code> → <code>(3+4)*2 = 14</code></p>
+</div>
+
+<div class="card"><h3>연산자 우선순위 (C · Java)</h3>
+<div class="tbl"><table>
+<tr><th>순위</th><th>연산자</th></tr>
+<tr><td>1 단항</td><td><code>! ~ ++ -- sizeof (형변환)</code></td></tr>
+<tr><td>2 산술</td><td><code>* / %</code> → <code>+ -</code></td></tr>
+<tr><td>3 시프트</td><td><code>&lt;&lt; &gt;&gt;</code></td></tr>
+<tr><td>4 관계</td><td><code>&lt; &lt;= &gt; &gt;=</code> → <code>== !=</code></td></tr>
+<tr><td>5 비트</td><td><code>&amp;</code> → <code>^</code> → <code>|</code></td></tr>
+<tr><td>6 논리</td><td><code>&amp;&amp;</code> → <code>||</code></td></tr>
+<tr><td>7 조건</td><td><code>? :</code></td></tr>
+<tr><td>8 대입</td><td><code>= += -= *= …</code></td></tr>
+<tr><td>9 순서</td><td><code>,</code></td></tr>
+</table></div>
+<div class="tip"><b>암기</b> "단산시관비논조대순"</div>
+</div>
+
+<div class="card"><h3>비트 · 증감 연산</h3>
+<pre><code>int a = 5, b = 3;   // 0101, 0011
+a &amp; b   → 1        // 0001
+a | b   → 7        // 0111
+a ^ b   → 6        // 0110  (다르면 1)
+~a      → -6       // -(a+1)
+a &lt;&lt; 1  → 10       // ×2
+a &gt;&gt; 1  → 2        // ÷2
+
+int x = 5;
+int y = x++;  // y = 5, x = 6  (후위: 쓰고 증가)
+int z = ++x;  // z = 7, x = 7  (전위: 증가하고 씀)
+printf("%d", 7 / 2);   // 3   (정수 나눗셈)
+printf("%d", 7 % 2);   // 1</code></pre>
+</div>
+
+<div class="card"><h3>C 포인터 · 배열 · 문자열</h3>
+<pre><code>int a[] = {10, 20, 30, 40};
+int *p = a;
+printf("%d", *p);       // 10
+printf("%d", *(p+2));   // 30
+printf("%d", p[1]);     // 20
+printf("%d", *p + 1);   // 11  (값 + 1)
+
+char s[] = "KOREA";
+printf("%c", s[2]);     // R
+printf("%s", s + 2);    // REA
+printf("%d", sizeof(s));// 6 (널 문자 포함)
+strcpy(s, "KO"); strcat(s, "REA");  // s = "KOREA", strlen(s) = 5 (널 제외)
+
+int m[2][3] = {{1,2,3},{4,5,6}};
+int (*mp)[3] = m;          // 배열 포인터: 한 칸 = 한 행(int 3개)
+printf("%d", *(*(mp+1)+1));// 5  (mp+1 = 1행, +1 = 1열 → m[1][1])
+
+int b[] = {10, 20, 30};
+int *q = b;
+printf("%d", *q++);     // 10  (값 쓰고 포인터가 다음 칸 → *q = 20)
+q = b;
+printf("%d", (*q)++);   // 10  (값 쓰고 값이 증가 → b[0] = 11)
+
+void swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }
+swap(&amp;x, &amp;y);           // 주소를 넘겨야 원본이 바뀜 (x=1,y=2 → 2,1)
+
+struct st { char name[10]; int age; };
+struct st *sp;  sp-&gt;age  ==  (*sp).age</code></pre>
+<p>서식: <code>%d</code> 정수 <code>%c</code> 문자 <code>%s</code> 문자열 <code>%f</code> 실수 <code>%o</code> 8진 <code>%x</code> 16진</p>
+<p><code>switch</code>에서 <b>break 없으면</b> 아래 case까지 계속 실행 (fall-through)</p>
+</div>
+
+<div class="card"><h3>언어 특성 · 번역 방식</h3>
+<div class="tbl"><table>
+<tr><th></th><th>컴파일러</th><th>인터프리터</th></tr>
+<tr><td>번역</td><td>전체를 한 번에</td><td>한 줄씩 해석하며 실행</td></tr>
+<tr><td>목적 코드</td><td>만듦</td><td>만들지 않음</td></tr>
+<tr><td>실행 속도</td><td>빠름</td><td>느림 (대신 수정·디버깅 편함)</td></tr>
+<tr><td>언어</td><td>C, C++, FORTRAN, COBOL</td><td>Python, JavaScript, BASIC, 쉘</td></tr>
+</table></div>
+<p>Java: 컴파일 → <span class="k">바이트코드</span>(.class) → <b>JVM</b>이 실행 (인터프리터 + JIT 컴파일)</p>
+<div class="order">원시 코드 → 컴파일러 → 목적 코드 → 링커 → 실행 파일 → 로더 → 메모리</div>
+<ul>
+<li><b>절차적</b>: 명령을 순서대로, 함수(프로시저) 단위, 구조적(순차·선택·반복), <b>하향식</b>. 실행 빠름, 큰 프로그램 유지보수 어려움</li>
+<li><b>객체지향</b>: 데이터 + 기능을 객체로. <span class="k">캡슐화, 상속, 다형성, 추상화, 정보 은닉</span> → 재사용·유지보수 쉬움</li>
+<li><b>스크립트</b>: 소스를 그대로 인터프리터가 실행. 서버 측(PHP, JSP, ASP, Python) / 클라이언트 측(<b>JavaScript</b>) / 쉘(Bash)</li>
+<li><b>선언형</b>: "어떻게"가 아니라 "<b>무엇을</b>" 적음. 함수형(LISP, Haskell), 논리형(Prolog), SQL·HTML 도 선언형으로 분류</li>
+</ul>
+<div class="tip"><b>함정</b> 명령형 = 절차적 + 객체지향 (선언형의 반대). JavaScript 는 Java 와 다른 언어이며, 클래스 대신 <b>프로토타입</b>으로 상속하는 스크립트 언어.</div>
+</div>
+
+<div class="card"><h3>언어 분류 · 라이브러리</h3>
+<ul>
+<li>절차적: C, FORTRAN, COBOL, ALGOL</li>
+<li>객체지향: Java, C++, C#, Smalltalk</li>
+<li>스크립트: JavaScript, PHP, Python, Perl, Bash (인터프리터)</li>
+<li>선언형 — 함수형: LISP, Haskell / 논리형: Prolog</li>
+</ul>
+<p>라이브러리: 표준 라이브러리 + 외부 라이브러리. C 헤더: <code>stdio.h</code> 입출력, <code>stdlib.h</code> 메모리·변환, <code>string.h</code> 문자열, <code>math.h</code> 수학, <code>time.h</code></p>
+<p>배치 프로그램 유형: <span class="k">이벤트, 온디맨드, 정기</span> 배치 (이벤트 = 정한 조건이 생기면 자동 실행 · 온디맨드 = 사용자가 요청할 때 실행 · 정기 = 정한 시점(매일·매월)에 실행). 필수 요소: 대용량, 자동화, 견고성, 안정성·신뢰성, 성능</p>
+<p>변수명 표기법: 카멜(myName), 파스칼(MyName), 스네이크(my_name), 헝가리안(strName)</p>
+</div>
+
+<div class="card"><h3>Java 핵심</h3>
+<div class="tbl"><table>
+<tr><th>접근 제어자</th><th>같은 클래스</th><th>같은 패키지</th><th>하위 클래스</th><th>전체</th></tr>
+<tr><td>public</td><td>O</td><td>O</td><td>O</td><td>O</td></tr>
+<tr><td>protected</td><td>O</td><td>O</td><td>O</td><td>X</td></tr>
+<tr><td>default</td><td>O</td><td>O</td><td>X</td><td>X</td></tr>
+<tr><td>private</td><td>O</td><td>X</td><td>X</td><td>X</td></tr>
+</table></div>
+<pre><code>class A { void f() { System.out.print("A"); } }
+class B extends A { void f() { System.out.print("B"); } }
+A obj = new B();
+obj.f();      // B  (오버라이딩: 실제 객체 기준)</code></pre>
+<ul>
+<li><code>extends</code> 클래스 상속(단일), <code>implements</code> 인터페이스 구현(다중 가능)</li>
+<li><code>abstract</code> 추상 클래스는 객체 생성 불가 / <code>final</code> 상속·재정의 금지</li>
+<li><code>static</code> 객체 없이 사용, 모든 객체가 공유 / <code>this</code> 자기 자신, <code>super</code> 부모</li>
+<li>예외: <code>try – catch – finally</code> (finally는 항상 실행)</li>
+</ul>
+</div>
+
+<div class="card"><h3>Python 핵심</h3>
+<pre><code>a = [1, 2, 3, 4, 5]
+a[1:4]    # [2, 3, 4]   (끝 인덱스 미포함)
+a[::-1]   # [5, 4, 3, 2, 1]
+a[-2]     # 4
+a[::2]    # [1, 3, 5]
+list(range(1, 10, 3))   # [1, 4, 7]
+7 // 2    # 3 (몫)      7 / 2  # 3.5
+2 ** 3    # 8 (거듭제곱)
+"abc" * 2 # 'abcabc'</code></pre>
+<div class="tbl"><table>
+<tr><th>자료형</th><th>표기</th><th>특징</th></tr>
+<tr><td>리스트</td><td><code>[ ]</code></td><td>변경 가능, 순서 O. append, insert, remove, pop, extend, sort, reverse</td></tr>
+<tr><td>튜플</td><td><code>( )</code></td><td><b>변경 불가</b></td></tr>
+<tr><td>딕셔너리</td><td><code>{k: v}</code></td><td>키-값</td></tr>
+<tr><td>세트</td><td><code>{ }</code></td><td>중복 X, 순서 X. add, update, remove</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>표준 라이브러리 · 함수 원형</h3>
+<p><b>라이브러리</b>: 자주 쓰는 함수·클래스를 모아 둔 것. <b>모듈</b>(파일 하나) &lt; <b>패키지</b>(모듈 묶음) &lt; 라이브러리</p>
+<div class="tbl"><table>
+<tr><th>C 헤더</th><th>대표 함수</th></tr>
+<tr><td>stdio.h</td><td>printf, scanf, fopen, fclose, getchar, puts</td></tr>
+<tr><td>stdlib.h</td><td>malloc, free, <b>atoi</b>(문자열→정수), rand, exit</td></tr>
+<tr><td>string.h</td><td><b>strlen</b>(길이, 널 제외), strcpy(복사), strcat(이어붙임), strcmp(비교, 같으면 0)</td></tr>
+<tr><td>math.h</td><td>sqrt, pow, fabs, ceil(올림), floor(내림)</td></tr>
+</table></div>
+<p><b>Java</b>: <code>java.lang</code>(String, Math, System — <b>import 없이 자동</b>) · <code>java.util</code>(Scanner, ArrayList, HashMap) · <code>java.io</code>(파일 입출력) · <code>java.net</code>(네트워크)</p>
+<p><b>Python</b>: <code>import math</code>, <code>from math import sqrt</code>, <code>import numpy as np</code>. 표준: math, random, datetime, os, sys, re(정규식), json</p>
+<p><b>함수 원형(프로토타입)</b>: C에서 함수를 쓰기 전에 <span class="k">반환형·이름·매개변수 형</span>만 미리 알리는 선언. 몸체 없이 세미콜론으로 끝남. 헤더 파일 = 원형 모음</p>
+<pre><code>#include &lt;stdio.h&gt;
+int add(int a, int b);     // 원형 (int add(int, int); 도 가능)
+int main(void) { printf("%d", add(3, 4)); }   // 7
+int add(int a, int b) { return a + b; }       // 정의는 아래에</code></pre>
+<div class="tip"><b>함정</b> '프로토타입'은 문맥마다 뜻이 다르다: C 함수 원형 / 견본을 빨리 만들어 요구사항을 확인하는 <b>프로토타입(시제품)</b> / JavaScript 의 <b>prototype</b> 객체 상속.</div>
+</div>
+
+<div class="card"><h3>입출력 · 예외 처리</h3>
+<div class="tbl"><table>
+<tr><th></th><th>출력</th><th>입력</th></tr>
+<tr><td>C</td><td>printf, puts, putchar</td><td>scanf("%d", <b>&amp;a</b>), getchar, fgets</td></tr>
+<tr><td>Java</td><td>System.out.print / println / printf</td><td>Scanner sc = new Scanner(System.in); sc.nextInt()</td></tr>
+<tr><td>Python</td><td>print(값, sep=' ', end='\n')</td><td>input() → 항상 <b>문자열</b>, int(input())</td></tr>
+</table></div>
+<pre><code>printf("[%6.2f][%-5s][%04d]", 2.5, "ab", 42);  // [  2.50][ab   ][0042]
+print("a", "b", sep="-", end="!")              # a-b!</code></pre>
+<p>파일: C <code>fopen("a.txt", "r")</code> 모드 r 읽기·w 쓰기(덮어씀)·a 추가 / Python <code>with open(...) as f:</code> → 블록이 끝나면 자동 닫힘</p>
+<p><b>예외 처리</b>: 실행 중 생긴 예외(0으로 나누기, 범위 밖 인덱스 등)를 잡아 프로그램이 멈추지 않게 대처. C 는 예외 구문이 없어 반환값으로 확인</p>
+<ul>
+<li>Java: <code>try – catch – finally</code>, <code>throw</code>(예외 발생시킴), <code>throws</code>(호출한 쪽에 떠넘김 선언)</li>
+<li>Java <b>Checked</b>(컴파일 때 처리 강제: IOException, SQLException) / <b>Unchecked</b>(RuntimeException 계열: NullPointer, ArrayIndexOutOfBounds, Arithmetic, NumberFormat)</li>
+<li>Python: <code>try – except – else – finally</code>, <code>raise</code>. ZeroDivisionError, ValueError, IndexError, KeyError, TypeError</li>
+</ul>
+<pre><code>def div(a, b):
+    try:    r = a // b
+    except ZeroDivisionError: print("E", end=""); return -1
+    else:   print("O", end=""); return r      # 예외 없을 때만
+    finally: print("F", end="")               # 항상
+print(div(7, 2))   # OF3
+print(div(1, 0))   # EF-1</code></pre>
+</div>
+
+<div class="card"><h3>운영체제 종류 · 환경변수</h3>
+<ul>
+<li><b>Windows</b>(MS): GUI, 선점형 멀티태스킹, <b>PnP</b>(자동 장치 인식), 개인용 중심</li>
+<li><b>UNIX</b>(AT&amp;T 벨 연구소): 대부분 <span class="k">C 언어</span>로 작성 → 이식성 높음, <b>다중 사용자·다중 작업</b>, 트리 구조 파일 시스템, 서버용</li>
+<li><b>Linux</b>(리누스 토르발스): UNIX 호환, <span class="k">오픈 소스</span>. 배포판: Ubuntu, Debian, Red Hat, Rocky</li>
+<li>macOS: UNIX(BSD) 기반 / <b>Android</b>: 리눅스 커널 기반, 오픈 소스 / iOS: 애플, 폐쇄형</li>
+</ul>
+<p>운영 방식 발달: <span class="order">일괄 처리(1세대) → 다중 프로그래밍·다중 처리·시분할·실시간(2세대) → 다중 모드(3세대) → 분산 처리(4세대)</span></p>
+<p><b>환경변수</b>: 운영체제와 프로그램이 참고하는 <span class="k">이름=값</span> 설정. 부모 프로세스에서 <b>자식 프로세스로 물려짐</b></p>
+<div class="tbl"><table>
+<tr><th></th><th>Linux / UNIX</th><th>Windows</th></tr>
+<tr><td>대표 변수</td><td>PATH, HOME, USER, SHELL, PWD, LANG</td><td>PATH, USERPROFILE, TEMP, SystemRoot</td></tr>
+<tr><td>값 보기</td><td><code>echo $PATH</code>, <code>env</code>, <code>printenv</code>, <code>set</code></td><td><code>echo %PATH%</code>, <code>set</code></td></tr>
+<tr><td>설정</td><td><code>export NAME=값</code> (영구: ~/.bashrc, /etc/profile)</td><td><code>set</code>(현재 창), <code>setx</code>(영구)</td></tr>
+<tr><td>PATH 구분자</td><td>콜론 <code>:</code></td><td>세미콜론 <code>;</code></td></tr>
+</table></div>
+<p><span class="k">PATH</span> = 명령을 입력했을 때 실행 파일을 찾아보는 폴더 목록. Java 개발: JAVA_HOME, CLASSPATH</p>
+<div class="tip"><b>함정</b> <code>export</code> 없이 만든 쉘 변수는 자식 프로세스에 전달되지 않는다. <code>env</code>/<code>printenv</code> 는 환경변수만, <code>set</code> 은 쉘 변수까지 보여 준다.</div>
+</div>
+
+<div class="card"><h3>운영체제 · 프로세스</h3>
+<p>OS 목적(성능 평가 기준): <span class="k">처리 능력 향상, 반환 시간 단축, 사용 가능도 향상, 신뢰도 향상</span> — 처리 능력(Throughput: 일정 시간에 처리하는 양), 반환 시간(Turnaround: 작업 의뢰부터 결과를 받기까지), 사용 가능도(Availability: 필요할 때 바로 쓸 수 있는 정도), 신뢰도(Reliability: 오류 없이 정확하게 처리하는 정도)</p>
+<p>프로세스 상태 전이</p>
+<div class="order">생성 → 준비 ⇄ 실행 → 종료 &nbsp;|&nbsp; 실행 → 대기(Block) → 준비(Wake-up)</div>
+<ul>
+<li>준비 → 실행: <span class="k">디스패치</span> / 실행 → 준비: 타이머 런아웃(할당 시간 만료)</li>
+<li><b>PCB</b>: 프로세스 정보 (상태, 고유 번호, 우선순위, CPU 레지스터, 메모리 정보)</li>
+<li>문맥 교환(Context Switching): 프로세스 바뀔 때 상태 저장·복원</li>
+<li>스레드: 프로세스 안 실행 단위, 자원 공유, 경량 프로세스</li>
+</ul>
+<p>운영체제 종류: Windows, UNIX, Linux, MacOS, Android, iOS. UNIX = 커널(프로세스·메모리 관리) + 쉘(명령어 해석기) + 유틸리티</p>
+</div>
+
+<div class="card"><h3>기억장치 관리</h3>
+<p><b>배치 전략</b> (빈 공간 중 어디에?)</p>
+<ul>
+<li><span class="k">최초 적합</span>(First Fit): 처음 맞는 곳</li>
+<li><span class="k">최적 적합</span>(Best Fit): 단편화 가장 작게 남는 곳</li>
+<li><span class="k">최악 적합</span>(Worst Fit): 단편화 가장 크게 남는 곳</li>
+</ul>
+<p>단편화: 내부(할당 공간이 남음) / 외부(공간이 작아 할당 못함). 해결: 통합(이웃한 빈 공간을 하나로 합침), 압축(흩어진 빈 공간을 한쪽으로 모음, 쓰레기 수집), 버디 시스템(2의 거듭제곱 크기로 쪼개 할당)</p>
+<p>가상기억장치: <b>페이징</b>(고정 크기, 내부 단편화) / <b>세그멘테이션</b>(가변 크기, 외부 단편화)</p>
+<p>페이지 크기 <b>작으면</b>: 단편화 ↓, 페이지 맵 테이블 ↑, 입출력 횟수 ↑, 필요한 내용만 적재</p>
+<p><span class="k">스래싱</span>: 페이지 교체에 시간을 더 쓰는 현상. 대책: 워킹 셋(일정 시간 동안 자주 참조하는 페이지 집합을 메모리에 유지), PFF(페이지 부재 빈도를 보고 프레임 수를 늘리거나 줄임)</p>
+<p><b>구역성(Locality)</b>: 시간 구역성(반복문, 스택, 카운팅) / 공간 구역성(배열 순회, 순차 코드)</p>
+</div>
+
+<div class="card"><h3>페이지 교체 알고리즘</h3>
+<ul>
+<li><span class="k">FIFO</span>: 가장 먼저 들어온 페이지 교체</li>
+<li><span class="k">OPT</span>: 앞으로 가장 오래 안 쓸 페이지 (이론상 최적, 실현 어려움, Belady)</li>
+<li><span class="k">LRU</span>: 가장 오랫동안 <b>사용 안 한</b> 페이지</li>
+<li><span class="k">LFU</span>: 사용 <b>빈도</b>가 가장 적은 페이지</li>
+<li>NUR: 최근 사용 안 한 페이지 (참조 비트·변형 비트)</li>
+<li>SCR(2차 기회): FIFO 보완</li>
+</ul>
+<pre><code>참조열 1 2 3 1 4 2,  프레임 3개, LRU
+1   → [1]        부재
+2   → [1 2]      부재
+3   → [1 2 3]    부재
+1   → [1 2 3]    적중
+4   → [1 4 3]    부재 (2가 가장 오래 안 씀)
+2   → [1 4 2]    부재 (3 교체)   → 페이지 부재 5회</code></pre>
+<div class="tip"><b>함정</b> 이름이 같은 Belady 둘을 구분: <b>OPT</b> = Belady가 제안한 <b>최적</b> 교체 / <b>Belady 이상 현상</b> = <b>FIFO</b>에서 프레임을 늘렸는데 페이지 부재가 오히려 늘 수 있는 현상.</div>
+</div>
+
+<div class="card"><h3>CPU 스케줄링</h3>
+<div class="tbl"><table>
+<tr><th>비선점</th><th>선점</th></tr>
+<tr><td><span class="k">FCFS</span>(FIFO): 도착 순<br><span class="k">SJF</span>: 실행 시간 짧은 것 먼저<br><span class="k">HRN</span>: SJF의 기아 보완<br>우선순위, 기한부</td>
+<td><span class="k">RR</span>: 시간 할당량 돌아가며<br><span class="k">SRT</span>: 남은 시간 짧은 것 (선점형 SJF)<br>다단계 큐(MLQ)<br>다단계 피드백 큐(MLFQ)</td></tr>
+</table></div>
+<p><b>HRN 우선순위</b> = <span class="k">(대기 시간 + 서비스 시간) / 서비스 시간</span> → 값이 <b>클수록</b> 먼저</p>
+<p>반환 시간 = 종료 시각 − 도착 시각 = 대기 시간 + 실행 시간</p>
+<p><b>에이징(Aging)</b>: 오래 기다린 프로세스 우선순위를 올려 <b>기아(무한 연기)</b> 방지</p>
+</div>
+
+<div class="card"><h3>교착상태 (Deadlock)</h3>
+<p>발생 4조건 (모두 충족해야 발생): <span class="k">상호 배제</span>(자원을 한 번에 한 프로세스만 사용), <span class="k">점유와 대기</span>(자원을 쥔 채 다른 자원을 기다림), <span class="k">비선점</span>(남이 쓰는 자원을 강제로 뺏지 못함), <span class="k">환형 대기</span>(서로 상대의 자원을 원 모양으로 기다림)</p>
+<ul>
+<li><b>예방</b>: 4조건 중 하나를 부정</li>
+<li><b>회피</b>: 안전 상태 유지 → <span class="k">은행원 알고리즘</span>(Dijkstra)</li>
+<li><b>발견</b>: 자원 할당 그래프로 탐지</li>
+<li><b>회복</b>: 프로세스 종료, 자원 선점</li>
+</ul>
+<p>상호 배제 구현: 데커·피터슨(두 프로세스용 소프트웨어 기법), 램포트 빵집(번호표로 n개 프로세스), <b>세마포어</b>(정수 S를 P·V 연산으로만 다룸: P = 자원 얻기, S 감소·없으면 대기 / V = 반납, S 증가·대기 프로세스 깨움), <b>모니터</b>(공유 자원과 접근 프로시저를 묶어 한 번에 하나만 들어가게 한 구조)</p>
+</div>
+
+<div class="card"><h3>디스크 스케줄링 · 파일</h3>
+<ul>
+<li>FCFS: 요청 순 / <span class="k">SSTF</span>: 현재 위치에서 탐색 거리 가장 짧은 것</li>
+<li><span class="k">SCAN</span>: 한 방향으로 끝까지 이동하며 처리(엘리베이터) / C-SCAN: 한 방향만 처리 후 처음으로</li>
+<li>LOOK: SCAN이지만 마지막 요청까지만 이동</li>
+</ul>
+<p>RAID 및 파일 구조: 순차, 색인 순차(ISAM), 직접(해싱)</p>
+<p><b>UNIX/Linux 명령</b></p>
+<div class="tbl"><table>
+<tr><td><code>ls</code> 목록</td><td><code>cp</code> 복사</td><td><code>mv</code> 이동·이름변경</td><td><code>rm</code> 삭제</td></tr>
+<tr><td><code>chmod</code> 권한</td><td><code>chown</code> 소유자</td><td><code>ps</code> 프로세스</td><td><code>kill</code> 종료</td></tr>
+<tr><td><code>fork</code> 프로세스 생성</td><td><code>cat</code> 내용 보기</td><td><code>grep</code> 문자열 검색</td><td><code>pwd</code> 현재 경로</td></tr>
+</table></div>
+<p><code>chmod 754 file</code> → <span class="k">rwx r-x r--</span> (r=4, w=2, x=1, 소유자·그룹·기타 순)</p>
+</div>
+
+<div class="card"><h3>쉘 스크립트 (Bash)</h3>
+<p><b>쉘</b>: 사용자 명령을 해석해 커널에 전달하는 <span class="k">명령어 해석기</span>. 종류 sh(본 쉘), <b>bash</b>, csh, ksh, zsh</p>
+<p>첫 줄 <code>#!/bin/bash</code>(셔뱅) · 실행: <code>chmod +x a.sh</code> 후 <code>./a.sh</code> · 주석 <code>#</code></p>
+<pre><code>#!/bin/bash
+name="kim"                # = 앞뒤에 공백 금지
+echo "hi $name"           # hi kim   (큰따옴표: 변수 치환)
+echo 'hi $name'           # hi $name (작은따옴표: 그대로)
+if [ "$1" -gt 5 ]; then echo "big"
+elif [ "$1" -eq 5 ]; then echo "five"
+else echo "small"; fi
+sum=0
+for i in 1 2 3 4; do sum=$((sum + i)); done
+echo "sum=$sum"           # sum=10
+echo "$# $1"              # 인자 개수, 첫 인자
+case "$2" in start) echo S;; stop) echo T;; *) echo U;; esac</code></pre>
+<p><code>./a.sh 7 stop</code> → big / sum=10 / 2 7 / T</p>
+<div class="tbl"><table>
+<tr><th>특수 변수</th><td><code>$0</code> 스크립트 이름 · <code>$1~$9</code> 인자 · <code>$#</code> 인자 개수 · <code>$@</code> 모든 인자 · <code>$?</code> 직전 명령 종료 상태(<b>0 = 성공</b>)</td></tr>
+<tr><th>숫자 비교</th><td><code>-eq</code> 같음 · <code>-ne</code> 다름 · <code>-gt</code> 큼 · <code>-ge</code> 크거나 같음 · <code>-lt</code> 작음 · <code>-le</code></td></tr>
+<tr><th>문자열·파일</th><td><code>=</code> <code>!=</code> · <code>-z</code> 빈 문자열 · <code>-f</code> 파일 있음 · <code>-d</code> 디렉터리 있음</td></tr>
+<tr><th>끝맺음</th><td>if … <b>fi</b> · case … <b>esac</b> · for/while … do … <b>done</b></td></tr>
+</table></div>
+<p>산술 <code>$((a+b))</code> · 명령 치환 <code>$(date)</code> · 파이프 <code>|</code> · 리다이렉션 <code>&gt;</code>(덮어쓰기) <code>&gt;&gt;</code>(추가)</p>
+<div class="tip"><b>함정</b> <code>[ $a -gt 5 ]</code> 의 대괄호 안쪽에 공백이 꼭 있어야 하고, 숫자 비교에 <code>&gt;</code> 를 쓰면 리다이렉션이 된다.</div>
+</div>
+
+<div class="card"><h3>인터넷 구성 · 웹서버 · WAS</h3>
+<p><b>인터넷</b>: <span class="k">TCP/IP</span> 프로토콜로 전 세계 네트워크를 연결한 통신망. 시작은 미 국방성 <b>ARPANET</b></p>
+<ul>
+<li>호스트(클라이언트·서버), <b>라우터</b>(경로 선택), <b>게이트웨이</b>(서로 다른 네트워크·프로토콜 연결), ISP(인터넷 서비스 제공자)</li>
+<li><span class="k">DNS</span>: 도메인 이름 → IP 주소 변환 (www.example.co.kr)</li>
+<li>URL: <code>프로토콜://호스트:포트/경로?쿼리</code> 예 <code>https://shop.kr:443/item?id=7</code></li>
+<li>규모: LAN(건물) &lt; MAN(도시) &lt; WAN(국가·대륙). 인트라넷(기업 내부용 인터넷)</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>망 형태</th><th>특징</th></tr>
+<tr><td>성형(Star)</td><td>중앙 노드에 모두 연결. 중앙 고장 = 전체 마비</td></tr>
+<tr><td>버스(Bus)</td><td>한 회선에 여러 노드. 노드 추가 쉬움</td></tr>
+<tr><td>링(Ring)</td><td>고리 모양, 이웃과 연결</td></tr>
+<tr><td>계층(Tree)</td><td>트리 모양으로 분산</td></tr>
+<tr><td>망형(Mesh)</td><td>모든 노드끼리 연결. 회선 <span class="k">n(n−1)/2</span>, 노드당 포트 n−1. 신뢰성 높음</td></tr>
+</table></div>
+<p><b>웹서버</b>: HTTP 요청을 받아 <span class="k">정적 콘텐츠</span>(HTML, 이미지, CSS) 응답. <b>Apache HTTP Server, Nginx, IIS</b>(Microsoft)</p>
+<p><b>WAS</b>: DB 조회·업무 로직이 필요한 <span class="k">동적 콘텐츠</span> 처리. <b>Tomcat</b>, JEUS, WebLogic, WebSphere, JBoss(WildFly)</p>
+<div class="order">브라우저 → 웹서버(정적) → WAS(동적) → DB서버</div>
+<div class="tip"><b>함정</b> Apache(웹서버)와 Tomcat(WAS)을 바꿔 묻는 문제가 잦다. 웹서버와 WAS를 나누면 부하 분산·보안에 유리하다.</div>
+</div>
+
+<div class="card"><h3>OSI 7계층 · 장비</h3>
+<div class="tbl"><table>
+<tr><th>계층</th><th>역할</th><th>장비·프로토콜</th></tr>
+<tr><td>7 응용</td><td>사용자 서비스</td><td>HTTP, FTP, SMTP, DNS, Telnet</td></tr>
+<tr><td>6 표현</td><td>코드 변환, 암호화, 압축</td><td>JPEG, MPEG</td></tr>
+<tr><td>5 세션</td><td>대화 제어, 동기점</td><td>—</td></tr>
+<tr><td>4 전송</td><td>종단 간 신뢰성, 흐름 제어</td><td><span class="k">TCP, UDP</span></td></tr>
+<tr><td>3 네트워크</td><td>경로 설정(라우팅)</td><td><span class="k">라우터</span>, IP, ICMP(오류·제어 메시지), ARP(IP→MAC 주소 변환)</td></tr>
+<tr><td>2 데이터 링크</td><td>오류·흐름 제어, 프레임(끝에 FCS = 프레임 검사 순서, 오류 검출용)</td><td><span class="k">스위치, 브리지</span>, HDLC(비트 단위 링크 제어), PPP(점대점 연결)</td></tr>
+<tr><td>1 물리</td><td>전기적 신호</td><td><span class="k">허브, 리피터</span></td></tr>
+</table></div>
+<p>데이터 단위: 비트(1) → 프레임(2) → 패킷(3) → 세그먼트(4) → 메시지(5~7)</p>
+<p>TCP/IP 4계층: 네트워크 액세스 → 인터넷 → 전송 → 응용</p>
+</div>
+
+<div class="card"><h3>IP 주소 · 서브네팅</h3>
+<p><b>IPv4</b>: <span class="k">32비트</span>, 8비트씩 4부분 10진수</p>
+<div class="tbl"><table>
+<tr><th>클래스</th><th>첫 옥텟</th><th>용도</th></tr>
+<tr><td>A</td><td>0 ~ 127</td><td>대규모 (/8)</td></tr>
+<tr><td>B</td><td>128 ~ 191</td><td>중규모 (/16)</td></tr>
+<tr><td>C</td><td>192 ~ 223</td><td>소규모 (/24)</td></tr>
+<tr><td>D</td><td>224 ~ 239</td><td>멀티캐스트</td></tr>
+<tr><td>E</td><td>240 ~ 255</td><td>실험용</td></tr>
+</table></div>
+<p><b>IPv6</b>: <span class="k">128비트</span>, 16비트씩 8부분 16진수(콜론). 유니캐스트·멀티캐스트·<b>애니캐스트</b> (브로드캐스트 없음). 보안·QoS 강화, 자동 설정</p>
+<pre><code>192.168.1.0/26 → 마스크 255.255.255.192
+서브넷 2² = 4개, 각 2⁶ = 64개 주소
+사용 가능 호스트 = 64 − 2 = 62개 (네트워크·브로드캐스트 제외)
+첫 서브넷: .0 ~ .63 (브로드캐스트 .63)</code></pre>
+<p>NAT: 사설 IP ↔ 공인 IP 변환</p>
+</div>
+
+<div class="card"><h3>프로토콜 · 포트</h3>
+<ul>
+<li><span class="k">TCP</span>: 연결형, 신뢰성, 순서·흐름·오류 제어, 3-way handshake (SYN 연결 요청 → SYN+ACK 요청 확인 → ACK 확인)</li>
+<li><span class="k">UDP</span>: 비연결형, 빠름, 신뢰성 낮음 (실시간 스트리밍, DNS)</li>
+<li><span class="k">ARP</span>(주소 결정): IP → MAC / <span class="k">RARP</span>(역 주소 결정): MAC → IP</li>
+<li>ICMP(인터넷 제어 메시지): 오류·제어 메시지 (ping) / IGMP: 멀티캐스트 그룹</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>포트</th><th>서비스</th><th>포트</th><th>서비스</th></tr>
+<tr><td>20/21</td><td>FTP</td><td>53</td><td>DNS</td></tr>
+<tr><td>22</td><td>SSH</td><td>80</td><td>HTTP</td></tr>
+<tr><td>23</td><td>Telnet</td><td>110</td><td>POP3</td></tr>
+<tr><td>25</td><td>SMTP</td><td>143</td><td>IMAP</td></tr>
+<tr><td>69</td><td>TFTP</td><td>443</td><td>HTTPS</td></tr>
+</table></div>
+<p>라우팅: 내부 IGP — <b>RIP</b>(거리 벡터, 홉 수 최대 15), <b>OSPF</b>(링크 상태, 다익스트라) / 외부 EGP, <b>BGP</b>(서로 다른 자율 시스템(AS = 한 기관이 관리하는 네트워크 묶음) 사이, 경로 벡터 방식)</p>
+</div>
+
+<div class="card"><h3>DB서버 · 패키지 관리</h3>
+<p><b>DB서버</b>: DBMS 를 설치해 데이터 저장·조회 요청을 처리하는 서버</p>
+<div class="tbl"><table>
+<tr><th>DBMS</th><th>특징</th><th>기본 포트</th></tr>
+<tr><td>Oracle</td><td>상용, 대형 시스템</td><td>1521</td></tr>
+<tr><td>MS-SQL Server</td><td>Microsoft 상용</td><td>1433</td></tr>
+<tr><td>MySQL</td><td>오픈 소스(현재 Oracle 소유)</td><td>3306</td></tr>
+<tr><td>MariaDB</td><td>MySQL 에서 갈라진 오픈 소스</td><td>3306</td></tr>
+<tr><td>PostgreSQL</td><td>오픈 소스 객체-관계형</td><td>5432</td></tr>
+<tr><td>SQLite</td><td>서버 없이 <b>파일 하나</b>로 동작 (임베디드·모바일)</td><td>—</td></tr>
+</table></div>
+<p>NoSQL: MongoDB(문서), Redis(키-값, 메모리), Cassandra(컬럼). 연결 표준: <b>ODBC</b>(언어 무관), <b>JDBC</b>(Java)</p>
+<p>DBMS 선정 고려: <span class="k">가용성, 성능, 상호 호환성, 기술 지원, 구입 비용</span></p>
+<p><b>패키지</b>: 프로그램과 실행에 필요한 파일·설정을 묶은 설치 단위. <b>패키지 관리자</b> = 설치·업데이트·삭제 + <span class="k">의존성 자동 해결</span></p>
+<div class="tbl"><table>
+<tr><th>대상</th><th>패키지 관리자 (파일)</th></tr>
+<tr><td>Debian·Ubuntu</td><td><b>apt</b> (dpkg, .deb) — <code>sudo apt install nginx</code></td></tr>
+<tr><td>Red Hat·CentOS·Rocky</td><td><b>yum / dnf</b> (rpm, .rpm)</td></tr>
+<tr><td>Python</td><td><b>pip</b> (PyPI) — <code>pip install requests</code></td></tr>
+<tr><td>Node.js</td><td><b>npm</b> (package.json)</td></tr>
+<tr><td>Java</td><td>Maven, Gradle (중앙 저장소)</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> '패키지'는 여러 뜻: 설치 패키지 / Java·Python 의 코드 묶음(package, import) / 1과목 '패키징'(배포용 제품화).</div>
+</div>
+
+</div>
+</section>
+
+<section class="subj" id="s4">
+<div class="shead"><span class="no">SUBJECT 4</span><h2>정보시스템 구축관리</h2><p>IT프로젝트 정보시스템 구축관리 · 소프트웨어 개발 보안 구축 · 시스템 보안 구축</p></div>
+<div class="grid">
+
+<div class="card"><h3>클라우드 · 네트워크 신기술</h3>
+<ul>
+<li><span class="k">IaaS</span>(인프라: 서버·스토리지), <span class="k">PaaS</span>(개발 플랫폼), <span class="k">SaaS</span>(완성된 소프트웨어)</li>
+<li><span class="k">SDN</span>: 소프트웨어로 네트워크 제어 (제어부·전달부 분리) / <b>NFV</b>: 네트워크 장비 기능 가상화</li>
+<li>메시 네트워크: 대규모 디바이스 연결, 차세대 이동통신·홈네트워킹</li>
+<li><b>피코넷</b>: 블루투스·UWB로 여러 기기가 작은 망 구성</li>
+<li>지그비(저전력 근거리), NFC(10cm 근거리), MQTT(IoT 경량 메시지, 발행-구독)</li>
+<li><span class="k">엣지 컴퓨팅</span>: 데이터가 생기는 기기 바로 옆(센서·단말·기지국)에서 처리 → 지연 시간 최소</li>
+<li><span class="k">포그 컴퓨팅</span>: 클라우드와 기기 <b>사이</b>(게이트웨이·라우터·지역 서버 같은 네트워크 중간)에서 처리하는 분산 구조. 시스코가 제안, 클라우드를 땅 가까이 내린 "안개". 처리 위치: 기기(엣지) → 중간(포그) → 멀리 중앙(클라우드)</li>
+<li><span class="k">서버리스</span>: 개발자가 서버를 직접 준비·관리하지 않고 <b>함수 단위 코드</b>만 올리면, 요청이 올 때만 실행되고 <b>쓴 만큼만 과금</b>. 서버 관리는 클라우드 사업자가 대신(FaaS, 예: AWS Lambda). 서버가 없다는 뜻이 아님</li>
+<li><span class="k">컨테이너</span>(Docker): 앱과 실행 환경을 묶은 가벼운 실행 단위, OS 커널을 공유(가상 머신보다 가벼움) / 오케스트레이션(<b>쿠버네티스</b>): 컨테이너 여러 개를 배포·확장·관리</li>
+<li><b>하이퍼바이저</b>: 가상 머신을 만들고 실행하는 소프트웨어 (Type1 네이티브, Type2 호스트)</li>
+<li>WDM(파장 분할 다중화): 빛의 파장을 여러 개로 나눠 광섬유 한 가닥으로 여러 신호를 동시에 보냄 / BcN(광대역 통합망): 통신·방송·인터넷을 하나로 합친 차세대 통합 네트워크 / 와이선(Wi-SUN): 스마트 그리드 원격 검침 같은 IoT용 저전력·장거리 무선 통신(IEEE 802.15.4g). 와이선과 Wi-SUN은 같은 기술</li>
+</ul>
+</div>
+
+<div class="card"><h3>네트워크 장비 · L2~L7 스위치</h3>
+<div class="tbl"><table>
+<tr><th>장비</th><th>계층</th><th>판단 기준 · 역할</th></tr>
+<tr><td>리피터 · 허브</td><td>1</td><td>신호 재생·증폭 / 받은 신호를 모든 포트로 (충돌 도메인 하나)</td></tr>
+<tr><td><span class="k">브리지 · L2 스위치</span></td><td>2</td><td><b>MAC 주소</b> 테이블로 프레임 전달. 충돌 도메인 분리</td></tr>
+<tr><td><span class="k">라우터</span></td><td>3</td><td><b>IP 주소</b>로 최적 경로 결정. 브로드캐스트 도메인 분리</td></tr>
+<tr><td>L3 스위치</td><td>3</td><td>라우팅 기능을 하드웨어로 빠르게 처리하는 스위치</td></tr>
+<tr><td><span class="k">L4 스위치</span></td><td>4</td><td>TCP/UDP <b>포트 번호</b> 기준 서버 부하 분산(로드밸런싱)</td></tr>
+<tr><td><span class="k">L7 스위치</span></td><td>7</td><td><b>URL·쿠키·내용</b> 기준 분산, 콘텐츠 필터링</td></tr>
+<tr><td>게이트웨이</td><td>상위 계층</td><td>서로 다른 프로토콜의 망을 연결(프로토콜 변환)</td></tr>
+</table></div>
+<p><span class="k">백본 스위치</span>: 네트워크 중심(코어)에서 하위 스위치·라우터를 묶는 대용량 고성능 스위치. 계층 설계 = 코어(백본) → 분배(액세스 스위치를 묶고 VLAN 간 라우팅·정책 적용) → 액세스(사용자 단말이 직접 연결되는 층)</p>
+<p>스위칭 방식: <b>Store-and-Forward</b>(프레임 전체 저장 후 오류 검사) · <b>Cut-Through</b>(목적지 MAC만 보고 바로 전달, 가장 빠름) · <b>Fragment-Free</b>(앞 64바이트 확인 후 전달)</p>
+<p><b>VLAN</b>: 물리 위치와 상관없이 스위치에서 논리적으로 LAN을 나눔 → 브로드캐스트 도메인 분리</p>
+<p>장비 트렌드: SD-WAN(소프트웨어로 WAN 회선 제어), 5G <b>네트워크 슬라이싱</b>(한 물리망을 용도별 가상망으로 쪼갬), Wi-Fi 6(802.11ax)·7(802.11be)</p>
+<div class="tip"><b>함정</b> L2 스위치는 브로드캐스트 도메인을 나누지 못한다 (라우터나 VLAN 필요). 부하 분산은 L4(포트)·L7(내용) 스위치.</div>
+</div>
+
+<div class="card"><h3>데이터 · 소프트웨어 신기술</h3>
+<ul>
+<li>빅데이터 3V: Volume, Velocity, Variety (+Veracity, Value)</li>
+<li><span class="k">하둡</span>: 오픈소스 분산 처리 플랫폼 (HDFS 분산 파일 시스템 + <b>맵리듀스</b>: 큰 작업을 나눠(Map) 여러 서버가 처리한 뒤 합침(Reduce)) / 스쿱(Sqoop): RDB ↔ 하둡 전송</li>
+<li><span class="k">블록체인</span>: P2P 분산 원장 / 스마트 계약: 정한 조건이 맞으면 블록체인 위 프로그램이 계약을 자동 실행</li>
+<li><b>디지털 트윈</b>: 현실 사물을 가상 공간에 복제해 시뮬레이션</li>
+<li><b>매시업</b>: 웹 서비스·API를 조합해 새 서비스</li>
+<li>시맨틱 웹: 컴퓨터가 정보의 <b>의미</b>를 이해·추론하도록 메타데이터를 붙인 차세대 웹 / 온톨로지: 개념과 개념 사이 관계를 표현한 지식 체계(시맨틱 웹의 기반)</li>
+<li>SOA(서비스 지향), <b>MSA</b>(마이크로서비스: 작은 독립 서비스 조합)</li>
+<li>텐서플로(구글의 오픈소스 머신러닝 라이브러리), 딥러닝(여러 층의 인공신경망으로 특징을 스스로 학습하는 머신러닝), 메타버스(현실처럼 사회·경제 활동을 하는 3차원 가상 세계)</li>
+<li>DevOps(개발+운영 협업), CI/CD(지속적 통합: 코드를 자주 합치며 자동 빌드·테스트 / 지속적 배포: 검증된 코드를 자동으로 배포)</li>
+</ul>
+</div>
+
+<div class="card"><h3>SW 개발보안 정책</h3>
+<p><span class="k">SW 개발보안</span>: 개발 단계부터 보안약점을 없애 안전한 SW를 만드는 활동. 운영 중 패치보다 비용이 적게 든다</p>
+<p>근거: 행정안전부 「행정기관 및 공공기관 정보시스템 구축·운영 지침」 → <b>감리 대상 정보화사업</b>에 개발보안 적용 의무</p>
+<p>적용 범위: 새로 개발하는 SW 소스코드 전체, 유지보수로 <b>변경되는</b> 소스코드 (상용 SW는 제외)</p>
+<div class="tbl"><table>
+<tr><th>관계자</th><th>역할</th></tr>
+<tr><td>행정안전부</td><td>정책 수립·총괄, 지침·가이드 마련</td></tr>
+<tr><td><span class="k">KISA</span>(한국인터넷진흥원)</td><td>가이드 보급, 기술 지원·교육, 진단원 양성</td></tr>
+<tr><td>발주기관 / 사업자</td><td>개발보안 요구·검사 / 개발보안 적용, 보안약점 제거</td></tr>
+<tr><td>감리법인</td><td>개발보안 적용 여부 점검</td></tr>
+</table></div>
+<p>단계별 기준: <b>설계 단계</b> 보안 요구항목 20개 = 입력데이터 검증 및 표현 · 보안기능 · 에러처리 · <b>세션통제</b> / <b>구현 단계</b> = 보안약점 7가지 유형</p>
+<p><b>보안약점</b>(weakness, CWE): 소스코드의 결함 / <b>취약점</b>(vulnerability, CVE): 실제로 공격에 쓰일 수 있는 보안약점</p>
+<p>SW 개발 트렌드: <b>DevSecOps</b>(DevOps에 보안을 통합), <b>SBOM</b>(SW 구성 요소 명세서, 오픈소스 공급망 관리), 로우코드·노코드(코드를 거의 안 쓰고 화면 조립으로 개발)</p>
+<div class="tip"><b>함정</b> '세션통제'는 설계 단계 분류에만 있다. 구현 단계 7유형은 입력검증·보안기능·시간및상태·에러처리·코드오류·캡슐화·API오용.</div>
+</div>
+
+<div class="card"><h3>서버 장비 운영 · Secure OS</h3>
+<p><span class="k">Secure OS</span>: 기존 운영체제 <b>커널</b>에 보안 기능을 넣어 해킹·권한 남용을 막는 운영체제</p>
+<p>주요 기능: 식별·인증, <b>강제적 접근통제(MAC)</b>·임의적 접근통제(DAC), 객체 재사용 보호(쓰던 메모리·디스크를 다른 사용자에게 넘기기 전 이전 내용 삭제), 완전한 중재(모든 접근을 매번 검사), 신뢰 경로(사용자와 보안 커널 사이 위조할 수 없는 통신 경로), 감사 기록</p>
+<p><span class="k">참조 모니터</span>: 주체가 객체에 접근할 때마다 중재하는 개념. 조건 = <b>변조 불가</b>(격리) · <b>우회 불가</b>(항상 호출) · <b>검증 가능</b>. 보안 커널 = 참조 모니터의 구현</p>
+<div class="tbl"><table>
+<tr><th>HA 클러스터</th><th>동작</th></tr>
+<tr><td><span class="k">Hot Standby</span> (Active-Standby)</td><td>한 대는 운영, 한 대는 대기. 장애 시 대기 서버가 인계</td></tr>
+<tr><td><span class="k">상호 인수</span> (Mutual Takeover)</td><td>두 대가 각자 업무. 장애 시 상대 업무까지 맡음</td></tr>
+<tr><td><span class="k">동시 접근</span> (Concurrent Access)</td><td>여러 대가 공유 디스크로 같은 업무를 동시 처리</td></tr>
+</table></div>
+<p>하트비트(Heartbeat)로 서로 살아 있는지 감시 → 장애 시 <b>Failover</b>(전환), 복구 후 Failback(복귀)</p>
+<p>가용성 = <b>MTBF / (MTBF + MTTR)</b> (MTBF 평균 고장 간격, MTTR 평균 수리 시간)</p>
+<p>스토리지 접근: <b>DAS</b> 서버 전용 직접 연결 / <b>NAS</b> 이더넷으로 <b>파일</b> 단위 공유(NFS, SMB) / <b>SAN</b> 광채널·iSCSI 전용망으로 <b>블록</b> 단위 접근</p>
+<p>서버 형태·트렌드: 랙 서버, <b>블레이드 서버</b>(얇은 서버를 섀시에 꽂아 전원·냉각 공유), 서버 가상화, <b>HCI</b>(컴퓨팅·스토리지·네트워크를 SW로 통합한 서버 묶음), SDDC(SW 정의 데이터센터)</p>
+<div class="tip"><b>함정</b> 가용성을 높이려면 MTTR(수리 시간)을 줄인다. 평소 대기만 하는 서버가 있으면 Hot Standby, 둘 다 일하면 상호 인수.</div>
+</div>
+
+<div class="card"><h3>저장 · 가용성 · 백업</h3>
+<div class="tbl"><table>
+<tr><th>RAID</th><th>방식</th></tr>
+<tr><td>0</td><td><span class="k">스트라이핑</span> (분산 저장, 중복 없음, 장애 대비 X)</td></tr>
+<tr><td>1</td><td><span class="k">미러링</span> (같은 데이터를 두 디스크에)</td></tr>
+<tr><td>3 / 4</td><td>패리티 전용 디스크 (바이트 / 블록 단위)</td></tr>
+<tr><td>5</td><td><span class="k">패리티 분산</span> 저장 (최소 3개)</td></tr>
+<tr><td>6</td><td>이중 패리티 (2개 디스크 장애까지)</td></tr>
+</table></div>
+<p>스토리지: <b>DAS</b>(서버에 직접 연결) · <b>NAS</b>(네트워크로 파일 공유) · <b>SAN</b>(전용 고속망, 광채널)</p>
+<p>백업: 전체 / <b>증분</b>(마지막 백업 이후 변경분) / <b>차등</b>(마지막 전체 백업 이후 변경분)</p>
+<p>RTO(목표 복구 시간), RPO(목표 복구 시점) / HA(고가용성): Hot Standby, 상호 인수, 동시 접근</p>
+</div>
+
+<div class="card"><h3>DB 기술 트렌드 · NoSQL</h3>
+<p><span class="k">NoSQL</span>: 고정 스키마 없이 대용량 데이터를 <b>수평 확장(Scale-out)</b>으로 처리. ACID 대신 <b>BASE</b>(Basically Available, Soft state, Eventually consistent)</p>
+<div class="tbl"><table>
+<tr><th>유형</th><th>구조</th><th>예</th></tr>
+<tr><td>키-값</td><td>키 하나에 값 하나</td><td>Redis, DynamoDB</td></tr>
+<tr><td>문서</td><td>JSON 같은 문서 단위 저장</td><td>MongoDB</td></tr>
+<tr><td>컬럼 패밀리</td><td>열 묶음 단위 저장</td><td>Cassandra, HBase</td></tr>
+<tr><td>그래프</td><td>노드·관계(간선)</td><td>Neo4j</td></tr>
+</table></div>
+<p><span class="k">CAP 이론</span>: 분산 DB는 일관성(C)·가용성(A)·분할 내성(P)을 <b>동시에 모두</b> 만족할 수 없음 (네트워크 분할 시 C와 A 중 선택)</p>
+<p><span class="k">데이터 웨어하우스</span>: 의사결정용 통합 DB. 주제 지향 · 통합 · 시계열 · <b>비휘발</b>(읽기 위주, 갱신 거의 없음) / <b>데이터 마트</b>: 부서별 작은 웨어하우스 / <b>데이터 레이크</b>: 원시 데이터를 형식 그대로 저장</p>
+<p><b>ETL</b>: 추출(Extract) → 변환(Transform) → 적재(Load)</p>
+<p>인메모리 DB(주기억장치에 저장해 빠름), <b>NewSQL</b>(RDB의 ACID + NoSQL의 확장성)</p>
+<div class="tip"><b>함정</b> NoSQL은 '최종적' 일관성(Eventually consistent)이지 즉시 일관성이 아니다. OLAP 연산·데이터 마이닝은 2과목 '분산 DB · 기타' 참고.</div>
+</div>
+
+<div class="card"><h3>DB 관리기능 · 데이터 표준화</h3>
+<p><b>DB 관리(DBA) 기능</b>: 백업·복구, 성능 모니터링·튜닝, 보안(계정·권한), 용량·공간 관리, 장애 관리, 데이터 이관(마이그레이션)</p>
+<p>백업: <b>온라인(Hot)</b> 운영 중 백업 / <b>오프라인(Cold)</b> DB 중지 후 백업 · 논리 백업(SQL·export) / 물리 백업(데이터 파일 복사)</p>
+<p><span class="k">데이터 표준화</span>: 데이터의 명칭·정의·형식·규칙을 통일 → 일관성·품질 향상, 의사소통 명확, 통합 쉬움</p>
+<div class="tbl"><table>
+<tr><th>표준 대상</th><th>뜻</th><th>예</th></tr>
+<tr><td><span class="k">표준 단어</span></td><td>더 나눌 수 없는 최소 의미 단위</td><td>고객, 번호</td></tr>
+<tr><td><span class="k">표준 용어</span></td><td>표준 단어를 <b>조합</b>한 이름</td><td>고객번호</td></tr>
+<tr><td><span class="k">표준 도메인</span></td><td>데이터 타입·길이 묶음</td><td>번호 = VARCHAR(20)</td></tr>
+<tr><td>표준 코드</td><td>코드값 통일</td><td>성별코드 M / F</td></tr>
+</table></div>
+<div class="order">요구사항 수집 → 표준 정의 → 표준 확정 → 표준 관리</div>
+<p><b>메타데이터</b>: 데이터에 대한 데이터(이름·형식·출처) / <b>데이터 사전</b>: 메타데이터 저장소 / 데이터 품질관리: 정확성·일관성·완전성 점검</p>
+<div class="tip"><b>함정</b> 표준 용어는 표준 단어를 조합해 만든다 (반대가 아님). 길이·형식을 묶은 것은 '도메인'.</div>
+</div>
+
+<div class="card"><h3>시큐어 코딩 · Secure SDLC</h3>
+<p>Secure SDLC 방법론: <b>CLASP</b>(OWASP · 개발 초기 단계 보안을 강화하는 활동·역할 중심 방법론), <b>MS-SDL</b>(마이크로소프트 · 개발 단계마다 보안 활동을 넣은 보안 개발 생명주기), <b>Seven Touchpoints</b>(실무에서 검증된 SW 보안 모범 사례 7가지를 개발 단계에 통합)</p>
+<p>소프트웨어 보안 약점 7가지 유형</p>
+<ol>
+<li>입력 데이터 검증 및 표현 (SQL 삽입, XSS)</li>
+<li>보안 기능 (인증·권한·암호화)</li>
+<li>시간 및 상태 (경쟁 조건, 무한 루프)</li>
+<li>에러 처리 (에러 메시지 정보 노출)</li>
+<li>코드 오류 (널 포인터, 자원 미해제)</li>
+<li>캡슐화 (디버그 코드, 잘못된 세션)</li>
+<li>API 오용 (취약한 API 사용, DNS lookup에 의존한 보안 결정)</li>
+</ol>
+<p>관리 체계: <b>ISMS-P</b>(정보보호 및 개인정보보호 관리체계, 한국), ISO/IEC 27001(국제)</p>
+</div>
+
+<div class="card"><h3>입력 검증 · 보안기능 약점</h3>
+<p><span class="k">입력데이터 검증 및 표현</span>: 사용자 입력을 검증하지 않아 생기는 약점</p>
+<div class="tbl"><table>
+<tr><th>보안약점</th><th>대책</th></tr>
+<tr><td>SQL 삽입</td><td><b>PreparedStatement</b>(바인딩 변수)로 입력을 값으로만 처리</td></tr>
+<tr><td>크로스사이트 스크립트(XSS)</td><td>&lt; &gt; 등 HTML 특수문자 치환(출력 인코딩)</td></tr>
+<tr><td>운영체제 명령어 삽입</td><td>허용 목록(화이트리스트) 값만 사용</td></tr>
+<tr><td>경로 조작 및 자원 삽입</td><td>../ 같은 경로 문자 필터링</td></tr>
+<tr><td>위험한 형식 파일 업로드</td><td>확장자·크기 제한, 실행 권한 제거</td></tr>
+</table></div>
+<p>그 밖에: 신뢰되지 않는 URL 자동 접속(오픈 리다이렉트), <b>CSRF</b>(사용자가 모르게 공격자가 의도한 요청을 보내게 함), <b>SSRF</b>(서버가 내부 자원을 대신 요청하게 함), HTTP 응답 분할(입력에 줄바꿈 CR·LF를 넣어 응답을 둘로 쪼개고 악성 응답을 끼움), 정수형 오버플로(정수 범위를 넘어 값이 뒤바뀜, 예: 최댓값+1 → 음수), 메모리 버퍼 오버플로, 포맷 스트링 삽입(printf 형식 문자열에 외부 입력 %x·%n 을 넣어 메모리 읽기·변조)</p>
+<p>원칙: 검증은 <b>서버 측</b>에서 (클라이언트 검증은 우회 가능), 허용 목록 우선</p>
+<p><span class="k">보안기능</span>: 인증·접근제어·기밀성·권한 관리를 잘못 구현해 생기는 약점</p>
+<ul>
+<li>적절한 인증 없는 중요 기능 허용, 부적절한 인가, 중요 자원 권한 설정 오류</li>
+<li>취약한 암호화 알고리즘(DES, MD5 등), 충분하지 않은 키 길이, 적절하지 않은 난수</li>
+<li>중요정보 <b>평문</b> 저장·전송, <b>하드코드된</b> 비밀번호·암호키</li>
+<li>솔트 없는 일방향 해시, 반복된 인증 시도 제한 기능 부재</li>
+</ul>
+<div class="tip"><b>함정</b> CSRF·SSRF도 '입력데이터 검증 및 표현' 유형이다. 비밀번호를 코드에 박아 두는 것은 '보안기능' 약점.</div>
+</div>
+
+<div class="card"><h3>정보보안 3요소</h3>
+<ul>
+<li><span class="k">기밀성</span>(Confidentiality): 인가된 사용자만 접근</li>
+<li><span class="k">무결성</span>(Integrity): 인가된 사용자만 수정</li>
+<li><span class="k">가용성</span>(Availability): 필요할 때 언제든 사용</li>
+</ul>
+<p>+ 인증(Authentication), 부인 방지(Non-repudiation)</p>
+<p><b>AAA</b>: Authentication(인증) · Authorization(권한 부여) · Accounting(계정 관리·기록)</p>
+<p>인증 유형: 지식(비밀번호, PIN) · 소유(OTP, 스마트카드) · 존재/생체(지문, 홍채) · 행위(서명, 음성)</p>
+<p><b>SSO</b>: 한 번 로그인으로 여러 시스템 이용 / <b>Kerberos</b>: 대칭키 기반 티켓 인증</p>
+</div>
+
+<div class="card"><h3>에러처리 · 세션통제 · 코드 약점</h3>
+<div class="tbl"><table>
+<tr><th>유형</th><th>대표 보안약점</th></tr>
+<tr><td><span class="k">에러처리</span></td><td>오류 메시지 정보 노출(스택 추적·DB 정보), 오류 상황 대응 부재, 부적절한 예외 처리</td></tr>
+<tr><td><span class="k">세션통제</span> (설계 단계)</td><td>불충분한 세션 관리: 예측 가능한 세션 ID, 세션 고정, 만료 시간 없음</td></tr>
+<tr><td><span class="k">코드오류</span></td><td>널 포인터 역참조, 부적절한 자원 해제, 해제된 자원 사용, 초기화되지 않은 변수, 신뢰할 수 없는 데이터 역직렬화</td></tr>
+<tr><td><span class="k">캡슐화</span></td><td>잘못된 세션에 의한 데이터 정보 노출, 제거되지 않고 남은 디버그 코드, Public 메소드가 Private 배열 반환, Private 배열에 Public 데이터 할당</td></tr>
+<tr><td><span class="k">API 오용</span></td><td>DNS lookup에 의존한 보안 결정, 취약한 API 사용(gets, strcpy 등)</td></tr>
+<tr><td>시간 및 상태</td><td>검사 시점과 사용 시점(TOCTOU) 경쟁 조건, 종료되지 않는 반복문·재귀</td></tr>
+</table></div>
+<p>에러처리 대책: 사용자에겐 간단한 안내만, 상세 내용은 로그에 / 예외는 구체적으로 잡아 처리</p>
+<p>세션통제 대책: 안전한 난수로 세션 ID 생성, <b>로그인 성공 시 세션 ID 재발급</b>(세션 고정 방지), 일정 시간 무활동 시 만료, 로그아웃 시 세션 파기, 쿠키에 <b>Secure·HttpOnly</b> 속성</p>
+<div class="tip"><b>함정</b> '잘못된 세션에 의한 데이터 정보 노출'(멀티스레드에서 공유 변수로 남의 정보가 보임)은 세션통제가 아니라 <b>캡슐화</b> 유형.</div>
+</div>
+
+<div class="card"><h3>암호화 알고리즘</h3>
+<div class="tbl"><table>
+<tr><th>구분</th><th>특징</th><th>종류</th></tr>
+<tr><td><span class="k">대칭키</span>(개인키, 비밀키)</td><td>암·복호화 키 같음. 빠름. 키 분배 어려움. 키 개수 <b>n(n−1)/2</b></td><td>블록: <b>DES</b>(64비트 블록, 56비트 키), 3DES, <b>AES</b>(128비트 블록, 128/192/256 키), SEED·ARIA(한국), IDEA<br>스트림: RC4, LFSR</td></tr>
+<tr><td><span class="k">비대칭키</span>(공개키)</td><td>공개키로 암호화, 개인키로 복호화. 느림. 키 개수 <b>2n</b></td><td><b>RSA</b>(큰 수 소인수분해), ECC(타원곡선), ElGamal·DSA(이산대수)</td></tr>
+<tr><td><span class="k">해시</span>(단방향)</td><td>복호화 불가, 무결성 검증</td><td>MD5, SHA-1, SHA-256, HAS-160, HAVAL</td></tr>
+</table></div>
+<p>전자서명: 송신자 <b>개인키</b>로 서명 → 수신자가 송신자 공개키로 검증 (부인 방지)</p>
+<p>솔트(Salt): 해시 전에 붙이는 임의 값, 같은 비밀번호도 다른 해시값</p>
+</div>
+
+<div class="card"><h3>서비스 거부(DoS) 공격</h3>
+<div class="tbl"><table>
+<tr><td><span class="k">Ping of Death</span></td><td>허용 크기 넘는 ICMP(인터넷 제어 메시지, ping이 쓰는 것) 패킷 → 분할된 패킷 재조합 부담. 비유: <b>너무 큰 ping 조각</b></td></tr>
+<tr><td><span class="k">SYN Flooding</span></td><td>3-way handshake 악용, SYN(연결 요청)만 보내고 ACK(확인 응답)를 안 보냄 → 대기 큐 가득. 비유: 전화만 걸고 말 안 하기</td></tr>
+<tr><td><span class="k">Smurf</span></td><td>출발지를 피해자로 위조한 ICMP를 <b>브로드캐스트</b>로 전송. 비유: 브로드캐스트로 <b>메아리 폭탄</b></td></tr>
+<tr><td><span class="k">Land</span></td><td>출발지 IP = 목적지 IP 로 위조해 자신에게 무한 응답. 비유: <b>보낸 사람·받는 사람 주소가 같은 편지</b></td></tr>
+<tr><td><span class="k">Teardrop</span></td><td>단편화 패킷의 <b>Offset 값 조작</b> → 재조합 오류. 비유: <b>조각 번호(Offset)가 엉킨 퍼즐</b></td></tr>
+<tr><td>HTTP GET Flooding</td><td>대량 GET 요청</td></tr>
+</table></div>
+<p><b>DDoS</b> 구성: 공격자 → 마스터(핸들러) → 에이전트(좀비) → 피해자. 도구: Trinoo, TFN, TFN2K, Stacheldraht</p>
+</div>
+
+<div class="card"><h3>네트워크 · 웹 공격</h3>
+<ul>
+<li><span class="k">스니핑</span>: 패킷을 몰래 엿봄(수동적)</li>
+<li><span class="k">스푸핑</span>: 위장. IP, ARP(MAC 위조), DNS 스푸핑</li>
+<li>세션 하이재킹: 세션을 가로챔</li>
+<li><span class="k">SQL 삽입</span>: 입력란에 SQL 코드 → DB 조작</li>
+<li><span class="k">XSS</span>: 게시글에 악성 스크립트 → 열람자 브라우저에서 실행</li>
+<li><span class="k">CSRF</span>: 사용자 의지와 무관하게 공격자가 의도한 요청을 보내게 함</li>
+<li><span class="k">버퍼 오버플로</span>: 할당 범위 넘는 입력. 방어: 스택가드(복귀 주소 앞에 카나리 값을 두고 바뀌면 중단), 스택쉴드(복귀 주소를 별도 스택에 복사해 두고 함수가 끝날 때 비교), <b>ASLR</b>(주소 무작위화)</li>
+<li>포트 스캔(열린 포트·서비스 탐색), 무작위 대입(Brute Force: 가능한 모든 조합 시도), 사전 공격(자주 쓰는 단어 목록을 대입), 레인보우 테이블(미리 계산한 해시→평문 표로 비밀번호 역추적, 솔트로 방어)</li>
+</ul>
+</div>
+
+<div class="card"><h3>악성코드 · 사회공학</h3>
+<ul>
+<li><span class="k">웜</span>: 스스로 복제·전파 / 바이러스: 다른 파일에 기생 / <span class="k">트로이 목마</span>: 정상 프로그램 위장, 자기 복제 X</li>
+<li><span class="k">랜섬웨어</span>: 파일 암호화 후 금전 요구 / 백도어(트랩도어): 인증 우회 통로</li>
+<li><span class="k">APT</span>: 특정 대상에 지능적·지속적 공격 / <b>제로데이</b>: 패치 전 취약점 공격</li>
+<li>피싱(가짜 사이트·메일), <b>파밍</b>(DNS 변조로 정상 주소에서 가짜 사이트), <b>스미싱</b>(문자), 스피어 피싱(특정인)</li>
+<li>키로거(키 입력 탈취), 루트킷(관리자 권한을 얻고 침입 흔적·악성코드를 숨기는 도구 모음), 봇넷(감염된 좀비 PC 무리, C&amp;C 서버가 원격 조종해 DDoS·스팸), 스턱스넷(산업제어시스템)</li>
+<li>타이포스쿼팅(오타 도메인), 워터링 홀(자주 가는 사이트 감염), 큐싱(QR코드)</li>
+<li>사회공학: 사람의 심리를 이용해 정보 획득</li>
+</ul>
+</div>
+
+<div class="card"><h3>서버 인증 · 서버 접근통제</h3>
+<div class="order">식별(ID 제시) → 인증(신원 확인) → 인가(권한 부여) → 책임 추적(기록)</div>
+<p><b>서버 인증 방식</b>: 비밀번호(복잡도·변경 주기·실패 시 잠금), OTP(한 번만 쓰는 일회용 비밀번호), 인증서(PKI), <b>SSH 키 인증</b>(공개키를 서버에 등록, 개인키로 로그인), <span class="k">다중 요소 인증(MFA)</span>: 서로 다른 유형 2가지 이상</p>
+<div class="tbl"><table>
+<tr><th>인증 프로토콜</th><th>특징</th></tr>
+<tr><td><span class="k">RADIUS</span></td><td>원격 접속 AAA, <b>UDP</b>, 비밀번호만 암호화</td></tr>
+<tr><td><span class="k">TACACS+</span></td><td>AAA, <b>TCP</b>, 패킷 본문 전체 암호화</td></tr>
+<tr><td>Kerberos</td><td>대칭키 기반 티켓 인증</td></tr>
+<tr><td>LDAP</td><td>디렉터리(사용자 정보) 조회·인증</td></tr>
+</table></div>
+<p><b>서버 접근통제</b>: <span class="k">TCP Wrapper</span> — /etc/hosts.allow 를 먼저 보고 맞으면 허용, 다음 /etc/hosts.deny 에 맞으면 거부, 둘 다 없으면 허용</p>
+<p>root 원격 접속 제한(SSH PermitRootLogin no), su 사용을 wheel 그룹으로 제한, PAM(플러그형 인증 모듈: 프로그램을 고치지 않고 인증 방식을 모듈로 바꿔 끼움), 로그인 실패 임계값 잠금</p>
+<p>서버 접근제어 솔루션: <b>게이트웨이(프록시)</b> 방식(서버 앞 중계 장비를 거쳐야만 접속) · <b>에이전트</b> 방식(각 서버에 통제 SW를 설치) — 접속 경로 일원화, 명령어 통제, 작업 기록</p>
+<div class="tip"><b>함정</b> 비밀번호 + PIN 은 둘 다 '지식' 기반이라 다중 요소가 아니다. RADIUS=UDP, TACACS+=TCP.</div>
+</div>
+
+<div class="card"><h3>접근 통제</h3>
+<div class="tbl"><table>
+<tr><th>정책</th><th>권한 부여 기준</th><th>결정자</th></tr>
+<tr><td><span class="k">DAC</span> 임의적</td><td>사용자 <b>신원</b></td><td>데이터 소유자</td></tr>
+<tr><td><span class="k">MAC</span> 강제적</td><td>주체·객체의 <b>보안 등급</b></td><td>시스템(관리자)</td></tr>
+<tr><td><span class="k">RBAC</span> 역할 기반</td><td>사용자의 <b>역할(직무)</b></td><td>중앙 관리자</td></tr>
+</table></div>
+<p><b>보안 모델</b></p>
+<ul>
+<li><span class="k">벨-라파듈라</span>: <b>기밀성</b>. No Read Up, No Write Down</li>
+<li><span class="k">비바</span>: <b>무결성</b>. No Read Down, No Write Up</li>
+<li>클락-윌슨: 무결성, 상업용 / 만리장성(브루어-내시): 이해 충돌 방지</li>
+</ul>
+</div>
+
+<div class="card"><h3>보안 아키텍처 · 프레임워크</h3>
+<p><span class="k">보안 아키텍처</span>: 보안 요구(기밀성·무결성·가용성)를 만족하도록 보호대책을 체계적으로 배치한 구조</p>
+<p>보호대책 3분류: <b>관리적</b>(정책·조직·교육) · <b>물리적</b>(출입 통제·CCTV·항온항습) · <b>기술적</b>(방화벽·암호화·접근통제)</p>
+<p>설계 원칙: <b>다층 방어</b>(Defense in Depth, 여러 겹 방어), 최소 권한(업무에 꼭 필요한 권한만 부여), <b>DMZ</b>(외부 공개 서버를 내부망과 떼어 둔 완충 구역), 망 분리(업무망과 인터넷망을 물리·논리적으로 나눔), <b>제로 트러스트</b>(내부라도 믿지 않고 항상 검증)</p>
+<div class="tbl"><table>
+<tr><th>프레임워크</th><th>내용</th></tr>
+<tr><td><span class="k">ISO/IEC 27001</span></td><td>정보보안 관리체계(ISMS) 국제 표준 · 인증 기준. 지속적 개선(PDCA)</td></tr>
+<tr><td>ISO/IEC 27002</td><td>보안 통제 실무 지침 (27001 통제 항목의 상세 설명)</td></tr>
+<tr><td><span class="k">ISMS-P</span></td><td>한국 정보보호 및 개인정보보호 관리체계 인증 (ISMS 80개 / ISMS-P 101개 항목, 2023 개정 전 102개)</td></tr>
+<tr><td>NIST CSF</td><td>미국. 식별 · 보호 · 탐지 · 대응 · 복구 (2.0에서 거버넌스 추가)</td></tr>
+<tr><td><span class="k">CC</span> (ISO/IEC 15408)</td><td>보안 <b>제품</b> 평가 국제 공통 기준. 보증 등급 EAL1~EAL7</td></tr>
+<tr><td>TCSEC · ITSEC</td><td>CC 이전 평가 기준 (미국 오렌지북 · 유럽)</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> ISO 27001·ISMS-P 는 조직의 관리체계 인증, CC 는 제품 평가. CC 는 ISO/IEC 15408 이다.</div>
+</div>
+
+<div class="card"><h3>로그 분석 (리눅스 · 윈도)</h3>
+<div class="tbl"><table>
+<tr><th>로그</th><th>내용</th><th>보는 명령</th></tr>
+<tr><td><span class="k">utmp</span> (/var/run/utmp)</td><td><b>현재</b> 로그인 중인 사용자</td><td>who, w, users</td></tr>
+<tr><td><span class="k">wtmp</span> (/var/log/wtmp)</td><td>로그인·로그아웃·재부팅 <b>이력</b></td><td>last</td></tr>
+<tr><td><span class="k">btmp</span> (/var/log/btmp)</td><td>로그인 <b>실패</b> 기록</td><td>lastb</td></tr>
+<tr><td><span class="k">lastlog</span></td><td>사용자별 <b>마지막</b> 로그인 시각·장소</td><td>lastlog</td></tr>
+<tr><td>secure (auth.log)</td><td>인증 관련: SSH 로그인, su, sudo</td><td>텍스트</td></tr>
+<tr><td>messages (syslog)</td><td>시스템 전반 메시지</td><td>텍스트</td></tr>
+<tr><td>dmesg</td><td>부팅 때 커널 메시지</td><td>dmesg</td></tr>
+<tr><td>xferlog / sulog / pacct</td><td>FTP 전송 / su 사용 / 사용자 명령 실행 기록</td><td>— / — / lastcomm</td></tr>
+</table></div>
+<p>utmp · wtmp · btmp · lastlog 는 <b>바이너리</b> 파일이라 cat 대신 전용 명령으로 본다</p>
+<p><span class="k">syslog</span>: 로그를 모으는 데몬(rsyslogd). 설정 /etc/rsyslog.conf 에 <code>facility.priority 저장위치</code>. 심각도 높은 순 emerg &gt; alert &gt; crit &gt; err &gt; warning &gt; notice &gt; info &gt; debug</p>
+<p>윈도: <b>이벤트 뷰어</b> — 응용 프로그램 · <b>보안</b>(로그인 성공·실패 감사) · 시스템 로그</p>
+<div class="tip"><b>함정</b> 지금 접속자 = utmp(who), 과거 이력 = wtmp(last), 실패 = btmp(lastb). 이름이 비슷하니 u·w·b 첫 글자로 구별.</div>
+</div>
+
+<div class="card"><h3>보안 솔루션</h3>
+<div class="tbl"><table>
+<tr><td><span class="k">방화벽</span></td><td>내·외부 네트워크 사이 접근 통제 (패킷 필터링, 애플리케이션 게이트웨이)</td></tr>
+<tr><td><span class="k">IDS</span></td><td>침입 <b>탐지</b>. 오용 탐지(시그니처) / 이상 탐지(통계적 평균과 비교). HIDS, NIDS</td></tr>
+<tr><td><span class="k">IPS</span></td><td>침입 탐지 + <b>차단</b></td></tr>
+<tr><td>VPN</td><td>공중망에서 가상 사설망. IPSec(3계층), SSL(웹), PPTP·L2TP(2계층)</td></tr>
+<tr><td>NAC</td><td>네트워크 접속 단말 인증·통제</td></tr>
+<tr><td>ESM / SIEM</td><td>보안 장비 로그 통합 관리·분석</td></tr>
+<tr><td>DLP</td><td>내부 정보 유출 방지</td></tr>
+<tr><td>WAF</td><td>웹 애플리케이션 방화벽 (SQL 삽입, XSS 차단)</td></tr>
+<tr><td>UTM</td><td>방화벽 + IDS + IPS + VPN 등 통합</td></tr>
+<tr><td>허니팟</td><td>침입자를 유인하는 가짜 시스템</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>취약점 분석 · 위험 관리</h3>
+<p><span class="k">취약점 분석·평가</span>: 자산의 약점을 찾아 위험도를 매기고 보완책을 세움 (주요정보통신기반시설은 「정보통신기반 보호법」에 따라 정기적으로 수행)</p>
+<div class="order">계획 수립 → 대상(자산) 선정 → 취약점 분석 → 위험 평가 → 보호대책 수립</div>
+<p>점검 영역: 관리적 · 물리적 · 기술적 / Unix 서버 기술 점검: <b>계정 관리 · 파일·디렉터리 관리 · 서비스 관리 · 패치 관리 · 로그 관리</b></p>
+<p>방법: 자동 진단 도구(취약점 스캐너: Nessus, OpenVAS), 수동 점검(체크리스트), <b>모의 해킹</b>(침투 테스트) / 소스코드: <b>정적 분석</b>(실행 없이 코드 검사) · <b>동적 분석</b>(실행하며 검사)</p>
+<div class="tbl"><table>
+<tr><td><span class="k">CVE</span></td><td>공개된 취약점마다 붙는 고유 번호 (예: CVE-2021-44228)</td></tr>
+<tr><td><span class="k">CWE</span></td><td>SW 보안약점 <b>유형</b> 분류 목록</td></tr>
+<tr><td><span class="k">CVSS</span></td><td>취약점 심각도 점수 0.0 ~ 10.0</td></tr>
+</table></div>
+<p>위험 = 자산 가치 × 위협 × 취약성. 대응: <b>감소</b>(대책 적용) · <b>회피</b>(그 업무를 안 함) · <b>전가</b>(보험·외주) · <b>수용</b>(그대로 감수)</p>
+<div class="tip"><b>함정</b> 보험 가입은 위험 '전가'. 대책 비용이 손실보다 크면 '수용'. CVE 는 개별 취약점 번호, CWE 는 약점 종류.</div>
+</div>
+
+</div>
+</section>
+
+<section class="subj" id="s6">
+<div class="shead"><span class="no">LAST MINUTE</span><h2>시험 직전 두문자 암기</h2><p>시험장 들어가기 전 5분</p></div>
+<div class="grid">
+
+<div class="card"><h3>학습 계획</h3>
+<p>시험일을 넣으면 기출에 자주 나온 차시부터 하루 분량을 나눠 드립니다. 로그인하면 계획과 진도가 계정에 저장됩니다.</p>
+<div id="plan-root"></div></div>
+
+<div class="card"><h3>출제기준 대조표 (2027)</h3>
+<p>큐넷 공식 출제기준(정보처리기사 2027.1.1~2029.12.31, 2026.10.01 게시)의 필기 <b>세세항목</b>마다 이 페이지의 어느 차시에서 배우는지 연결했습니다. 차시 이름을 누르면 이동합니다.</p>
+<div class="tbl std-tbl"><table><tr><th>주요항목 › 세부항목</th><th>세세항목</th><th>차시</th></tr>
+<tr class="std-subj"><th colspan="3">1과목 소프트웨어 개발 (20문항)</th></tr>
+<tr><td>요구사항 확인 › 요구사항 확인</td><td>요구분석기법</td><td><a href="#s1-2">요구사항 공학</a> <a href="#s1-6">요구 분석 자동화 · 관리 도구</a></td></tr>
+<tr><td>요구사항 확인 › 요구사항 확인</td><td>UML</td><td><a href="#s1-4">UML 구성요소</a> <a href="#s1-5">UML 다이어그램</a></td></tr>
+<tr><td>요구사항 확인 › 요구사항 확인</td><td>애자일(Agile)</td><td><a href="#s1-1">애자일 (Agile)</a></td></tr>
+<tr><td>요구사항 확인 › 분석모델 확인</td><td>모델링 기법</td><td><a href="#s1-3">구조적 분석 도구</a> <a href="#s1-5">UML 다이어그램</a> <a href="#s1-12">객체지향</a></td></tr>
+<tr><td>요구사항 확인 › 분석모델 확인</td><td>분석자동화 도구</td><td><a href="#s1-6">요구 분석 자동화 · 관리 도구</a> <a href="#s1-10">코드 설계 · 공통 모듈</a></td></tr>
+<tr><td>요구사항 확인 › 분석모델 확인</td><td>요구사항 관리 도구</td><td><a href="#s1-6">요구 분석 자동화 · 관리 도구</a></td></tr>
+<tr><td>화면 설계 › UI 요구사항 확인</td><td>UI 표준</td><td><a href="#s1-7">UI 표준 · 지침 · 감성공학</a></td></tr>
+<tr><td>화면 설계 › UI 요구사항 확인</td><td>UI 지침</td><td><a href="#s1-7">UI 표준 · 지침 · 감성공학</a></td></tr>
+<tr><td>화면 설계 › UI 요구사항 확인</td><td>스토리보드</td><td><a href="#s1-8">UI 설계</a></td></tr>
+<tr><td>화면 설계 › UI 설계</td><td>감성공학</td><td><a href="#s1-7">UI 표준 · 지침 · 감성공학</a></td></tr>
+<tr><td>화면 설계 › UI 설계</td><td>UI 설계 도구</td><td><a href="#s1-8">UI 설계</a></td></tr>
+<tr><td>애플리케이션 설계 › 공통 모듈 설계</td><td>설계 모델링</td><td><a href="#s1-9">설계 기본 원리 · 아키텍처</a> <a href="#s1-5">UML 다이어그램</a> <small class="std-part">일부: 설계 원리·아키텍처 패턴·UML은 있으나 설계 유형 구분(상위 설계: 아키텍처·데이터·인터페이스 / 하위 설계: 모듈·자료구조·알고리즘)은 어느 카드에도 없음</small></td></tr>
+<tr><td>애플리케이션 설계 › 공통 모듈 설계</td><td>소프트웨어 아키텍처</td><td><a href="#s1-9">설계 기본 원리 · 아키텍처</a></td></tr>
+<tr><td>애플리케이션 설계 › 공통 모듈 설계</td><td>재사용</td><td><a href="#s1-40">클린 코드 · 리팩토링</a> <a href="#s1-10">코드 설계 · 공통 모듈</a></td></tr>
+<tr><td>애플리케이션 설계 › 공통 모듈 설계</td><td>모듈화</td><td><a href="#s1-9">설계 기본 원리 · 아키텍처</a> <a href="#s1-11">결합도 · 응집도</a></td></tr>
+<tr><td>애플리케이션 설계 › 공통 모듈 설계</td><td>결합도</td><td><a href="#s1-11">결합도 · 응집도</a></td></tr>
+<tr><td>애플리케이션 설계 › 공통 모듈 설계</td><td>응집도</td><td><a href="#s1-11">결합도 · 응집도</a></td></tr>
+<tr><td>애플리케이션 설계 › 객체지향 설계</td><td>객체지향(OOP)</td><td><a href="#s1-12">객체지향</a> <a href="#s1-13">객체지향 설계 원칙 SOLID</a></td></tr>
+<tr><td>애플리케이션 설계 › 객체지향 설계</td><td>디자인패턴</td><td><a href="#s1-14">GoF 디자인 패턴 (23개)</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 요구사항 확인</td><td>내외부 인터페이스 요구사항</td><td><a href="#s1-15">인터페이스 요구사항 검증</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 요구사항 확인</td><td>요구공학</td><td><a href="#s1-2">요구사항 공학</a> <a href="#s1-15">인터페이스 요구사항 검증</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 대상 식별</td><td>시스템 아키텍처</td><td><a href="#s1-9">설계 기본 원리 · 아키텍처</a> <a href="#s1-16">인터페이스 · 미들웨어</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 대상 식별</td><td>인터페이스 시스템</td><td><a href="#s1-16">인터페이스 · 미들웨어</a> <a href="#s1-15">인터페이스 요구사항 검증</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 상세 설계</td><td>내외부 송수신</td><td><a href="#s1-17">인터페이스 송수신 · 명세화</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 상세 설계</td><td>데이터 명세화</td><td><a href="#s1-17">인터페이스 송수신 · 명세화</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 상세 설계</td><td>오류 처리방안 명세화</td><td><a href="#s1-17">인터페이스 송수신 · 명세화</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 상세 설계</td><td>인터페이스 설계</td><td><a href="#s1-15">인터페이스 요구사항 검증</a> <a href="#s1-17">인터페이스 송수신 · 명세화</a></td></tr>
+<tr><td>인터페이스 설계 › 인터페이스 상세 설계</td><td>미들웨어 솔루션</td><td><a href="#s1-16">인터페이스 · 미들웨어</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 선정</td><td>소프트웨어 생명주기 모델</td><td><a href="#s1-18">소프트웨어 생명주기 모델</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 선정</td><td>소프트웨어 개발 방법론</td><td><a href="#s1-19">프로세스 성숙도 · 방법론</a> <a href="#s1-12">객체지향</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 선정</td><td>요구공학 방법론</td><td><a href="#s1-2">요구사항 공학</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 선정</td><td>비용산정 모델</td><td><a href="#s1-20">비용 산정 기법</a> <a href="#s1-21">수학적 산정 모델</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 테일러링</td><td>소프트웨어 개발 표준</td><td><a href="#s1-23">개발 표준 · 프레임워크</a> <a href="#s1-19">프로세스 성숙도 · 방법론</a> <a href="#s1-29">소프트웨어 품질 표준</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 테일러링</td><td>테일러링 기준</td><td><a href="#s1-19">프로세스 성숙도 · 방법론</a> <a href="#s1-23">개발 표준 · 프레임워크</a></td></tr>
+<tr><td>소프트웨어개발 방법론 활용 › 소프트웨어개발 방법론 테일러링</td><td>소프트웨어 개발 프레임워크</td><td><a href="#s1-23">개발 표준 · 프레임워크</a> <a href="#s1-19">프로세스 성숙도 · 방법론</a></td></tr>
+<tr><td>통합 구현 › 모듈 구현</td><td>단위모듈 구현</td><td><a href="#s1-24">단위 모듈 구현 · IDE · 협업 도구</a></td></tr>
+<tr><td>통합 구현 › 모듈 구현</td><td>단위모듈 테스트</td><td><a href="#s1-24">단위 모듈 구현 · IDE · 협업 도구</a> <a href="#s1-32">화이트박스 vs 블랙박스</a> <a href="#s1-34">테스트 레벨 · 통합 테스트</a></td></tr>
+<tr><td>통합 구현 › 통합 구현 관리</td><td>IDE 도구</td><td><a href="#s1-24">단위 모듈 구현 · IDE · 협업 도구</a></td></tr>
+<tr><td>통합 구현 › 통합 구현 관리</td><td>협업도구</td><td><a href="#s1-24">단위 모듈 구현 · IDE · 협업 도구</a></td></tr>
+<tr><td>통합 구현 › 통합 구현 관리</td><td>형상관리 도구</td><td><a href="#s1-25">형상 관리 (SCM)</a> <a href="#s1-30">버전 관리 방식 · 빌드 도구</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 패키징</td><td>애플리케이션 패키징</td><td><a href="#s1-26">패키징 · DRM</a> <a href="#s1-27">애플리케이션 배포 · 모니터링 도구</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 패키징</td><td>애플리케이션 배포 도구</td><td><a href="#s1-27">애플리케이션 배포 · 모니터링 도구</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 패키징</td><td>애플리케이션 모니터링 도구</td><td><a href="#s1-27">애플리케이션 배포 · 모니터링 도구</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 패키징</td><td>DRM</td><td><a href="#s1-26">패키징 · DRM</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 매뉴얼 작성</td><td>제품소프트웨어 매뉴얼 작성</td><td><a href="#s1-28">제품 SW 매뉴얼 작성</a> <a href="#s1-26">패키징 · DRM</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 매뉴얼 작성</td><td>국제 표준 제품 품질 특성</td><td><a href="#s1-29">소프트웨어 품질 표준</a> <small class="std-part">일부: ISO 9126·25010 주특성은 있으나 부특성(예: 신뢰성 = 성숙성·결함 허용성·회복성, 사용성 = 이해성·학습성·운용성)은 없음</small></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 버전관리</td><td>소프트웨어 버전관리 도구</td><td><a href="#s1-30">버전 관리 방식 · 빌드 도구</a> <a href="#s1-25">형상 관리 (SCM)</a></td></tr>
+<tr><td>제품소프트웨어 패키징 › 제품소프트웨어 버전관리</td><td>빌드 자동화 도구</td><td><a href="#s1-30">버전 관리 방식 · 빌드 도구</a> <a href="#s1-25">형상 관리 (SCM)</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 테스트케이스 설계</td><td>테스트 케이스</td><td><a href="#s1-33">테스트 도구 · 오라클</a> <a href="#s1-35">테스트 시나리오 · 지식 체계</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 테스트케이스 설계</td><td>테스트 레벨</td><td><a href="#s1-34">테스트 레벨 · 통합 테스트</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 테스트케이스 설계</td><td>테스트 시나리오</td><td><a href="#s1-35">테스트 시나리오 · 지식 체계</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 테스트케이스 설계</td><td>테스트 지식 체계</td><td><a href="#s1-35">테스트 시나리오 · 지식 체계</a> <a href="#s1-31">테스트 기본 원리</a> <a href="#s1-32">화이트박스 vs 블랙박스</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 통합 테스트</td><td>결함관리 도구</td><td><a href="#s1-36">결함 관리 · 테스트 자동화</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 통합 테스트</td><td>테스트 자동화 도구</td><td><a href="#s1-36">결함 관리 · 테스트 자동화</a> <a href="#s1-33">테스트 도구 · 오라클</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 통합 테스트</td><td>통합 테스트</td><td><a href="#s1-34">테스트 레벨 · 통합 테스트</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 성능 개선</td><td>알고리즘</td><td><a href="#s1-37">정렬 · 검색</a> <a href="#s1-38">알고리즘 · 복잡도</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 성능 개선</td><td>소스코드 품질분석 도구</td><td><a href="#s1-39">소스코드 품질 분석 · 최적화</a> <a href="#s1-29">소프트웨어 품질 표준</a></td></tr>
+<tr><td>애플리케이션 테스트 관리 › 애플리케이션 성능 개선</td><td>코드 최적화</td><td><a href="#s1-39">소스코드 품질 분석 · 최적화</a> <a href="#s1-40">클린 코드 · 리팩토링</a></td></tr>
+<tr><td>인터페이스 구현 › 인터페이스 설계 확인</td><td>인터페이스 기능 확인</td><td><a href="#s1-41">인터페이스 기능 · 데이터 표준 확인</a> <a href="#s1-42">인터페이스 구현 기술</a></td></tr>
+<tr><td>인터페이스 구현 › 인터페이스 설계 확인</td><td>데이터 표준 확인</td><td><a href="#s1-41">인터페이스 기능 · 데이터 표준 확인</a></td></tr>
+<tr><td>인터페이스 구현 › 인터페이스 기능 구현</td><td>인터페이스 보안</td><td><a href="#s1-41">인터페이스 기능 · 데이터 표준 확인</a> <a href="#s1-16">인터페이스 · 미들웨어</a></td></tr>
+<tr><td>인터페이스 구현 › 인터페이스 기능 구현</td><td>소프트웨어 연계 테스트</td><td><a href="#s1-43">연계 테스트 · 인터페이스 명세서</a> <a href="#s1-42">인터페이스 구현 기술</a></td></tr>
+<tr><td>인터페이스 구현 › 인터페이스 구현 검증</td><td>설계 산출물</td><td><a href="#s1-43">연계 테스트 · 인터페이스 명세서</a></td></tr>
+<tr><td>인터페이스 구현 › 인터페이스 구현 검증</td><td>인터페이스 명세서</td><td><a href="#s1-43">연계 테스트 · 인터페이스 명세서</a></td></tr>
+<tr class="std-subj"><th colspan="3">2과목 데이터베이스 구축 (20문항)</th></tr>
+<tr><td>SQL 응용 › 절차형 SQL 작성</td><td>트리거</td><td><a href="#s2-1">절차형 SQL (프로시저 · 트리거 · 함수)</a></td></tr>
+<tr><td>SQL 응용 › 절차형 SQL 작성</td><td>이벤트</td><td><a href="#s2-1">절차형 SQL (프로시저 · 트리거 · 함수)</a></td></tr>
+<tr><td>SQL 응용 › 절차형 SQL 작성</td><td>사용자 정의 함수</td><td><a href="#s2-1">절차형 SQL (프로시저 · 트리거 · 함수)</a></td></tr>
+<tr><td>SQL 응용 › 절차형 SQL 작성</td><td>SQL 문법</td><td><a href="#s2-1">절차형 SQL (프로시저 · 트리거 · 함수)</a> <a href="#s2-2">SQL 분류</a></td></tr>
+<tr><td>SQL 응용 › 응용 SQL 작성</td><td>DML</td><td><a href="#s2-2">SQL 분류</a> <a href="#s2-3">SELECT 문</a></td></tr>
+<tr><td>SQL 응용 › 응용 SQL 작성</td><td>DCL</td><td><a href="#s2-2">SQL 분류</a> <a href="#s2-18">DB 이중화 · 암호화 · 접근제어</a></td></tr>
+<tr><td>SQL 응용 › 응용 SQL 작성</td><td>윈도우 함수</td><td><a href="#s2-4">윈도우 함수 · 그룹 함수</a></td></tr>
+<tr><td>SQL 응용 › 응용 SQL 작성</td><td>그룹 함수</td><td><a href="#s2-4">윈도우 함수 · 그룹 함수</a> <a href="#s2-3">SELECT 문</a></td></tr>
+<tr><td>SQL 응용 › 응용 SQL 작성</td><td>오류 처리</td><td><a href="#s2-1">절차형 SQL (프로시저 · 트리거 · 함수)</a></td></tr>
+<tr><td>SQL 활용 › 기본 SQL 작성</td><td>DDL</td><td><a href="#s2-2">SQL 분류</a> <a href="#s2-5">테이블 생성 · 칼럼 속성</a></td></tr>
+<tr><td>SQL 활용 › 기본 SQL 작성</td><td>관계형 데이터 모델</td><td><a href="#s2-10">관계형 모델 용어</a> <a href="#s2-14">데이터 모델 · 품질 검증</a></td></tr>
+<tr><td>SQL 활용 › 기본 SQL 작성</td><td>트랜잭션</td><td><a href="#s2-6">트랜잭션 ACID</a> <a href="#s2-7">병행 제어 · 회복</a> <small class="std-part">일부: TCL(COMMIT·ROLLBACK·SAVEPOINT) 구문 예시는 SQL 분류 카드의 DCL 칸에만 있음</small></td></tr>
+<tr><td>SQL 활용 › 기본 SQL 작성</td><td>테이블</td><td><a href="#s2-5">테이블 생성 · 칼럼 속성</a></td></tr>
+<tr><td>SQL 활용 › 기본 SQL 작성</td><td>데이터 사전</td><td><a href="#s2-8">뷰 · 인덱스 · 카탈로그</a></td></tr>
+<tr><td>SQL 활용 › 고급 SQL 작성</td><td>뷰</td><td><a href="#s2-8">뷰 · 인덱스 · 카탈로그</a></td></tr>
+<tr><td>SQL 활용 › 고급 SQL 작성</td><td>인덱스</td><td><a href="#s2-8">뷰 · 인덱스 · 카탈로그</a> <a href="#s2-23">물리 모델 품질 · CRUD · 튜닝</a></td></tr>
+<tr><td>SQL 활용 › 고급 SQL 작성</td><td>집합 연산자</td><td><a href="#s2-9">조인 · 서브쿼리</a> <a href="#s2-3">SELECT 문</a></td></tr>
+<tr><td>SQL 활용 › 고급 SQL 작성</td><td>조인</td><td><a href="#s2-9">조인 · 서브쿼리</a></td></tr>
+<tr><td>SQL 활용 › 고급 SQL 작성</td><td>서브쿼리</td><td><a href="#s2-9">조인 · 서브쿼리</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 관계데이터베이스 모델</td><td>관계 데이터 모델</td><td><a href="#s2-10">관계형 모델 용어</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 관계데이터베이스 모델</td><td>관계데이터언어(관계대수, 관계해석)</td><td><a href="#s2-11">관계대수 · 관계해석</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 관계데이터베이스 모델</td><td>시스템카탈로그와 뷰</td><td><a href="#s2-8">뷰 · 인덱스 · 카탈로그</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 데이터모델링 및 설계</td><td>데이터모델 개념</td><td><a href="#s2-14">데이터 모델 · 품질 검증</a> <a href="#s2-12">스키마 3단계 · 독립성</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 데이터모델링 및 설계</td><td>개체-관계(E-R)모델</td><td><a href="#s2-13">DB 설계 순서</a> <a href="#s2-14">데이터 모델 · 품질 검증</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 데이터모델링 및 설계</td><td>논리적 데이터모델링</td><td><a href="#s2-14">데이터 모델 · 품질 검증</a> <a href="#s2-13">DB 설계 순서</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 데이터모델링 및 설계</td><td>데이터베이스 정규화</td><td><a href="#s2-16">정규화</a> <a href="#s2-15">함수적 종속</a></td></tr>
+<tr><td>논리 데이터베이스 설계 › 데이터모델링 및 설계</td><td>논리 데이터모델 품질검증</td><td><a href="#s2-14">데이터 모델 · 품질 검증</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리요소 조사 분석</td><td>스토리지</td><td><a href="#s4-6">저장 · 가용성 · 백업</a> <a href="#s2-18">DB 이중화 · 암호화 · 접근제어</a> <small class="std-part">일부: DAS·NAS·SAN 정의 한 줄씩만 있음 (4과목 카드). 블록/파일 단위 비교는 짧게만</small></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리요소 조사 분석</td><td>분산 데이터베이스</td><td><a href="#s2-17">분산 DB · 기타</a> <small class="std-part">일부: 기존 카드는 투명성 종류만 다룸. 구성 요소(전역·분할·할당 스키마), 장단점, 분할(수평·수직) 방식은 없음</small></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리요소 조사 분석</td><td>데이터베이스 이중화 구성</td><td><a href="#s2-18">DB 이중화 · 암호화 · 접근제어</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리요소 조사 분석</td><td>데이터베이스 암호화</td><td><a href="#s2-18">DB 이중화 · 암호화 · 접근제어</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리요소 조사 분석</td><td>접근제어</td><td><a href="#s2-18">DB 이중화 · 암호화 · 접근제어</a> <a href="#s4-18">접근 통제</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 데이터베이스 물리속성 설계</td><td>파티셔닝</td><td><a href="#s2-19">파티셔닝 · 클러스터링 · 사이징</a> <a href="#s2-17">분산 DB · 기타</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 데이터베이스 물리속성 설계</td><td>클러스터링</td><td><a href="#s2-19">파티셔닝 · 클러스터링 · 사이징</a> <a href="#s2-18">DB 이중화 · 암호화 · 접근제어</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 데이터베이스 물리속성 설계</td><td>데이터베이스 백업</td><td><a href="#s2-19">파티셔닝 · 클러스터링 · 사이징</a> <a href="#s4-6">저장 · 가용성 · 백업</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 데이터베이스 물리속성 설계</td><td>테이블 저장 사이징</td><td><a href="#s2-19">파티셔닝 · 클러스터링 · 사이징</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 데이터베이스 물리속성 설계</td><td>데이터 지역화(locality)</td><td><a href="#s2-19">파티셔닝 · 클러스터링 · 사이징</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리 데이터베이스 모델링</td><td>데이터베이스 무결성</td><td><a href="#s2-20">무결성 제약 조건</a> <a href="#s2-5">테이블 생성 · 칼럼 속성</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리 데이터베이스 모델링</td><td>칼럼 속성</td><td><a href="#s2-5">테이블 생성 · 칼럼 속성</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리 데이터베이스 모델링</td><td>키 종류</td><td><a href="#s2-21">키 (Key)</a> <small class="std-part">일부: 후보·기본·대체·슈퍼·외래키만. 물리 설계의 대리키(인조키)·복합키 설명은 없음</small></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리 데이터베이스 모델링</td><td>반정규화</td><td><a href="#s2-22">반정규화 기법</a> <a href="#s2-16">정규화</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 데이터베이스 반정규화</td><td>정규화</td><td><a href="#s2-16">정규화</a> <a href="#s2-22">반정규화 기법</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리데이터 모델 품질 검토</td><td>물리데이터 모델 품질 기준</td><td><a href="#s2-23">물리 모델 품질 · CRUD · 튜닝</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리데이터 모델 품질 검토</td><td>물리 E-R 다이어그램</td><td><a href="#s2-23">물리 모델 품질 · CRUD · 튜닝</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리데이터 모델 품질 검토</td><td>CRUD 분석</td><td><a href="#s2-23">물리 모델 품질 · CRUD · 튜닝</a> <a href="#s2-17">분산 DB · 기타</a></td></tr>
+<tr><td>물리 데이터베이스 설계 › 물리데이터 모델 품질 검토</td><td>SQL 성능 튜닝</td><td><a href="#s2-23">물리 모델 품질 · CRUD · 튜닝</a></td></tr>
+<tr><td>데이터 전환 › 데이터 전환 기술</td><td>초기데이터 구축</td><td><a href="#s2-24">데이터 전환 기술 · 계획</a></td></tr>
+<tr><td>데이터 전환 › 데이터 전환 기술</td><td>ETL(Extraction, Transformation, Loading)</td><td><a href="#s2-24">데이터 전환 기술 · 계획</a></td></tr>
+<tr><td>데이터 전환 › 데이터 전환 기술</td><td>파일 처리 기술</td><td><a href="#s2-24">데이터 전환 기술 · 계획</a></td></tr>
+<tr><td>데이터 전환 › 데이터 전환 수행</td><td>데이터 전환 수행 계획</td><td><a href="#s2-24">데이터 전환 기술 · 계획</a></td></tr>
+<tr><td>데이터 전환 › 데이터 전환 수행</td><td>체크리스트</td><td><a href="#s2-24">데이터 전환 기술 · 계획</a></td></tr>
+<tr><td>데이터 전환 › 데이터 전환 수행</td><td>데이터 검증</td><td><a href="#s2-25">데이터 검증 · 정제</a></td></tr>
+<tr><td>데이터 전환 › 데이터 정제</td><td>데이터 정제</td><td><a href="#s2-25">데이터 검증 · 정제</a></td></tr>
+<tr><td>데이터 전환 › 데이터 정제</td><td>데이터 품질 분석</td><td><a href="#s2-25">데이터 검증 · 정제</a></td></tr>
+<tr><td>데이터 전환 › 데이터 정제</td><td>오류 데이터 측정</td><td><a href="#s2-25">데이터 검증 · 정제</a></td></tr>
+<tr class="std-subj"><th colspan="3">3과목 프로그래밍 언어 활용 (20문항)</th></tr>
+<tr><td>서버프로그램 구현 › 개발환경 구축</td><td>개발환경 구축</td><td><a href="#s3-1">개발환경 · 서버 프레임워크 · 배치</a></td></tr>
+<tr><td>서버프로그램 구현 › 개발환경 구축</td><td>서버 개발 프레임워크</td><td><a href="#s3-1">개발환경 · 서버 프레임워크 · 배치</a></td></tr>
+<tr><td>서버프로그램 구현 › 서버 프로그램 구현</td><td>보안 취약성 식별</td><td><a href="#s3-2">서버 보안 취약점 · API</a> <a href="#s4-9">시큐어 코딩 · Secure SDLC</a></td></tr>
+<tr><td>서버프로그램 구현 › 서버 프로그램 구현</td><td>API</td><td><a href="#s3-2">서버 보안 취약점 · API</a></td></tr>
+<tr><td>서버프로그램 구현 › 배치 프로그램 구현</td><td>배치 프로그램</td><td><a href="#s3-11">언어 분류 · 라이브러리</a> <a href="#s3-1">개발환경 · 서버 프레임워크 · 배치</a> <small class="std-part">일부: 기존 &#x27;언어 분류 · 라이브러리&#x27;는 유형·필수 요소만 있어 스케줄러(Spring Batch, Quartz, cron)를 새 카드에 보탬</small></td></tr>
+<tr><td>프로그래밍 언어 활용 › 기본문법 활용</td><td>데이터 타입</td><td><a href="#s3-3">데이터 타입 · 변수</a> <a href="#s3-13">Python 핵심</a> <small class="std-part">일부: 기존 &#x27;Python 핵심&#x27;은 Python 자료형만 있어 C·Java 기본형 크기와 형 변환을 새 카드에 보탬</small></td></tr>
+<tr><td>프로그래밍 언어 활용 › 기본문법 활용</td><td>자료구조</td><td><a href="#s3-4">자료구조 분류</a> <a href="#s3-5">트리 · 그래프</a> <a href="#s3-6">수식 표기법 변환</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 기본문법 활용</td><td>변수</td><td><a href="#s3-3">데이터 타입 · 변수</a> <a href="#s3-11">언어 분류 · 라이브러리</a> <small class="std-part">일부: 기존 &#x27;언어 분류 · 라이브러리&#x27;는 표기법(카멜 등)만 있어 이름 규칙·범위·기억 클래스를 새 카드에 보탬</small></td></tr>
+<tr><td>프로그래밍 언어 활용 › 기본문법 활용</td><td>연산자</td><td><a href="#s3-7">연산자 우선순위 (C · Java)</a> <a href="#s3-8">비트 · 증감 연산</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 언어특성 활용</td><td>절차적 프로그래밍 언어</td><td><a href="#s3-10">언어 특성 · 번역 방식</a> <a href="#s3-11">언어 분류 · 라이브러리</a> <a href="#s3-9">C 포인터 · 배열 · 문자열</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 언어특성 활용</td><td>객체지향 프로그래밍 언어</td><td><a href="#s3-10">언어 특성 · 번역 방식</a> <a href="#s3-11">언어 분류 · 라이브러리</a> <a href="#s3-12">Java 핵심</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 언어특성 활용</td><td>스크립트 언어</td><td><a href="#s3-10">언어 특성 · 번역 방식</a> <a href="#s3-11">언어 분류 · 라이브러리</a> <a href="#s3-13">Python 핵심</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 언어특성 활용</td><td>선언형 언어</td><td><a href="#s3-10">언어 특성 · 번역 방식</a> <a href="#s3-11">언어 분류 · 라이브러리</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 라이브러리 활용</td><td>라이브러리</td><td><a href="#s3-11">언어 분류 · 라이브러리</a> <a href="#s3-14">표준 라이브러리 · 함수 원형</a> <small class="std-part">일부: 기존 &#x27;언어 분류 · 라이브러리&#x27;는 C 헤더 이름만 있어 대표 함수·Java/Python 표준 라이브러리를 새 카드에 보탬</small></td></tr>
+<tr><td>프로그래밍 언어 활용 › 라이브러리 활용</td><td>데이터 입출력</td><td><a href="#s3-15">입출력 · 예외 처리</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 라이브러리 활용</td><td>예외 처리</td><td><a href="#s3-15">입출력 · 예외 처리</a> <a href="#s3-12">Java 핵심</a></td></tr>
+<tr><td>프로그래밍 언어 활용 › 라이브러리 활용</td><td>프로토타입</td><td><a href="#s3-14">표준 라이브러리 · 함수 원형</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 운영체제 기초 활용</td><td>운영체제 종류</td><td><a href="#s3-16">운영체제 종류 · 환경변수</a> <a href="#s3-17">운영체제 · 프로세스</a> <small class="std-part">일부: 기존 &#x27;운영체제 · 프로세스&#x27;는 이름 나열뿐이라 종류별 특징을 새 카드에 보탬</small></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 운영체제 기초 활용</td><td>메모리 관리</td><td><a href="#s3-18">기억장치 관리</a> <a href="#s3-19">페이지 교체 알고리즘</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 운영체제 기초 활용</td><td>프로세스 스케쥴링</td><td><a href="#s3-17">운영체제 · 프로세스</a> <a href="#s3-20">CPU 스케줄링</a> <a href="#s3-21">교착상태 (Deadlock)</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 운영체제 기초 활용</td><td>환경변수</td><td><a href="#s3-16">운영체제 종류 · 환경변수</a> <a href="#s3-23">쉘 스크립트 (Bash)</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 운영체제 기초 활용</td><td>쉘 스크립트</td><td><a href="#s3-23">쉘 스크립트 (Bash)</a> <a href="#s3-22">디스크 스케줄링 · 파일</a> <small class="std-part">일부: 기존 &#x27;디스크 스케줄링 · 파일&#x27;은 리눅스 명령 표만 있어 변수·조건문·반복문을 새 카드에 보탬</small></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 네트워크 기초 활용</td><td>인터넷 구성의 개념</td><td><a href="#s3-24">인터넷 구성 · 웹서버 · WAS</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 네트워크 기초 활용</td><td>OSI 계층형 모델</td><td><a href="#s3-25">OSI 7계층 · 장비</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 네트워크 기초 활용</td><td>IP</td><td><a href="#s3-26">IP 주소 · 서브네팅</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 네트워크 기초 활용</td><td>TCP/UDP</td><td><a href="#s3-27">프로토콜 · 포트</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 기본 개발환경 구축</td><td>웹서버</td><td><a href="#s3-24">인터넷 구성 · 웹서버 · WAS</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 기본 개발환경 구축</td><td>DB서버</td><td><a href="#s3-28">DB서버 · 패키지 관리</a></td></tr>
+<tr><td>응용 SW 기초 기술 활용 › 기본 개발환경 구축</td><td>패키지</td><td><a href="#s3-28">DB서버 · 패키지 관리</a></td></tr>
+<tr class="std-subj"><th colspan="3">4과목 정보시스템 구축관리 (20문항)</th></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › 네트워크 구축 관리</td><td>IT 신기술 및 네트워크 장비 트렌드 정보</td><td><a href="#s4-1">클라우드 · 네트워크 신기술</a> <a href="#s4-2">네트워크 장비 · L2~L7 스위치</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › 네트워크 구축 관리</td><td>네트워크 장비(라우터, 백본 스위치 등)</td><td><a href="#s4-2">네트워크 장비 · L2~L7 스위치</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › SW 구축 관리</td><td>IT 신기술 및 SW 개발 트렌드 정보</td><td><a href="#s4-3">데이터 · 소프트웨어 신기술</a> <a href="#s4-4">SW 개발보안 정책</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › SW 구축 관리</td><td>SW개발보안 정책</td><td><a href="#s4-4">SW 개발보안 정책</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › HW 구축 관리</td><td>IT 신기술 및 서버장비 트렌드 정보</td><td><a href="#s4-5">서버 장비 운영 · Secure OS</a> <a href="#s4-1">클라우드 · 네트워크 신기술</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › HW 구축 관리</td><td>서버장비 운영(Secure-OS, 운영체제, NAS, DAS, SAN, 고가용성 등)</td><td><a href="#s4-5">서버 장비 운영 · Secure OS</a> <a href="#s4-6">저장 · 가용성 · 백업</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › DB 구축 관리</td><td>IT 신기술 및 데이터베이스 기술 트렌드 정보</td><td><a href="#s4-7">DB 기술 트렌드 · NoSQL</a> <a href="#s4-3">데이터 · 소프트웨어 신기술</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › DB 구축 관리</td><td>데이터베이스 관리기능</td><td><a href="#s4-8">DB 관리기능 · 데이터 표준화</a></td></tr>
+<tr><td>IT프로젝트 정보시스템 구축관리 › DB 구축 관리</td><td>데이터베이스 표준화</td><td><a href="#s4-8">DB 관리기능 · 데이터 표준화</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 설계</td><td>Secure SDLC(Software Development Life Cycle)</td><td><a href="#s4-9">시큐어 코딩 · Secure SDLC</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 설계</td><td>입력데이터 검증 및 표현</td><td><a href="#s4-10">입력 검증 · 보안기능 약점</a> <a href="#s4-15">네트워크 · 웹 공격</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 설계</td><td>보안기능(인증, 접근제어, 기밀성, 권한 관리 등)</td><td><a href="#s4-10">입력 검증 · 보안기능 약점</a> <a href="#s4-11">정보보안 3요소</a> <a href="#s4-18">접근 통제</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 설계</td><td>에러처리</td><td><a href="#s4-12">에러처리 · 세션통제 · 코드 약점</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 설계</td><td>세션통제</td><td><a href="#s4-12">에러처리 · 세션통제 · 코드 약점</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 구현</td><td>암호 알고리즘</td><td><a href="#s4-13">암호화 알고리즘</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 구현</td><td>코드오류</td><td><a href="#s4-12">에러처리 · 세션통제 · 코드 약점</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 구현</td><td>캡슐화</td><td><a href="#s4-12">에러처리 · 세션통제 · 코드 약점</a></td></tr>
+<tr><td>소프트웨어 개발 보안 구축 › SW개발 보안 구현</td><td>API 오용</td><td><a href="#s4-12">에러처리 · 세션통제 · 코드 약점</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 설계</td><td>서비스 공격 유형</td><td><a href="#s4-14">서비스 거부(DoS) 공격</a> <a href="#s4-15">네트워크 · 웹 공격</a> <a href="#s4-16">악성코드 · 사회공학</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 설계</td><td>서버 인증</td><td><a href="#s4-17">서버 인증 · 서버 접근통제</a> <a href="#s4-11">정보보안 3요소</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 설계</td><td>서버 접근통제</td><td><a href="#s4-17">서버 인증 · 서버 접근통제</a> <a href="#s4-18">접근 통제</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 설계</td><td>보안 아키텍처</td><td><a href="#s4-19">보안 아키텍처 · 프레임워크</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 설계</td><td>보안 프레임워크</td><td><a href="#s4-19">보안 아키텍처 · 프레임워크</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 구현</td><td>로그 분석</td><td><a href="#s4-20">로그 분석 (리눅스 · 윈도)</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 구현</td><td>보안 솔루션</td><td><a href="#s4-21">보안 솔루션</a></td></tr>
+<tr><td>시스템 보안 구축 › 시스템 보안 구현</td><td>취약점 분석</td><td><a href="#s4-22">취약점 분석 · 위험 관리</a></td></tr>
+</table></div></div>
+
+<div class="card"><h3>순서·서열 한 줄 요약</h3>
+<div class="tbl"><table>
+<tr><th>주제</th><th>두문자</th><th>풀이</th></tr>
+<tr><td>결합도 (약→강)</td><td><span class="k">자스제외공내</span></td><td>자료 스탬프 제어 외부 공통 내용</td></tr>
+<tr><td>응집도 (강→약)</td><td><span class="k">기순교절시논우</span></td><td>기능 순차 교환 절차 시간 논리 우연</td></tr>
+<tr><td>정규화</td><td><span class="k">도부이결다조</span></td><td>원자값 부분 이행 결정자 다치 조인</td></tr>
+<tr><td>OSI 7계층 (아래→위)</td><td><span class="k">물데네전세표응</span></td><td>물리 데이터링크 네트워크 전송 세션 표현 응용</td></tr>
+<tr><td>교착상태 조건</td><td><span class="k">상점비환</span></td><td>상호배제 점유와대기 비선점 환형대기</td></tr>
+<tr><td>요구공학</td><td><span class="k">도분명확</span></td><td>도출 분석 명세 확인</td></tr>
+<tr><td>형상관리</td><td><span class="k">식버통감기</span></td><td>식별 버전제어 통제 감사 기록</td></tr>
+<tr><td>테스트 레벨</td><td><span class="k">단통시인</span></td><td>단위 통합 시스템 인수</td></tr>
+<tr><td>DB 설계</td><td><span class="k">요개논물구</span></td><td>요구분석 개념 논리 물리 구현</td></tr>
+<tr><td>CMMI</td><td><span class="k">초관정정최</span></td><td>초기 관리 정의 정량적관리 최적화</td></tr>
+<tr><td>SQL 실행 순서</td><td><span class="k">프웨그해셀오</span></td><td>FROM WHERE GROUP HAVING SELECT ORDER</td></tr>
+<tr><td>디자인 패턴 수</td><td><span class="k">생5 구7 행11</span></td><td>생성 5 · 구조 7 · 행위 11</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>자주 틀리는 짝</h3>
+<div class="tbl"><table>
+<tr><th>헷갈리는 것</th><th>정답</th></tr>
+<tr><td>하향식 통합 / 상향식 통합</td><td>하향 = <b>스텁</b>, 상향 = <b>드라이버</b></td></tr>
+<tr><td>알파 / 베타 테스트</td><td>알파 = 개발자 장소, 베타 = 사용자 장소</td></tr>
+<tr><td>차수 / 카디널리티</td><td>차수 = 열(속성) 수, 카디널리티 = 행(튜플) 수</td></tr>
+<tr><td>후보키 / 슈퍼키</td><td>후보키 = 유일성+최소성, 슈퍼키 = 유일성만</td></tr>
+<tr><td>관계대수 / 관계해석</td><td>대수 = 절차적, 해석 = 비절차적</td></tr>
+<tr><td>Putnam / FP 도구</td><td>Putnam = SLIM, FP = ESTIMACS</td></tr>
+<tr><td>벨-라파듈라 / 비바</td><td>BLP = 기밀성(No Read Up), Biba = 무결성(No Write Up)</td></tr>
+<tr><td>ARP / RARP</td><td>ARP = IP→MAC, RARP = MAC→IP</td></tr>
+<tr><td>IPv4 / IPv6</td><td>32비트 / 128비트, IPv6엔 브로드캐스트 없음</td></tr>
+<tr><td>LRU / LFU</td><td>LRU = 가장 오래 안 씀, LFU = 가장 적게 씀</td></tr>
+<tr><td>SJF / SRT</td><td>SJF = 비선점, SRT = 선점</td></tr>
+<tr><td>즉시 / 지연 갱신</td><td>지연 갱신은 UNDO 불필요</td></tr>
+<tr><td>파밍 / 피싱</td><td>파밍 = DNS 변조, 정상 주소 입력해도 가짜 사이트</td></tr>
+<tr><td>ISO 9126 / 25010</td><td>25010은 호환성·보안성 추가</td></tr>
+</table></div>
+</div>
+
+<div class="card"><h3>공식 모음</h3>
+<div class="tbl"><table>
+<tr><td>McCabe 복잡도</td><td><code>V(G) = E − N + 2</code></td></tr>
+<tr><td>HRN 우선순위</td><td><code>(대기 + 서비스) / 서비스</code></td></tr>
+<tr><td>LOC·PERT 예측치</td><td><code>(낙관 + 4×기대 + 비관) / 6</code></td></tr>
+<tr><td>노력(인월)</td><td><code>LOC / 1인 월 생산량</code></td></tr>
+<tr><td>대칭키 개수</td><td><code>n(n−1)/2</code></td></tr>
+<tr><td>비대칭키 개수</td><td><code>2n</code></td></tr>
+<tr><td>무방향 그래프 최대 간선</td><td><code>n(n−1)/2</code></td></tr>
+<tr><td>이진 트리 최대 노드(깊이 k)</td><td><code>2ᵏ − 1</code></td></tr>
+<tr><td>서브넷 호스트 수</td><td><code>2^(32−prefix) − 2</code></td></tr>
+<tr><td>반환 시간</td><td><code>종료 − 도착 = 대기 + 실행</code></td></tr>
+</table></div>
+</div>
+
+</div>
+</section>
+
+<p class="empty" id="empty" hidden>검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
+</main>
+
+<footer class="wrap">
+정보처리기사 필기 2027년 개편(4과목 80문항) 기준으로 묶었습니다. 개편 구성은 위키·교재 소개 자료 기준이니, 큐넷 공식 출제기준 원문으로 최종 확인하세요. 최신 출제기준과 세부 항목은 큐넷(q-net.or.kr)에서 확인하세요.
+</footer>
+
+<script src="anim.js?v=32"></script>
+<script src="scenes-s1.js?v=32"></script>
+<script src="scenes-s2.js?v=32"></script>
+<script src="scenes-s3.js?v=32"></script>
+<script src="scenes-s4.js?v=32"></script>
+<script src="scenes-s5.js?v=32"></script>
+<script src="questions-s1.js?v=32"></script>
+<script src="questions-s2.js?v=32"></script>
+<script src="questions-s3.js?v=32"></script>
+<script src="questions-s4.js?v=32"></script>
+<script src="questions-s5.js?v=32"></script>
+<script src="quiz-s1a.js?v=32"></script>
+<script src="quiz-s1b.js?v=32"></script>
+<script src="quiz-s2.js?v=32"></script>
+<script src="quiz-s3.js?v=32"></script>
+<script src="quiz-s4.js?v=32"></script>
+<script src="quiz-extra-solid.js?v=32"></script>
+<script src="gap-s1-quiz.js?v=32"></script>
+<script src="gap-s1-scenes.js?v=32"></script>
+<script src="gap-s2-quiz.js?v=32"></script>
+<script src="gap-s2-scenes.js?v=32"></script>
+<script src="gap-s3-quiz.js?v=32"></script>
+<script src="gap-s3-scenes.js?v=32"></script>
+<script src="gap-s4-quiz.js?v=32"></script>
+<script src="gap-s4-scenes.js?v=32"></script>
+<script src="applied-s1.js?v=32"></script>
+<script src="applied-s2.js?v=32"></script>
+<script src="applied-s3.js?v=32"></script>
+<script src="applied-s4.js?v=32"></script>
+<script src="local/qbank-local.js?v=32"></script>
+<script src="account.js?v=32"></script>
+<script src="app.js?v=32"></script>
+<script src="visual-1a.js?v=32"></script>
+<script src="visual-1b.js?v=32"></script>
+<script src="visual-2.js?v=32"></script>
+<script src="visual-3.js?v=32"></script>
+<script src="visual-4.js?v=32"></script>
+<script src="visual.js?v=32"></script>
+<script src="cbt.js?v=32"></script>
+<script src="ui.js?v=32"></script>
+<script src="freq.js?v=32"></script>
+<script src="local/freq-ids.js?v=32"></script>
+<script src="study.js?v=32"></script>
+<script src="quiz.js?v=32"></script>
+</body>
+</html>

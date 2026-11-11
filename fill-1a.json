@@ -1,0 +1,92 @@
+[
+ {
+  "file": "index-before-gaps.html",
+  "old": "제품 책임자(PO), 스크럼 마스터(SM), 개발팀",
+  "new": "제품 책임자(PO, 백로그 우선순위 결정), 스크럼 마스터(SM, 팀 조력자·장애 제거), 개발팀"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "스프린트 리뷰·회고, <b>번다운 차트</b></li>",
+  "new": "스프린트 리뷰·회고, <b>번다운 차트</b>(남은 작업량을 시간 흐름에 따라 표시)</li>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "FDD(기능 중심), 크리스탈</li>",
+  "new": "FDD(기능 중심), 크리스탈(프로젝트 규모·중요도에 따라 방법을 고름, 사람 중심)</li>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p><b>HIPO</b>: 하향식 설계 도구. 가시적 도표 · 총체적 도표 · 세부적 도표</p>",
+  "new": "<p><b>HIPO</b>: 하향식 설계 도구. 가시적 도표(전체 기능을 계층(트리)으로 보인 목차) · 총체적 도표(입력·처리·출력 개괄) · 세부적 도표(총체적 도표 내용을 상세히)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>사물: 구조 사물, 행동 사물, 그룹 사물, 주해 사물</p>",
+  "new": "<p>사물: 구조 사물(클래스·유스케이스·컴포넌트 등 정적 요소), 행동 사물(상호작용·상태 머신 등 동작), 그룹 사물(패키지, 요소 묶음), 주해 사물(노트, 부가 설명)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>스테레오타입 표기: <code>&lt;&lt; &gt;&gt;</code> (길러멧)</p>",
+  "new": "<p>스테레오타입: UML 기본 요소 외에 새 의미를 붙이는 확장 표기. <code>&lt;&lt; &gt;&gt;</code> (길러멧), 예: <code>&lt;&lt;interface&gt;&gt;</code></p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>UI 설계 원칙: <span class=\"k\">직관성, 유효성, 학습성, 유연성</span></p>",
+  "new": "<p>UI 설계 원칙: <span class=\"k\">직관성, 유효성, 학습성, 유연성</span></p>\r\n<ul>\r\n<li>직관성: 누구나 쉽게 이해·사용 / 유효성: 사용자의 목적을 정확히 달성</li>\r\n<li>학습성: 누구나 쉽게 배우고 익힘 / 유연성: 사용자 요구를 최대한 수용, 실수 최소화</li>\r\n</ul>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<li>추상화 종류: 과정(기능) 추상화",
+  "new": "<li>모듈화: 시스템을 기능 단위(모듈)로 나눔 → 복잡도 감소, 재사용·유지보수 쉬움</li>\r\n<li>추상화 종류: 과정(기능) 추상화"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>코드 오류: 필사(사본) 오류, <b>전위</b>(Transposition, 좌우 자리 바뀜: 1234→1243), 이중 오류, 생략, 추가, 임의</p>",
+  "new": "<p>코드 오류: 필사(사본) 오류(한 자리를 잘못 기록), <b>전위</b>(Transposition, 좌우 자리 바뀜: 1234→1243), 이중 오류(전위 오류가 2개 이상), 생략(한 자리 빠뜨림), 추가(한 자리 더 붙음), 임의(두 가지 이상 오류가 결합)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<li>순차: 한 활동의 출력이 다음 입력",
+  "new": "<li>기능: 모듈 안 모든 요소가 한 가지 기능만 수행 (가장 좋음)</li>\r\n<li>순차: 한 활동의 출력이 다음 입력"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>특징: <span class=\"k\">캡슐화, 상속, 다형성, 추상화, 정보 은닉</span></p>\r\n<ul>\r\n",
+  "new": "<p>특징: <span class=\"k\">캡슐화, 상속, 다형성, 추상화, 정보 은닉</span></p>\r\n<ul>\r\n<li>캡슐화: 데이터와 연산을 하나로 묶음 / 상속: 상위 클래스의 속성·연산을 물려받음</li>\r\n<li>다형성: 같은 메시지에 객체마다 다르게 응답 / 추상화: 공통 핵심만 뽑아 단순화 / 정보 은닉: 내부를 숨기고 인터페이스로만 접근</li>\r\n"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<span class=\"k\">Hybrid</span></p>",
+  "new": "<span class=\"k\">Hybrid</span>(그룹 안은 Hub &amp; Spoke, 그룹 사이는 Message Bus)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<li>DB 미들웨어(ODBC),",
+  "new": "<li>DB 미들웨어(애플리케이션과 DB 연결, ODBC),"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "ORB(CORBA),",
+  "new": "ORB(객체 간 원격 호출 중개, CORBA 표준),"
+ },
+ {
+  "file": "gap-s1-cards.html",
+  "old": "정해진 주기에), 동기 / 비동기</p>",
+  "new": "정해진 주기에), <b>동기</b>(응답이 올 때까지 기다림) / <b>비동기</b>(응답을 기다리지 않고 다음 처리)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "CBD(컴포넌트 기반), 애자일, 제품 계열</li>",
+  "new": "CBD(컴포넌트 기반), 애자일, 제품 계열(특정 제품군의 공통 기능을 정의해 개발, 임베디드 SW에 적합)</li>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "Basic · Intermediate · Detailed</td>",
+  "new": "Basic(규모(LOC)만) · Intermediate(+ 15개 비용 요인 가중치) · Detailed(+ 개발 단계별 적용)</td>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "대응: 회피, 전가, 완화, 수용</p>",
+  "new": "대응: 회피(원인 제거·계획 변경), 전가(보험 등 제3자에게 넘김), 완화(발생 확률·영향 줄임), 수용(대비하고 그대로 감수)</p>"
+ }
+]

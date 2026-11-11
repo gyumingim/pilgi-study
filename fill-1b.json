@@ -1,0 +1,82 @@
+[
+ {
+  "file": "index-before-gaps.html",
+  "old": "<li>초기 집중, 정황 의존</li>",
+  "new": "<li>초기 집중: 개발 초기부터 테스트해 결함 비용을 줄임 / 정황 의존: SW 성격·상황에 따라 테스트 방법이 다름</li>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p><b>커버리지</b> (화이트박스)</p>",
+  "new": "<p><b>기법 뜻</b></p>\n<ul>\n<li><span class=\"k\">기초 경로</span>: McCabe 순환 복잡도로 기본 경로를 정해 모두 실행</li>\n<li><span class=\"k\">동치 분할</span>: 입력을 유효·무효 그룹으로 나눠 대표값만 검사 / <span class=\"k\">경계값 분석</span>: 경계 근처 값 검사(오류가 경계에 많음)</li>\n<li>원인-효과 그래프: 입력(원인)과 출력(효과)의 관계를 그래프로 분석해 케이스 선정 / 오류 예측: 경험으로 오류 날 만한 곳 검사 / 비교 검사: 여러 버전에 같은 입력을 넣어 결과 비교</li>\n</ul>\n<p><b>커버리지</b> (화이트박스)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<li>조건/결정, <b>MC/DC</b>",
+  "new": "<li>조건/결정(결정 + 조건 커버리지 둘 다 만족), <b>MC/DC</b>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p><b>테스트 하네스</b> 구성: 테스트 드라이버, 테스트 스텁, 테스트 슈트(케이스 묶음), 테스트 케이스, 테스트 스크립트, 목 오브젝트</p>",
+  "new": "<p><b>테스트 하네스</b> 구성: 테스트 드라이버(상위 모듈 대신 하위 모듈 호출, 상향식), 테스트 스텁(하위 모듈 대신하는 가짜, 하향식), 테스트 슈트(케이스 묶음), 테스트 케이스(입력·조건·기대 결과), 테스트 스크립트(자동화 실행 절차), 목 오브젝트(미리 정한 조건대로 행동하는 가짜 객체)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": " 용어: 저장소, 체크아웃, 커밋, 체크인, 동기화(Update), Import/Export</p>",
+  "new": "</p>\n<p><b>용어</b></p>\n<ul>\n<li>저장소: 최신 버전 파일·변경 내역 보관 / Import: 빈 저장소에 처음 파일 복사 / Export: 관리 정보 빼고 파일만 꺼내기</li>\n<li>체크아웃: 저장소에서 파일 받아오기 / 체크인: 수정한 파일을 새 버전으로 갱신 / 커밋: 변경을 저장소에 확정(충돌 시 diff로 해결) / 동기화(Update): 내 작업 공간을 저장소 최신본으로</li>\n</ul>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p><b>ISO/IEC 25010</b>: 위 6개 + <span class=\"k\">호환성, 보안성</span> (총 8개)</p>",
+  "new": "<p><b>ISO/IEC 25010</b>: 위 6개 + <span class=\"k\">호환성, 보안성</span> (총 8개)</p>\n<p>뜻: 기능성(요구 기능 제공), 신뢰성(오류 없이 정확히 동작 유지), 사용성(쉽게 배우고 사용), 효율성(시간·자원 대비 성능), 유지보수성(수정·개선 쉬움), 이식성(다른 환경으로 옮겨도 동작), 호환성(다른 시스템과 정보 교환·공존), 보안성(허가 안 된 접근 차단)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>클린 코드 원칙: <span class=\"k\">가독성, 단순성, 의존성 배제, 중복성 최소화, 추상화</span></p>",
+  "new": "<p>클린 코드 원칙: <span class=\"k\">가독성</span>(누구나 쉽게 읽게), <span class=\"k\">단순성</span>(한 번에 한 가지 일), <span class=\"k\">의존성 배제</span>(다른 모듈에 주는 영향 최소), <span class=\"k\">중복성 최소화</span>(중복 코드 제거), <span class=\"k\">추상화</span>(상위는 간략히, 자세한 건 하위에)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>유지보수 종류: 수정(Corrective), 적응",
+  "new": "<p>유지보수 종류: 수정(Corrective, 발견된 오류 수정), 적응"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "예방(Preventive)</p>",
+  "new": "예방(Preventive, 앞으로 생길 문제 미리 대비)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>인터페이스 검증 도구: xUnit(JUnit), STAF, FitNesse, NTAF, Selenium(웹), watir(Ruby)</p>",
+  "new": "<p>인터페이스 검증 도구</p>\n<ul>\n<li>xUnit: Java(JUnit)·C++ 등 단위 테스트 프레임워크 / STAF: 서비스 호출·컴포넌트 재사용, 각 테스트 대상에 데몬을 두고 분산 테스트</li>\n<li>FitNesse: <b>웹 기반</b>으로 케이스 설계·실행·결과 확인 / NTAF: NHN 개발, STAF + FitNesse 장점 통합</li>\n<li>Selenium: 여러 브라우저·언어 지원 웹 앱 테스트 / watir: <b>Ruby</b> 기반 웹 앱 테스트</li>\n</ul>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p><b>DRM 구성</b>: 콘텐츠 제공자, 콘텐츠 분배자, 패키저, 보안 컨테이너, DRM 컨트롤러, 클리어링 하우스(라이선스·키 관리)</p>",
+  "new": "<p><b>DRM 구성</b>: 콘텐츠 제공자(저작권자), 콘텐츠 분배자(암호화 콘텐츠 유통, 쇼핑몰 등), 패키저(콘텐츠 + 메타데이터를 배포 단위로 묶음), 보안 컨테이너(원본을 안전하게 유통하는 전자 보안 장치), DRM 컨트롤러(배포된 콘텐츠 이용 권한 통제), 클리어링 하우스(라이선스·키 관리)</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p><b>해싱 함수</b>: 제산법(나머지), 제곱법, 폴딩법, 기수 변환법, 숫자 분석법, 무작위법. 충돌(Collision) / 동의어(Synonym) / 오버플로</p>",
+  "new": "<p><b>해싱 함수</b>: 제산법(키를 소수로 나눈 나머지), 제곱법(키를 제곱한 값의 중간 자리), 폴딩법(키를 여러 조각으로 나눠 더하거나 XOR), 기수 변환법(다른 진법으로 바꾼 뒤 넘친 자리 버림), 숫자 분석법(키 자릿수 중 고르게 퍼진 자리만 사용), 무작위법(난수로 주소 생성)</p>\n<p>충돌(Collision): 다른 키가 같은 주소로 / 동의어(Synonym): 같은 주소로 충돌한 키들 / 오버플로: 버킷이 꽉 차 저장 불가</p>"
+ },
+ {
+  "file": "index-before-gaps.html",
+  "old": "<p>설계 기법: 분할 정복(퀵·병합), 동적 계획법, 탐욕법(Greedy), 백트래킹, 근사</p>",
+  "new": "<p>설계 기법</p>\n<ul>\n<li>분할 정복: 작게 나눠 풀고 합침(퀵·병합) / 동적 계획법: 작은 문제 답을 <b>저장해 재사용</b></li>\n<li>탐욕법(Greedy): 매 순간 최선 선택(전체 최적 보장 X) / 백트래킹: 해가 아니면 <b>되돌아가</b> 다른 길 / 근사: 최적 대신 가까운 해를 빨리</li>\n</ul>"
+ },
+ {
+  "file": "gap-s1-cards.html",
+  "old": "(JUnit, NUnit, CppUnit), TDD</p>",
+  "new": "(JUnit, NUnit, CppUnit), <span class=\"k\">TDD</span>(테스트 주도 개발: 테스트를 <b>먼저</b> 작성 → 통과할 코드 작성 → 리팩토링)</p>"
+ },
+ {
+  "file": "gap-s1-cards.html",
+  "old": "<b>경험 기반</b>(탐색적 테스트, 오류 예측)</p>",
+  "new": "<b>경험 기반</b>(탐색적 테스트, 오류 예측). 탐색적 테스트 = 문서 없이 경험·직관으로 바로 탐색하며 테스트</p>"
+ },
+ {
+  "file": "gap-s1-cards.html",
+  "old": "<p>성능 지표: <span class=\"k\">처리량</span>(Throughput), <span class=\"k\">응답 시간</span>(Response Time), 경과 시간(Turnaround Time), 자원 사용률</p>",
+  "new": "<p>성능 지표: <span class=\"k\">처리량</span>(Throughput, 단위 시간당 처리한 작업 수), <span class=\"k\">응답 시간</span>(Response Time, 요청 후 <b>첫 응답</b>까지), 경과 시간(Turnaround Time, 요청부터 처리 <b>완료</b>까지), 자원 사용률(CPU·메모리·네트워크 사용량)</p>"
+ }
+]

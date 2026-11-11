@@ -1,0 +1,230 @@
+<div class="card"><h3>요구 분석 자동화 · 관리 도구</h3>
+<p>요구사항 <b>분석 기법</b>: 요구사항 분류, <span class="k">개념 모델링</span>, 요구사항 할당, <span class="k">요구사항 협상</span>, 정형 분석</p>
+<p><b>분석 자동화 도구(CASE)</b>: 표준 표기로 분석 모델을 만들고 <span class="k">일관성·완전성 검사</span>, 문서 자동 작성, 변경 영향 추적을 지원. 상위 CASE(요구분석·설계) / 하위 CASE(코드 생성·테스트) / 통합 CASE</p>
+<div class="tbl"><table>
+<tr><th>도구</th><th>특징</th></tr>
+<tr><td><span class="k">SADT</span></td><td>SoftTech사. 구조적 분석·설계, 블록 다이어그램으로 기능 모델링</td></tr>
+<tr><td><span class="k">SREM</span></td><td>TRW사. 실시간 처리 요구 명세. RSL(언어) · REVS(분석기)</td></tr>
+<tr><td><span class="k">PSL/PSA</span></td><td>미시간대학. PSL(문제 기술 언어) + PSA(분석기)</td></tr>
+<tr><td>TAGS</td><td>시스템 공학 방법을 응용한 자동 접근. 개발 주기 전 과정 지원</td></tr>
+</table></div>
+<p><b>요구사항 관리 도구</b>: 요구사항의 저장·분류, <span class="k">변경 이력(버전)</span>, 영향 분석, <span class="k">추적성</span> 관리. 요구사항 추적표(RTM)로 요구사항 ↔ 설계 ↔ 테스트를 연결. 예: IBM DOORS, Jama</p>
+<div class="tip"><b>함정</b> SREM = TRW, SADT = SoftTech. 상위 CASE = 앞 단계(분석·설계), 하위 CASE = 뒤 단계(구현·테스트).</div>
+</div>
+
+<div class="card"><h3>UI 표준 · 지침 · 감성공학</h3>
+<ul>
+<li><span class="k">UI 표준</span>: 전체 시스템에 <b>공통</b>으로 적용하는 UI 규칙 (화면 구성, 화면 이동, 용어·아이콘 등) → 일관성 확보</li>
+<li><span class="k">UI 지침</span>: UI 요구사항·구현 제약 사항 등 개발 과정에서 <b>꼭 지켜야 할 세부 조건</b></li>
+<li>UI 요구사항 확인 순서: <span class="k">목표 정의 → 활동 사항 정의 → UI 요구사항 작성</span></li>
+<li>웹 접근성 4원칙(KWCAG): <span class="k">인식의 용이성, 운용의 용이성, 이해의 용이성, 견고성</span></li>
+</ul>
+<p><b>감성공학</b>: 인간의 감성(느낌·이미지)을 측정·분석해 <b>제품 설계 요소로 바꿔 반영</b>하는 공학</p>
+<div class="tbl"><table>
+<tr><th>접근</th><th>방법</th></tr>
+<tr><td>1류</td><td>감성 어휘(형용사)를 조사해 디자인 요소와 연결</td></tr>
+<tr><td>2류</td><td>개인의 생활 방식·문화 등 감성 차이를 고려</td></tr>
+<tr><td>3류</td><td>감성 어휘 대신 공학적 모델(수학·컴퓨터)로 감성을 디자인으로 변환</td></tr>
+</table></div>
+<p>UX(사용자 경험) 특징: <span class="k">주관성, 정황성(상황 의존), 총체성</span></p>
+<div class="tip"><b>함정</b> 표준 = 모두에게 같은 규칙, 지침 = 지켜야 할 조건·제약. 와이어프레임·스토리보드는 표준이 아니라 UI 설계 <b>도구</b>.</div>
+</div>
+
+<div class="card"><h3>인터페이스 요구사항 검증</h3>
+<p><b>내부</b> 인터페이스: 같은 조직 안 시스템·모듈 사이 / <b>외부</b> 인터페이스: 다른 기관·외부 시스템과 연계</p>
+<p>인터페이스 요구사항 = <b>기능적</b>(연계 기능, 송수신 데이터) + <b>비기능적</b>(성능, 보안, 제약)</p>
+<p>명세 항목: 인터페이스 이름, 송신·수신 시스템, 연계 방식, 송수신 데이터, 처리 주기, 제약 사항</p>
+<p>인터페이스 대상 식별: 송신 시스템 · 수신 시스템 · 중계 서버, 송수신 데이터(표준 항목, 업무 데이터, 공통 코드)</p>
+<div class="order">요구사항 검토 계획 수립 → 검토 및 오류 수정 → 베이스라인 설정</div>
+<ul>
+<li>검증 방법: 요구사항 검토(<span class="k">동료 검토, 워크스루, 인스펙션</span>), 프로토타이핑, 테스트 설계, CASE 도구</li>
+<li>검증 항목: <span class="k">완전성, 일관성, 명확성</span>, 기능성, 검증 가능성, 추적 가능성, 변경 용이성</li>
+</ul>
+<p>인터페이스 설계서: 송수신 흐름을 정적·동적 모형으로 표현 + 인터페이스별 상세 기능 명세</p>
+<div class="tip"><b>함정</b> 워크스루 = 미리 배포 후 짧은 검토 회의, <b>인스펙션</b> = 작성자 외 전문가의 가장 공식적인 검사.</div>
+</div>
+
+<div class="card"><h3>인터페이스 송수신 · 명세화</h3>
+<div class="tbl"><table>
+<tr><th>연계 방식</th><th>기술</th><th>특징</th></tr>
+<tr><td><span class="k">직접</span> 연계</td><td>DB Link, DB Connection, API/Open API, JDBC, 화면 링크</td><td>구현 단순·빠름 / 결합도 높고 보안 처리 약함</td></tr>
+<tr><td><span class="k">간접</span> 연계</td><td>연계 솔루션(<b>EAI, ESB</b>), 소켓, 웹 서비스</td><td>이기종 통합·변경에 유연 / 구성 복잡, 성능 저하 가능</td></tr>
+</table></div>
+<p>송수신 방식: <b>실시간</b>(발생 즉시) / <b>배치</b>(모아서 정해진 주기에), <b>동기</b>(응답이 올 때까지 기다림) / <b>비동기</b>(응답을 기다리지 않고 다음 처리)</p>
+<p><b>데이터 명세화</b>: 송수신 항목마다 이름·타입·길이·필수 여부·코드값을 정함. 전문 구성 = <span class="k">헤더(공통부) + 데이터(개별부) + 테일(종료부)</span></p>
+<p><b>오류 처리방안 명세화</b></p>
+<ul>
+<li>오류 유형: 연결 실패, 송신 실패, 데이터 형식·값 오류, 수신 처리 실패</li>
+<li>오류 코드·메시지 정의, 처리 방법(재전송, 롤백, <b>오류 로그</b> 기록, 관리자 알림)</li>
+</ul>
+<div class="tip"><b>함정</b> DB Link·API·JDBC는 <b>직접</b>, EAI·ESB·소켓·웹 서비스는 <b>간접</b> 연계.</div>
+</div>
+
+<div class="card"><h3>개발 표준 · 프레임워크</h3>
+<p><b>소프트웨어 개발 표준</b></p>
+<div class="tbl"><table>
+<tr><td><span class="k">ISO/IEC 12207</span></td><td>생명주기 프로세스 표준. <b>기본</b>(획득·공급·개발·운영·유지보수) / <b>지원</b>(문서화·형상관리·품질보증·검증·확인·합동검토·감사·문제해결) / <b>조직</b>(관리·기반구조·개선·교육)</td></tr>
+<tr><td>CMMI</td><td>조직의 프로세스 성숙도 5단계</td></tr>
+<tr><td>SPICE (ISO/IEC 15504)</td><td>프로세스 능력 평가 6단계(0~5)</td></tr>
+</table></div>
+<p>테일러링 절차: 프로젝트 특성 정의 → 표준 프로세스 선정·검증 → 상위 커스터마이징 → 세부 커스터마이징 → 문서화</p>
+<p><b>개발 프레임워크</b>: 공통 기능·구조를 미리 만들어 둔 반제품 뼈대. 특성 = <span class="k">모듈화, 재사용성, 확장성, 제어의 역흐름(IoC)</span></p>
+<ul>
+<li>라이브러리: 개발자가 필요할 때 <b>호출</b> / 프레임워크: 프레임워크가 흐름을 쥐고 개발자 코드를 호출</li>
+<li>예: Spring(Java), <b>전자정부 표준프레임워크</b>(Spring 기반, 공공), .NET Framework, Django(Python)</li>
+<li>효과: 품질 보증, 개발 용이, 변경 용이, 유지보수 비용 감소</li>
+</ul>
+<div class="tip"><b>함정</b> IoC = 흐름 제어권이 개발자가 아니라 프레임워크에 있음. 12207은 <b>생명주기</b>, 15504는 <b>프로세스 평가</b>.</div>
+</div>
+
+<div class="card"><h3>단위 모듈 구현 · IDE · 협업 도구</h3>
+<p><b>단위 모듈</b>: 한 가지 기능을 수행하는 가장 작은 구현 단위. 독립 컴파일, 재사용, 교체 가능</p>
+<div class="order">단위 기능 명세서 작성 → 입·출력 기능 구현 → 알고리즘 구현</div>
+<p><b>단위 모듈 테스트</b>: 모듈 하나를 따로 검사. 주로 화이트박스, 드라이버·스텁·목 객체로 주변을 대신. 도구 <span class="k">xUnit</span>(JUnit, NUnit, CppUnit), <span class="k">TDD</span>(테스트 주도 개발: 테스트를 <b>먼저</b> 작성 → 통과할 코드 작성 → 리팩토링)</p>
+<p><b>IDE</b>(통합 개발 환경): 코딩·컴파일·디버깅·배포를 한 프로그램에서. 기능: 편집, 컴파일, 디버깅, 형상관리·DB 연동</p>
+<p>예: <span class="k">Eclipse</span>(Java, 오픈소스), IntelliJ IDEA, Visual Studio(MS), Xcode(Apple), Android Studio</p>
+<p><b>협업 도구</b>: 여러 사람이 함께 일하도록 돕는 도구</p>
+<div class="tbl"><table>
+<tr><td>일정·이슈 관리</td><td>Jira, Trello, Redmine</td></tr>
+<tr><td>대화·정보 공유</td><td>Slack, Microsoft Teams, Confluence, Notion</td></tr>
+<tr><td>소스 공유</td><td>GitHub, GitLab</td></tr>
+<tr><td>디자인 공유</td><td>Figma, Zeplin</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> IDE = 개발 작업대, 협업 도구 = 사람 사이 소통, 빌드 도구(Maven·Gradle) = 빌드 자동화. 셋을 섞어 냄.</div>
+</div>
+
+<div class="card"><h3>애플리케이션 배포 · 모니터링 도구</h3>
+<p><b>패키징 절차</b></p>
+<div class="order">기능 식별 → 모듈화 → 빌드 진행 → 사용자 환경 분석 → 패키징 적용 시험 → 패키징 변경 개선</div>
+<p><b>배포 도구</b>(패키징 도구): 배포용 설치 파일을 만들고 콘텐츠를 <b>암호화·보안</b> 처리(DRM 연계). 고려: 반영할 OS·하드웨어 환경, 내부 콘텐츠 암호화, 이기종 연동, 사용자 편의성, 알맞은 암호 알고리즘</p>
+<p>배포 자동화(CI/CD): 빌드 → 테스트 → 배포를 자동으로. 예: Jenkins, GitLab CI</p>
+<p><b>모니터링 도구</b>: 운영 중인 애플리케이션의 동작 상태·성능을 감시</p>
+<div class="tbl"><table>
+<tr><th>구분</th><th>내용 · 도구</th></tr>
+<tr><td>변경 관리</td><td>변경이 미치는 영향 분석: ChangeMiner</td></tr>
+<tr><td>성능 관리(APM)</td><td>트랜잭션 수, 응답 시간, 자원 사용 감시. 리소스 방식(Nagios, Zabbix, Cacti) / 엔드투엔드 방식(VisualVM, <span class="k">Jennifer, Scouter</span>)</td></tr>
+<tr><td>정적 분석</td><td>실행 없이 코드 검사: PMD, Cppcheck, SonarQube, Checkstyle</td></tr>
+<tr><td>동적 분석</td><td>실행하며 결함·메모리 누수 검사: Avalanche, Valgrind</td></tr>
+</table></div>
+<div class="tip"><b>함정</b> Jennifer·Scouter = 성능 감시(APM). Avalanche·Valgrind = <b>동적</b> 분석.</div>
+</div>
+
+<div class="card"><h3>제품 SW 매뉴얼 작성</h3>
+<p><b>설치 매뉴얼</b>: 처음 설치하는 사용자 기준으로 설치 과정을 단계별로 (화면 캡처 포함)</p>
+<ul>
+<li>구성: 서문(문서 이력, 설치 도구 구성) → 기본 사항(제품 개요, 설치 파일, 시스템 환경) → 설치 절차 → 설치 후 확인 → 삭제(Uninstall) 방법 → FAQ·고객 지원</li>
+<li>작성 순서: <span class="k">기능 식별 → UI 분류 → 설치·백업 파일 확인 → Uninstall 절차 확인 → 이상 Case 확인 → 최종 매뉴얼 적용</span></li>
+</ul>
+<p><b>사용자 매뉴얼</b>: 설치 후 기능 사용법</p>
+<ul>
+<li>구성: 사용자 화면·UI 설명, 주요 기능, 설정 방법, 구동 환경, 사용 시 주의사항, <b>관리 정보(버전·빌드 번호)</b>, 고객 지원, 준수 정보(저작권)</li>
+<li>작성 순서: <span class="k">작성 지침 정의 → 구성 요소 정의 → 구성 요소별 내용 작성 → 검토</span></li>
+</ul>
+<div class="tip"><b>함정</b> 매뉴얼은 개발자가 아니라 <b>사용자 관점</b>. 문제가 생겼을 때 대처(이상 Case·FAQ)도 매뉴얼에 넣는다.</div>
+</div>
+
+<div class="card"><h3>버전 관리 방식 · 빌드 도구</h3>
+<div class="tbl"><table>
+<tr><th>방식</th><th>특징</th><th>도구</th></tr>
+<tr><td>공유 폴더</td><td>개발 파일을 약속된 공유 폴더에 복사</td><td>SCCS, RCS, PVCS, QVCS</td></tr>
+<tr><td>클라이언트/서버</td><td><b>중앙 서버</b> 저장소 하나. 서버 장애 시 작업 곤란</td><td><span class="k">CVS, SVN</span>, Clear Case</td></tr>
+<tr><td>분산 저장소</td><td>각자 <b>로컬 저장소</b>에 커밋 후 원격 저장소에 반영</td><td><span class="k">Git</span>, Mercurial, Bazaar</td></tr>
+</table></div>
+<p><b>Git 흐름</b>: 작업 폴더 —<code>add</code>→ 스테이징 영역 —<code>commit</code>→ 로컬 저장소 —<code>push</code>→ 원격 저장소</p>
+<p>그 외: <code>clone</code>(원격 복제), <code>pull</code>(원격 변경 가져와 병합), <code>branch</code>(갈래 만들기), <code>merge</code>(병합), <code>status</code>, <code>log</code></p>
+<p><b>빌드 자동화 도구</b></p>
+<ul>
+<li><span class="k">Ant</span>: Apache, XML(build.xml) 빌드 스크립트, 정해진 규칙이 적음</li>
+<li><span class="k">Maven</span>: Apache, <b>pom.xml</b>, 의존성(라이브러리) 자동 관리</li>
+<li><span class="k">Gradle</span>: Groovy·Kotlin 스크립트, <b>안드로이드 기본 빌드 도구</b>, 증분 빌드</li>
+<li><span class="k">Jenkins</span>: Java 기반 <b>CI 서버</b>, 웹 화면, Git·SVN 연동</li>
+</ul>
+<div class="tip"><b>함정</b> Git의 <code>commit</code>은 <b>로컬</b>에만 저장, 원격에 올리는 건 <code>push</code>. SVN의 commit은 바로 중앙 서버.</div>
+</div>
+
+<div class="card"><h3>테스트 시나리오 · 지식 체계</h3>
+<ul>
+<li>테스트 케이스: 입력값·실행 조건·기대 결과 한 묶음</li>
+<li><span class="k">테스트 시나리오</span>: 여러 테스트 케이스를 <b>동작 순서대로 묶은 집합</b> (업무 흐름 단위)</li>
+<li>테스트 스크립트: 자동화 도구가 실행할 단계별 절차</li>
+</ul>
+<p>시나리오 작성 유의: 시스템별·모듈별·항목별로 <b>분리</b>, 고객 요구사항·설계 문서 근거, 유스케이스 사이 업무 흐름이 정상인지 확인</p>
+<div class="order">테스트 계획 → 분석·설계 → 케이스·시나리오 작성 → 수행 → 결과 평가·리포팅</div>
+<p>산출물: 테스트 계획서, 테스트 케이스, 테스트 시나리오, 테스트 결과서</p>
+<div class="tbl"><table>
+<tr><th>목적별 테스트</th><th>확인하는 것</th></tr>
+<tr><td><span class="k">회복</span>(Recovery)</td><td>일부러 고장 낸 뒤 올바르게 복구되는지</td></tr>
+<tr><td><span class="k">안전</span>(Security)</td><td>불법 침입·접근을 막는지</td></tr>
+<tr><td><span class="k">강도</span>(Stress)</td><td>과부하(한계 이상)에서도 동작하는지</td></tr>
+<tr><td><span class="k">성능</span>(Performance)</td><td>응답 시간, 처리량, 반응 속도</td></tr>
+<tr><td>구조(Structure)</td><td>내부 논리 경로, 복잡도</td></tr>
+<tr><td>회귀(Regression)</td><td>변경 후 새 결함이 생기지 않았는지</td></tr>
+<tr><td><span class="k">병행</span>(Parallel)</td><td>기존 시스템과 같은 데이터를 넣어 결과 비교</td></tr>
+</table></div>
+<p>기반별: 명세 기반(블랙박스), 구조 기반(화이트박스), <b>경험 기반</b>(탐색적 테스트, 오류 예측). 탐색적 테스트 = 문서 없이 경험·직관으로 바로 탐색하며 테스트</p>
+<div class="tip"><b>함정</b> 강도 = 과부하, 성능 = 속도. 병행 = 옛 시스템과 비교, 회귀 = 고친 뒤 재확인.</div>
+</div>
+
+<div class="card"><h3>결함 관리 · 테스트 자동화</h3>
+<p>결함 관리 프로세스: 관리 계획 → 결함 기록 → 검토 → 수정 → 재확인 → 상태 추적·모니터링 → 최종 분석·보고서</p>
+<div class="order">등록(Open) → 검토(Reviewed) → 할당(Assigned) → 수정(Resolved) → 종료(Closed)</div>
+<p>그 밖의 상태: 보류(<b>Deferred</b>, 수정을 뒤로 미룸), 해제(<b>Clarified</b>, 검토해 보니 결함이 아님)</p>
+<ul>
+<li>결함 분류: 시스템 결함, 기능 결함, GUI 결함, 문서 결함</li>
+<li>심각도: 치명적 → 주요 → 보통 → 경미 → 단순 / 우선순위는 수정 순서(긴급도)</li>
+<li>결함 관리 도구: <span class="k">Mantis</span>, <span class="k">Trac</span>, <span class="k">Redmine</span>, Bugzilla, Jira</li>
+</ul>
+<p><b>테스트 자동화</b> 장점: 반복 작업 감소, 객관적·일관된 평가, 다중 플랫폼 지원 / 단점: 도구 교육, 초기 비용, 상용 도구 가격</p>
+<ul>
+<li><span class="k">데이터 주도</span>: 스프레드시트에 테스트 데이터를 두고 읽어서 실행</li>
+<li><span class="k">키워드 주도</span>: 스프레드시트에 데이터 + <b>동작 키워드</b>를 두고 실행</li>
+<li>도구 유형: 정적 분석, 테스트 실행, 성능 테스트, 테스트 통제, 테스트 하네스</li>
+</ul>
+<div class="tip"><b>함정</b> 심각도(얼마나 나쁜가) ≠ 우선순위(얼마나 빨리 고칠까). Mantis·Trac·Redmine = 결함 관리 도구.</div>
+</div>
+
+<div class="card"><h3>소스코드 품질 분석 · 최적화</h3>
+<p><b>정적</b> 분석: 실행하지 않고 코드 검사(코딩 표준, 복잡도, 잠재 결함) / <b>동적</b> 분석: 실행하면서 메모리 누수·스레드 결함 검사</p>
+<div class="tbl"><table>
+<tr><th>도구</th><th>구분</th><th>특징</th></tr>
+<tr><td>PMD</td><td>정적</td><td>Java 등. 버그, 미사용 변수, 중복 코드</td></tr>
+<tr><td>Cppcheck</td><td>정적</td><td>C/C++. 메모리 누수, 오버플로</td></tr>
+<tr><td>Checkstyle</td><td>정적</td><td>Java <b>코딩 표준</b> 준수 검사</td></tr>
+<tr><td>SonarQube</td><td>정적</td><td>중복·복잡도·코딩 표준 통합 분석, 플러그인</td></tr>
+<tr><td>ccm / Cobertura</td><td>정적</td><td>순환 복잡도 측정 / Java 테스트 커버리지</td></tr>
+<tr><td>Avalanche / Valgrind</td><td>동적</td><td>결함·취약점 / 메모리 누수·스레드 결함</td></tr>
+</table></div>
+<p><b>코드 인스펙션</b>: 계획 → 사전 교육 → 준비 → 인스펙션 회의 → 수정 → 후속 조치</p>
+<p><b>코드 최적화</b>: 클래스는 한 역할씩 분할, 인터페이스로 <b>느슨한 결합</b>, 코딩 형식(들여쓰기·줄바꿈) 준수, 좋은 이름, 알맞은 주석. 코드 스멜(중복 코드, 긴 메서드, 큰 클래스) → 리팩토링</p>
+<p>성능 지표: <span class="k">처리량</span>(Throughput, 단위 시간당 처리한 작업 수), <span class="k">응답 시간</span>(Response Time, 요청 후 <b>첫 응답</b>까지), 경과 시간(Turnaround Time, 요청부터 처리 <b>완료</b>까지), 자원 사용률(CPU·메모리·네트워크 사용량)</p>
+<div class="tip"><b>함정</b> Cppcheck·PMD·Checkstyle = 정적, Valgrind·Avalanche = 동적.</div>
+</div>
+
+<div class="card"><h3>인터페이스 기능 · 데이터 표준 확인</h3>
+<p><b>기능 확인</b>: 인터페이스 설계서(정적·동적 모형, 상세 기능 명세)와 정의서를 보고 모듈 사이 기능이 맞게 구현되는지 확인</p>
+<div class="tbl"><table>
+<tr><th>구현 방법</th><th>방식</th><th>예외 처리</th></tr>
+<tr><td>데이터 통신</td><td>JSON·XML 등으로 객체를 만들어 직접 송수신 (AJAX 등)</td><td>예외 메시지·응답 코드로 처리</td></tr>
+<tr><td>인터페이스 엔티티</td><td>송신·수신 <b>테이블</b>을 두고 상태값으로 주기적 처리</td><td>테이블에 오류 상태·코드 기록 후 재처리</td></tr>
+</table></div>
+<p><b>데이터 표준 확인</b>: 송수신 데이터의 항목명·타입·길이·코드값·필수 여부를 표준으로 통일. 송신 항목 ↔ 수신 항목 <span class="k">매핑</span>, 서로 다른 코드값 변환</p>
+<p><b>인터페이스 보안</b>: 취약점 분석 → 영역별 보안 적용</p>
+<ul>
+<li>네트워크: IPSec, SSL/TLS, S-HTTP / 애플리케이션: 시큐어 코딩 / DB: 암호화, 접근 통제</li>
+<li><span class="k">데이터 무결성 검사 도구</span>: Tripwire, AIDE, Samhain, Fcheck, Claymore, Slipwire (파일의 해시를 저장해 두고 변조 탐지)</li>
+</ul>
+<div class="tip"><b>함정</b> Tripwire는 암호화 도구가 아니라 <b>무결성(변조) 검사</b> 도구.</div>
+</div>
+
+<div class="card"><h3>연계 테스트 · 인터페이스 명세서</h3>
+<p><b>연계 테스트</b>: 송신 시스템 → 연계(중계) 서버 → 수신 시스템 <b>전 구간</b>에서 데이터가 정확히 전달되는지 확인</p>
+<div class="order">연계 테스트 케이스 작성 → 연계 테스트 환경 구축 → 연계 테스트 수행 → 수행 결과 검증</div>
+<ul>
+<li>송·수신 단위 테스트: 각 시스템의 송신·수신 기능만 따로 확인</li>
+<li>연계 통합 테스트: 전 구간 흐름, 송신 건수 = 수신 건수, 데이터 값 일치</li>
+</ul>
+<p><b>설계 산출물</b>(검증 근거): 인터페이스 정의서(목록·송수신 시스템), 인터페이스 명세서, 데이터·코드 정의서, 아키텍처 정의서, 연계 테스트 케이스·결과서</p>
+<p><b>인터페이스 명세서</b> 항목: 인터페이스 ID·이름, 송신·수신 시스템, 연계 방식, 송수신 방식(실시간·배치, 주기), 데이터 항목(이름·타입·길이·필수), 오류 처리 방식</p>
+<p>구현 검증: 검증 도구(xUnit, STAF, FitNesse, NTAF, Selenium, watir)로 기능 확인 + 감시 도구(APM)로 운영 중 확인</p>
+<div class="tip"><b>함정</b> 연계 테스트는 한 시스템만이 아니라 <b>송신~수신 전 구간</b>. 건수와 값이 모두 맞아야 통과.</div>
+</div>
