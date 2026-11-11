@@ -18,6 +18,20 @@
   var NUM = ['①', '②', '③', '④'];
   // 복수 정답(기출 '확정 답안' 정정) 지원: q.acc = [정답 인덱스들]
   function okA(q, k) { return q.acc ? q.acc.indexOf(k) > -1 : k === q.a; }
+  // 풀 때마다 보기 순서를 섞은 사본 (정답 번호 a·acc 도 따라감, id 는 그대로라 오답 노트 유지)
+  // 섞으면 뜻이 깨지는 문제는 그대로: 보기·해설에 ①~④ 번호가 나오거나, 보기가 숫자뿐(작은 수부터 두는 게 관례)
+  function mix(q) {
+    var o = q.o || [], e = String(q.e || ''), ANS = /(정답\s*)([①②③④](?:\s*[,·]\s*[①②③④])*)/g;
+    if (o.length !== 4 || /[①②③④]/.test(o.join('') + e.replace(ANS, '')) || o.every(function (x) { return /^[\s\d.,+\-−×%()/]+[가-힣a-zA-Z]{0,3}$/.test(String(x).trim()); })) return q;
+    var p = shuffle([0, 1, 2, 3]), c = Object.assign({}, q);
+    c.o = p.map(function (k) { return o[k]; });
+    c.a = p.indexOf(q.a);
+    if (q.acc) c.acc = q.acc.map(function (k) { return p.indexOf(k); });
+    // 기출 해설의 "정답 ③." 도 새 번호로
+    c.e = e.replace(ANS, function (m, pre, nums) { return pre + nums.replace(/[①②③④]/g, function (d) { return NUM[p.indexOf(NUM.indexOf(d))]; }); });
+    return c;
+  }
+  window.PilgiMix = mix;
 
   var OLD_SUBJ = { 1: '데이터베이스', 2: '전자계산기 구조', 3: '운영체제', 4: '소프트웨어 공학', 5: '데이터 통신' };
   LS.src = 'pilgi-cbt-src';
@@ -165,7 +179,7 @@
     }
     groups = groups.filter(function (g) { return g.qs.length; });
     var items = [];
-    groups.forEach(function (g, gi) { g.qs.forEach(function (q) { items.push({ q: q, g: gi, ans: -1, checked: false }); }); });
+    groups.forEach(function (g, gi) { g.qs.forEach(function (q) { items.push({ q: mix(q), g: gi, ans: -1, checked: false }); }); });
     if (!items.length) return;
     state = { mode: mode, arg: sub, label: label, groups: groups, items: items, cur: 0, instant: instant, end: minutes ? Date.now() + minutes * 60000 : 0, started: Date.now(), submitArmed: false };
     render();

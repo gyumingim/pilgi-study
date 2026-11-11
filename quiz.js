@@ -39,6 +39,7 @@
     box.querySelector('.qz-start').addEventListener('click', function () { run(box, title, order(qs)); });
   }
   function run(box, title, qs) {
+    if (window.PilgiMix) qs = qs.map(window.PilgiMix);  // 풀 때마다 보기 순서도 섞음
     var ans = qs.map(function () { return -1; });
     function draw() {
       var done = ans.filter(function (a) { return a > -1; }).length, right = ans.filter(function (a, i) { return a === qs[i].a; }).length;

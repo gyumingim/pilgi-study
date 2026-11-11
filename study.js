@@ -47,7 +47,7 @@
   // 차시별 기출 풀기 (로컬 전용, 바로 채점)
   function pastQuiz(card, ids) {
     var by = {}; (window.QBank || []).forEach(function (q) { by[q.id] = q; });
-    var qs = ids.map(function (i) { return by[i]; }).filter(Boolean), ans = qs.map(function () { return -1; });
+    var qs = ids.map(function (i) { return by[i]; }).filter(Boolean).map(window.PilgiMix || function (q) { return q; }), ans = qs.map(function () { return -1; });
     var box = card.querySelector('.pq') || document.createElement('section');
     box.className = 'quiz pq'; card.appendChild(box);
     function draw() {
