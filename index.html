@@ -79,9 +79,9 @@ body.hide .k.show{filter:none}
 footer{color:var(--muted);font-size:0.8125rem;padding-block:20px 40px;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.k{transition:none}}
 </style>
-<link rel="stylesheet" href="app.css?v=32">
-<link rel="stylesheet" href="visual.css?v=32">
-<link rel="stylesheet" href="theme.css?v=32">
+<link rel="stylesheet" href="app.css?v=33">
+<link rel="stylesheet" href="visual.css?v=33">
+<link rel="stylesheet" href="theme.css?v=33">
 </head>
 <body>
 
@@ -275,6 +275,7 @@ footer{color:var(--muted);font-size:0.8125rem;padding-block:20px 40px;border-top
 </ul>
 <p><b>응집도</b> (강함 → 약함, 왼쪽이 좋음)</p>
 <div class="order">기능 &gt; 순차 &gt; 교환(통신) &gt; 절차 &gt; 시간 &gt; 논리 &gt; 우연</div>
+<p>보기에는 정식 이름으로 나온다: 기능적·순차적·교환적(통신적)·절차적·시간적·논리적·우연적 <b>응집도</b> / 자료·스탬프·제어·외부·공통·내용 <b>결합도</b></p>
 <ul>
 <li>기능: 모듈 안 모든 요소가 한 가지 기능만 수행 (가장 좋음)</li>
 <li>순차: 한 활동의 출력이 다음 입력 / 교환: 같은 입력·출력 사용 / 절차: 순차적으로 수행</li>
@@ -484,6 +485,7 @@ footer{color:var(--muted);font-size:0.8125rem;padding-block:20px 40px;border-top
 <p>릴리즈 노트: 헤더, 개요, 목적, 이슈 요약, 재현 항목, 수정·개선 내용, 사용자 영향도, SW 지원 영향도, 노트, 면책 조항, 연락처</p>
 <p><b>DRM 구성</b>: 콘텐츠 제공자(저작권자), 콘텐츠 분배자(암호화 콘텐츠 유통, 쇼핑몰 등), 패키저(콘텐츠 + 메타데이터를 배포 단위로 묶음), 보안 컨테이너(원본을 안전하게 유통하는 전자 보안 장치), DRM 컨트롤러(배포된 콘텐츠 이용 권한 통제), 클리어링 하우스(라이선스·키 관리)</p>
 <p>DRM 기술: 암호화, 키 관리, 암호화 파일 생성, 식별 기술, 저작권 표현, 정책 관리, 크랙 방지, 인증</p>
+<p><span class="k">난독화</span>(Obfuscation): 코드를 사람이 읽기 어렵게 바꿔 역공학·크랙을 어렵게 하는 기술 (크랙 방지 수단)</p>
 <p>설치·사용자 매뉴얼: 목차 → 개요 → 기본 사항 → 설치 절차 …</p>
 </div>
 
@@ -788,9 +790,9 @@ END;</code></pre>
 
 <div class="card"><h3>SQL 분류</h3>
 <div class="tbl"><table>
-<tr><th>DDL 정의</th><td><code>CREATE</code> <code>ALTER</code> <code>DROP</code> <code>TRUNCATE</code></td></tr>
-<tr><th>DML 조작</th><td><code>SELECT</code> <code>INSERT</code> <code>UPDATE</code> <code>DELETE</code></td></tr>
-<tr><th>DCL 제어</th><td><code>GRANT</code> <code>REVOKE</code> <code>COMMIT</code> <code>ROLLBACK</code> <code>SAVEPOINT</code></td></tr>
+<tr><th>DDL 데이터 정의어</th><td><code>CREATE</code> <code>ALTER</code> <code>DROP</code> <code>TRUNCATE</code></td></tr>
+<tr><th>DML 데이터 조작어</th><td><code>SELECT</code> <code>INSERT</code> <code>UPDATE</code> <code>DELETE</code></td></tr>
+<tr><th>DCL 데이터 제어어</th><td><code>GRANT</code> <code>REVOKE</code> <code>COMMIT</code> <code>ROLLBACK</code> <code>SAVEPOINT</code></td></tr>
 </table></div>
 <pre><code>INSERT INTO 학생(학번, 이름) VALUES (1, '홍길동');
 UPDATE 학생 SET 학년 = 2 WHERE 학번 = 1;
@@ -881,7 +883,7 @@ FROM 사원;</code></pre>
 <div class="tbl"><table>
 <tr><td><span class="k">원자성</span> Atomicity</td><td>전부 실행되거나 전혀 실행 안 됨 (All or Nothing). Commit/Rollback</td></tr>
 <tr><td><span class="k">일관성</span> Consistency</td><td>실행 후에도 일관된 상태 유지</td></tr>
-<tr><td><span class="k">독립성</span> Isolation</td><td>실행 중인 트랜잭션에 다른 트랜잭션이 끼어들 수 없음</td></tr>
+<tr><td><span class="k">독립성</span>(격리성) Isolation</td><td>실행 중인 트랜잭션에 다른 트랜잭션이 끼어들 수 없음</td></tr>
 <tr><td><span class="k">영속성</span> Durability</td><td>완료된 결과는 영구 반영</td></tr>
 </table></div>
 <p>상태: 활동 → 부분 완료 → 완료(Commit) / 실패 → 철회(Abort)</p>
@@ -1025,13 +1027,13 @@ FROM 사원;</code></pre>
 <div class="card"><h3>정규화 <span class="tag">최다 출제</span></h3>
 <p>목적: 중복 최소화, <b>이상(Anomaly)</b> 제거 — 삽입 이상, 삭제 이상, 갱신 이상</p>
 <div class="tbl"><table>
-<tr><th>단계</th><th>조건</th></tr>
-<tr><td>1NF</td><td>모든 속성 값이 <span class="k">원자값</span></td></tr>
-<tr><td>2NF</td><td><span class="k">부분 함수 종속</span> 제거 (완전 함수 종속)</td></tr>
-<tr><td>3NF</td><td><span class="k">이행 함수 종속</span> 제거 (A→B, B→C 이면 A→C)</td></tr>
-<tr><td>BCNF</td><td><span class="k">결정자</span>가 모두 후보키</td></tr>
-<tr><td>4NF</td><td><span class="k">다치 종속</span>(한 값에 여러 값이 딸림, A→→B) 제거</td></tr>
-<tr><td>5NF</td><td><span class="k">조인 종속</span>(쪼갠 뒤 조인해야 원래 표가 복원됨) 제거</td></tr>
+<tr><th>단계 (정규형 NF)</th><th>조건</th></tr>
+<tr><td>1NF 제1정규형</td><td>모든 속성 값이 <span class="k">원자값</span></td></tr>
+<tr><td>2NF 제2정규형</td><td><span class="k">부분 함수 종속</span> 제거 (완전 함수 종속)</td></tr>
+<tr><td>3NF 제3정규형</td><td><span class="k">이행 함수 종속</span> 제거 (A→B, B→C 이면 A→C)</td></tr>
+<tr><td>BCNF 보이스-코드 정규형</td><td><span class="k">결정자</span>가 모두 후보키</td></tr>
+<tr><td>4NF 제4정규형</td><td><span class="k">다치 종속</span>(한 값에 여러 값이 딸림, A→→B) 제거</td></tr>
+<tr><td>5NF 제5정규형</td><td><span class="k">조인 종속</span>(쪼갠 뒤 조인해야 원래 표가 복원됨) 제거</td></tr>
 </table></div>
 <p><b>2NF 읽기</b>: 기본키 (A,B), (A,B)→C, A→D 이면 D는 키 일부(A)에만 종속 → <span class="k">A→D 가 부분 종속</span> → (A,D) 를 떼어 내 2NF</p>
 <p><b>BCNF 예</b>: (학생, 과목, 교수), 키 (학생, 과목), 교수→과목 → 결정자 교수가 후보키 아님 → (교수, 과목)·(학생, 교수)로 분해</p>
@@ -1592,6 +1594,7 @@ print(div(1, 0))   # EF-1</code></pre>
 <tr><td><code>chmod</code> 권한</td><td><code>chown</code> 소유자</td><td><code>ps</code> 프로세스</td><td><code>kill</code> 종료</td></tr>
 <tr><td><code>fork</code> 프로세스 생성</td><td><code>cat</code> 내용 보기</td><td><code>grep</code> 문자열 검색</td><td><code>pwd</code> 현재 경로</td></tr>
 </table></div>
+<p><span class="k">umask</span>: 새로 만드는 파일·디렉터리의 기본 권한에서 <b>뺄</b> 권한. 예) umask 022 → 디렉터리 755, 파일 644</p>
 <p><code>chmod 754 file</code> → <span class="k">rwx r-x r--</span> (r=4, w=2, x=1, 소유자·그룹·기타 순)</p>
 </div>
 
@@ -1682,6 +1685,7 @@ case "$2" in start) echo S;; stop) echo T;; *) echo U;; esac</code></pre>
 <li><span class="k">UDP</span>: 비연결형, 빠름, 신뢰성 낮음 (실시간 스트리밍, DNS)</li>
 <li><span class="k">ARP</span>(주소 결정): IP → MAC / <span class="k">RARP</span>(역 주소 결정): MAC → IP</li>
 <li>ICMP(인터넷 제어 메시지): 오류·제어 메시지 (ping) / IGMP: 멀티캐스트 그룹</li>
+<li><span class="k">SNMP</span>(간이 망 관리 프로토콜): 라우터·스위치 등 네트워크 장비의 상태를 모니터링·관리 (UDP 161)</li>
 </ul>
 <div class="tbl"><table>
 <tr><th>포트</th><th>서비스</th><th>포트</th><th>서비스</th></tr>
@@ -1753,6 +1757,7 @@ case "$2" in start) echo S;; stop) echo T;; *) echo U;; esac</code></pre>
 <tr><td><span class="k">L7 스위치</span></td><td>7</td><td><b>URL·쿠키·내용</b> 기준 분산, 콘텐츠 필터링</td></tr>
 <tr><td>게이트웨이</td><td>상위 계층</td><td>서로 다른 프로토콜의 망을 연결(프로토콜 변환)</td></tr>
 </table></div>
+<p><span class="k">STP</span>(Spanning Tree Protocol): 스위치·브리지를 여러 경로로 이으면 생기는 <b>루프</b>를 막으려고 일부 포트를 막아 트리 모양으로 만드는 L2 프로토콜 (스위칭 방식이 아님)</p>
 <p><span class="k">백본 스위치</span>: 네트워크 중심(코어)에서 하위 스위치·라우터를 묶는 대용량 고성능 스위치. 계층 설계 = 코어(백본) → 분배(액세스 스위치를 묶고 VLAN 간 라우팅·정책 적용) → 액세스(사용자 단말이 직접 연결되는 층)</p>
 <p>스위칭 방식: <b>Store-and-Forward</b>(프레임 전체 저장 후 오류 검사) · <b>Cut-Through</b>(목적지 MAC만 보고 바로 전달, 가장 빠름) · <b>Fragment-Free</b>(앞 64바이트 확인 후 전달)</p>
 <p><b>VLAN</b>: 물리 위치와 상관없이 스위치에서 논리적으로 LAN을 나눔 → 브로드캐스트 도메인 분리</p>
@@ -2317,49 +2322,49 @@ case "$2" in start) echo S;; stop) echo T;; *) echo U;; esac</code></pre>
 정보처리기사 필기 2027년 개편(4과목 80문항) 기준으로 묶었습니다. 개편 구성은 위키·교재 소개 자료 기준이니, 큐넷 공식 출제기준 원문으로 최종 확인하세요. 최신 출제기준과 세부 항목은 큐넷(q-net.or.kr)에서 확인하세요.
 </footer>
 
-<script src="anim.js?v=32"></script>
-<script src="scenes-s1.js?v=32"></script>
-<script src="scenes-s2.js?v=32"></script>
-<script src="scenes-s3.js?v=32"></script>
-<script src="scenes-s4.js?v=32"></script>
-<script src="scenes-s5.js?v=32"></script>
-<script src="questions-s1.js?v=32"></script>
-<script src="questions-s2.js?v=32"></script>
-<script src="questions-s3.js?v=32"></script>
-<script src="questions-s4.js?v=32"></script>
-<script src="questions-s5.js?v=32"></script>
-<script src="quiz-s1a.js?v=32"></script>
-<script src="quiz-s1b.js?v=32"></script>
-<script src="quiz-s2.js?v=32"></script>
-<script src="quiz-s3.js?v=32"></script>
-<script src="quiz-s4.js?v=32"></script>
-<script src="quiz-extra-solid.js?v=32"></script>
-<script src="gap-s1-quiz.js?v=32"></script>
-<script src="gap-s1-scenes.js?v=32"></script>
-<script src="gap-s2-quiz.js?v=32"></script>
-<script src="gap-s2-scenes.js?v=32"></script>
-<script src="gap-s3-quiz.js?v=32"></script>
-<script src="gap-s3-scenes.js?v=32"></script>
-<script src="gap-s4-quiz.js?v=32"></script>
-<script src="gap-s4-scenes.js?v=32"></script>
-<script src="applied-s1.js?v=32"></script>
-<script src="applied-s2.js?v=32"></script>
-<script src="applied-s3.js?v=32"></script>
-<script src="applied-s4.js?v=32"></script>
-<script src="local/qbank-local.js?v=32"></script>
-<script src="account.js?v=32"></script>
-<script src="app.js?v=32"></script>
-<script src="visual-1a.js?v=32"></script>
-<script src="visual-1b.js?v=32"></script>
-<script src="visual-2.js?v=32"></script>
-<script src="visual-3.js?v=32"></script>
-<script src="visual-4.js?v=32"></script>
-<script src="visual.js?v=32"></script>
-<script src="cbt.js?v=32"></script>
-<script src="ui.js?v=32"></script>
-<script src="freq.js?v=32"></script>
-<script src="local/freq-ids.js?v=32"></script>
-<script src="study.js?v=32"></script>
-<script src="quiz.js?v=32"></script>
+<script src="anim.js?v=33"></script>
+<script src="scenes-s1.js?v=33"></script>
+<script src="scenes-s2.js?v=33"></script>
+<script src="scenes-s3.js?v=33"></script>
+<script src="scenes-s4.js?v=33"></script>
+<script src="scenes-s5.js?v=33"></script>
+<script src="questions-s1.js?v=33"></script>
+<script src="questions-s2.js?v=33"></script>
+<script src="questions-s3.js?v=33"></script>
+<script src="questions-s4.js?v=33"></script>
+<script src="questions-s5.js?v=33"></script>
+<script src="quiz-s1a.js?v=33"></script>
+<script src="quiz-s1b.js?v=33"></script>
+<script src="quiz-s2.js?v=33"></script>
+<script src="quiz-s3.js?v=33"></script>
+<script src="quiz-s4.js?v=33"></script>
+<script src="quiz-extra-solid.js?v=33"></script>
+<script src="gap-s1-quiz.js?v=33"></script>
+<script src="gap-s1-scenes.js?v=33"></script>
+<script src="gap-s2-quiz.js?v=33"></script>
+<script src="gap-s2-scenes.js?v=33"></script>
+<script src="gap-s3-quiz.js?v=33"></script>
+<script src="gap-s3-scenes.js?v=33"></script>
+<script src="gap-s4-quiz.js?v=33"></script>
+<script src="gap-s4-scenes.js?v=33"></script>
+<script src="applied-s1.js?v=33"></script>
+<script src="applied-s2.js?v=33"></script>
+<script src="applied-s3.js?v=33"></script>
+<script src="applied-s4.js?v=33"></script>
+<script src="local/qbank-local.js?v=33"></script>
+<script src="account.js?v=33"></script>
+<script src="app.js?v=33"></script>
+<script src="visual-1a.js?v=33"></script>
+<script src="visual-1b.js?v=33"></script>
+<script src="visual-2.js?v=33"></script>
+<script src="visual-3.js?v=33"></script>
+<script src="visual-4.js?v=33"></script>
+<script src="visual.js?v=33"></script>
+<script src="cbt.js?v=33"></script>
+<script src="ui.js?v=33"></script>
+<script src="freq.js?v=33"></script>
+<script src="local/freq-ids.js?v=33"></script>
+<script src="study.js?v=33"></script>
+<script src="quiz.js?v=33"></script>
 </body>
 </html>
