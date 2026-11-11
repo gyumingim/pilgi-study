@@ -21,3 +21,7 @@ python build.py
 ## 저장소에 없는 것
 - `local/` : 개인이 받은 기출 PDF에서 변환한 문제(`python tools/pdf2qbank.py`로 다시 만듦)
 - `data/`  : 계정·진도 JSON
+
+## 배포 (Cloudflare, 무료)
+`sh deploy.sh` → https://pilgi-study.a31620504.workers.dev
+정적 페이지만 올라가므로 계정 기능은 꺼지고, 진도는 각 기기의 브라우저에 저장된다.

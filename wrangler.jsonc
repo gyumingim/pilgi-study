@@ -1,0 +1,6 @@
+{
+  // Cloudflare 배포 설정: dist/ 의 정적 파일만 올린다 (server.js·local/·data/ 제외)
+  "name": "pilgi-study",
+  "compatibility_date": "2026-11-10",
+  "assets": { "directory": "dist" }
+}

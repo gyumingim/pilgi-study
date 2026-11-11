@@ -6,3 +6,5 @@ data/
 tools/_fill_backup/
 *.tmp
 __pycache__/
+dist/
+.wrangler/
