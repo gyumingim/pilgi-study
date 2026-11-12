@@ -32,6 +32,8 @@
     '.vz1a-rel{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;align-items:center;font-size:.8125rem}' +
     '.vz1a-rel svg{width:84px;height:24px;display:block}' +
     '.vz1a-rel b{font-size:.875rem}' +
+    '.vz1a-ex{display:block;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}' +
+    '.vz1a-ex code{color:var(--ink)}' +
     '.vz1a-big{font-family:var(--f-mono);font-size:1.25rem;font-weight:700;color:var(--accent);line-height:1}' +
     '.vz1a-msg{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;font-size:.8125rem;text-align:center}' +
     '.vz1a-msg > div{padding:6px 4px;flex:1;min-width:0}' +
@@ -270,7 +272,26 @@
       '<line x1="100" y1="45" x2="150" y2="45" ' + SI + '/><path d="M142 38 L154 45 L142 52" ' + SI + '/><text x="127" y="108" text-anchor="middle" ' + TX + '>자료흐름</text><text x="127" y="126" text-anchor="middle" ' + TM + '>화살표</text>' +
       '<line x1="176" y1="30" x2="240" y2="30" ' + SI + '/><line x1="176" y1="60" x2="240" y2="60" ' + SI + '/><text x="208" y="108" text-anchor="middle" ' + TX + '>자료저장소</text><text x="208" y="126" text-anchor="middle" ' + TM + '>평행선</text>' +
       '<rect x="264" y="22" width="64" height="46" ' + FP + '/><text x="296" y="108" text-anchor="middle" ' + TX + '>단말</text><text x="296" y="126" text-anchor="middle" ' + TM + '>사각형</text>' +
-      '</svg>') +
+      '</svg>' +
+      row('c2', [
+        box('프로세스 ○', '처리·변환 · 예) <code>(수강 처리)</code> 신청서를 받아 기록'),
+        box('자료흐름 →', '오가는 데이터 · 예) <code>신청서</code> <code>수강 내역</code>'),
+        box('자료저장소 ═', '쌓아 두는 곳 · 예) <code>수강 DB</code> <code>학생 파일</code>'),
+        box('단말 □', '시스템 밖 사람·기관 · 예) <code>학생</code> <code>교수</code>')
+      ])) +
+    sec('DFD 예시 한 장으로 읽기',
+      '<div class="vz-box hl">' +
+      '<svg class="vz-svg" viewBox="0 0 340 104" role="img" aria-label="수강 신청 DFD 예시">' +
+      '<rect x="6" y="30" width="62" height="36" ' + FP + '/><text x="37" y="53" text-anchor="middle" ' + TX + '>학생</text>' +
+      '<line x1="68" y1="48" x2="114" y2="48" ' + SI + '/><path d="M106 42 L115 48 L106 54" ' + SI + '/><text x="90" y="38" text-anchor="middle" ' + TX + '>신청서</text>' +
+      '<circle cx="150" cy="48" r="34" ' + FP + '/><text x="150" y="44" text-anchor="middle" ' + TX + '>수강</text><text x="150" y="62" text-anchor="middle" ' + TX + '>처리</text>' +
+      '<line x1="184" y1="48" x2="236" y2="48" ' + SI + '/><path d="M228 42 L237 48 L228 54" ' + SI + '/><text x="210" y="38" text-anchor="middle" ' + TX + '>내역</text>' +
+      '<line x1="242" y1="32" x2="334" y2="32" ' + SI + '/><line x1="242" y1="64" x2="334" y2="64" ' + SI + '/><text x="288" y="53" text-anchor="middle" ' + TX + '>수강 DB</text>' +
+      '<text x="37" y="98" text-anchor="middle" ' + TM + '>단말</text><text x="150" y="98" text-anchor="middle" ' + TM + '>프로세스</text><text x="288" y="98" text-anchor="middle" ' + TM + '>자료저장소</text>' +
+      '<text x="90" y="72" text-anchor="middle" ' + TM + '>흐름</text><text x="210" y="72" text-anchor="middle" ' + TM + '>흐름</text>' +
+      '</svg>' +
+      '<div class="vz-d">학생(밖)이 신청서를 보내면 → 수강 처리가 받아서 → 수강 내역을 수강 DB에 쌓는다.</div></div>' +
+      trap('<b>단말(사각형)</b>은 시스템 <b>밖</b>의 사람·기관, <b>자료저장소(평행선)</b>는 시스템 <b>안</b>에 쌓인 파일·DB.')) +
     sec('자료사전(DD) 기호', row('c3', [
       box('<code>=</code>', '정의 · 예) <code>주문 = …</code> "주문은 …로 이루어진다"'),
       box('<code>+</code>', '연결(구성) · 예) <code>이름 + 전화번호</code> 둘 다 있음'),
@@ -313,13 +334,15 @@
     sec('사물 4종', row('c2', [box('구조 사물', '정적 요소 · 클래스, 유스케이스, 컴포넌트'), box('행동 사물', '동작 · 상호작용, 상태 머신'), box('그룹 사물', '요소 묶음 · 패키지'), box('주해 사물', '부가 설명 · 노트')])) +
     sec('관계 6종 — 표기',
       '<div class="vz1a-rel">' +
-      relSvg('<line x1="4" y1="12" x2="80" y2="12" ' + SI + '/>') + '<div><b>연관</b> 서로 관련 · 실선</div>' +
-      relSvg('<line x1="4" y1="12" x2="60" y2="12" ' + SI + '/><path d="M60 12 L70 6 L80 12 L70 18 Z" ' + FP + '/>') + '<div><b>집합</b> 전체-부분, 부분 독립 · 빈 마름모</div>' +
-      relSvg('<line x1="4" y1="12" x2="60" y2="12" ' + SI + '/><path d="M60 12 L70 6 L80 12 L70 18 Z" ' + FI + '/>') + '<div><b>포함</b> 전체-부분, 생명주기 같이 · 채운 마름모</div>' +
-      relSvg('<line x1="4" y1="12" x2="66" y2="12" ' + SI + '/><path d="M66 4 L80 12 L66 20 Z" ' + FP + '/>') + '<div><b>' + K('일반화') + '</b> 상속(is-a) · 빈 삼각형 화살표</div>' +
-      relSvg('<line x1="4" y1="12" x2="78" y2="12" ' + SD + '/><path d="M68 5 L80 12 L68 19" ' + SI + '/>') + '<div><b>의존</b> 짧은 시간 사용 · 점선 화살표</div>' +
-      relSvg('<line x1="4" y1="12" x2="66" y2="12" ' + SD + '/><path d="M66 4 L80 12 L66 20 Z" ' + FP + '/>') + '<div><b>실체화</b> 인터페이스 구현 · 점선 + 빈 삼각형</div>' +
-      '</div>') +
+      relSvg('<line x1="4" y1="12" x2="80" y2="12" ' + SI + '/>') + '<div><b>연관</b> 서로 관련 · 실선<span class="vz1a-ex">예) <code>학생 — 강의</code> 학생이 강의를 들음</span></div>' +
+      relSvg('<line x1="4" y1="12" x2="60" y2="12" ' + SI + '/><path d="M60 12 L70 6 L80 12 L70 18 Z" ' + FP + '/>') + '<div><b>집합</b> 전체-부분, 부분 독립 · 빈 마름모<span class="vz1a-ex">예) <code>강의실 ◇— 의자</code> 강의실 없애도 의자는 남음</span></div>' +
+      relSvg('<line x1="4" y1="12" x2="60" y2="12" ' + SI + '/><path d="M60 12 L70 6 L80 12 L70 18 Z" ' + FI + '/>') + '<div><b>포함</b> 전체-부분, 생명주기 같이 · 채운 마름모<span class="vz1a-ex">예) <code>집 ◆— 방</code> 집 없애면 방도 없어짐</span></div>' +
+      relSvg('<line x1="4" y1="12" x2="66" y2="12" ' + SI + '/><path d="M66 4 L80 12 L66 20 Z" ' + FP + '/>') + '<div><b>' + K('일반화') + '</b> 상속(is-a) · 빈 삼각형 화살표<span class="vz1a-ex">예) <code>개 —▷ 동물</code> 개는 동물이다(is-a)</span></div>' +
+      relSvg('<line x1="4" y1="12" x2="78" y2="12" ' + SD + '/><path d="M68 5 L80 12 L68 19" ' + SI + '/>') + '<div><b>의존</b> 짧은 시간 사용 · 점선 화살표<span class="vz1a-ex">예) <code>주문 ⇢ 결제</code> 결제를 매개변수로 잠깐 씀</span></div>' +
+      relSvg('<line x1="4" y1="12" x2="66" y2="12" ' + SD + '/><path d="M66 4 L80 12 L66 20 Z" ' + FP + '/>') + '<div><b>실체화</b> 인터페이스 구현 · 점선 + 빈 삼각형<span class="vz1a-ex">예) <code>새 ⇢▷ &lt;&lt;interface&gt;&gt; 날수있다</code> 새가 &quot;날기&quot; 약속을 구현</span></div>' +
+      '</div>' +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d" style="overflow-wrap:anywhere"><code>주문 ◆— 주문항목</code> 주문을 지우면 항목도 같이 지워진다(<b>포함</b>). <code>팀 ◇— 선수</code> 팀이 해체돼도 선수는 남는다(<b>집합</b>).</div></div>' +
+      trap('빈 마름모 ◇ = <b>집합</b>(부분이 혼자 살아남음), 채운 마름모 ◆ = <b>포함</b>(같이 죽음). 마름모는 <b>전체</b> 쪽에 붙는다.')) +
     sec('스테레오타입 — UML 기본 요소 밖의 새 의미를 붙이는 확장 표기', '<div class="vz1a-f">&lt;&lt;interface&gt;&gt; 처럼 &lt;&lt; &gt;&gt; 길러멧</div>')
   );
 
@@ -349,7 +372,14 @@
         '<ellipse cx="34" cy="30" rx="28" ry="15" ' + FP + '/><ellipse cx="126" cy="30" rx="28" ry="15" style="fill:var(--c4-soft);stroke:var(--c4);stroke-width:2"/>' +
         ln(62, 30, 96, 30, SD) + '<path d="M71 24 L62 30 L71 36" ' + SI + '/>' + '<path d="M80 6 L88 14 L80 22 L72 14 Z" style="fill:var(--paper);stroke:var(--c4);stroke-width:2"/>' + tx(80, 19, '?', TB, 'middle') +
         mvg(-34, 0, 0, 8, dt(96, 30, 5, 'c4'), 'mv2'), 'c4')) +
-      cap('왼쪽 = 기본 유스케이스. 화살표 방향: 포함은 기본 → 포함 UC, 확장은 <b>확장 UC → 기본</b> (반대)')) +
+      cap('왼쪽 = 기본 유스케이스. 화살표 방향: 포함은 기본 → 포함 UC, 확장은 <b>확장 UC → 기본</b> (반대)') +
+      row('c3', [
+        box(K('포함'), '예) <code>출금하기 ⇢ &lt;&lt;include&gt;&gt; 비밀번호 확인</code> 출금할 때마다 <b>항상</b> 확인', 'ok'),
+        box(K('확장'), '예) <code>영수증 출력 ⇢ &lt;&lt;extend&gt;&gt; 출금하기</code> 원할 때<b>만</b> 출력', 'c4'),
+        box('일반화', '예) <code>지문 로그인 —▷ 로그인</code> 지문 로그인은 로그인의 한 종류')
+      ]) +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기 (ATM)</div><div class="vz-d" style="overflow-wrap:anywhere">출금하기는 비밀번호 확인을 <b>반드시</b> 끌어 쓴다(포함, 화살표 출금 → 확인). 영수증 출력은 <b>고객이 원하면</b> 출금하기에 끼어든다(확장, 화살표 영수증 → 출금).</div></div>' +
+      trap('화살표 방향: include 는 <b>기본 → 포함</b>, extend 는 <b>확장 → 기본</b>. &quot;항상&quot;이면 포함, &quot;~할 때만&quot;이면 확장.')) +
     sec('상태 vs 활동', vs(
       mt('상태', '객체의 상태 변화(이벤트)',
         cir(30, 30, 18) + cir(130, 30, 18) +

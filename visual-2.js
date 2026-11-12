@@ -42,7 +42,21 @@
     '.vz2-grid > span.miss{background:var(--bad-soft);color:var(--bad);font-weight:700}' +
     '.vz2-grid > span.c{font-family:var(--f-mono);font-weight:700;color:var(--accent)}' +
     '.vz2-sym{font-size:1.5rem;line-height:1;color:var(--accent);font-weight:700}' +
+    '.vz2-ex{display:block;margin-top:2px;overflow-wrap:anywhere}' +
+    '.vz2-ex code,.vz2-tb code{color:var(--ink)}' +
+    '.vz2-tbw{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}' +
+    '.vz2-tb{border-collapse:collapse;font-size:.875rem;background:var(--paper)}' +
+    '.vz2-tb caption{font-weight:700;font-size:.8125rem;text-align:left;padding-bottom:2px}' +
+    '.vz2-tb td,.vz2-tb th{border:1px solid var(--line);padding:2px 7px;text-align:center}' +
+    '.vz2-tb th{background:var(--accent-soft)}' +
+    '.vz2-tb .on td{background:var(--ok-soft);font-weight:700}' +
+    '.vz2-tb u{text-decoration-thickness:2px}' +
     '</style>';
+  var ex = function (t) { return '<span class="vz2-ex">예) ' + t + '</span>'; };
+  var tb = function (capt, head, rows, on) {
+    return '<table class="vz2-tb"><caption>' + capt + '</caption><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (r, i) { return '<tr' + (on && on.indexOf(i) >= 0 ? ' class="on"' : '') + '>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  };
 
   // ---- 움직이는 그림(SVG) 도우미 — 클래스·keyframes 접두사 vza2- (ANIMVIS_GUIDE) ----
   var AN = function (n, extra, dur) { return '.vza2-anim .' + n + '{animation:' + n + ' ' + (dur || '8s') + ' ease-in-out infinite' + (extra ? ';' + extra : '') + '}'; };
@@ -472,20 +486,27 @@
       box('관계대수', k('절차적') + '<br><b>어떻게</b> 구하는지', 'c1'),
       box('관계해석', k('비절차적') + '<br><b>무엇</b>을 원하는지<br>프레디킷 해석 기반 · Codd 제안', 'c2'))),
     sec('순수 관계 연산자', row(4, [
-      box('<span class="vz2-sym">' + k('σ') + '</span> Select', '행 (조건) 선택', 'c1'),
-      box('<span class="vz2-sym">' + k('π') + '</span> Project', '열 (속성) 선택', 'c2'),
-      box('<span class="vz2-sym">' + k('⋈') + '</span> Join', '공통 속성으로 결합', 'c3'),
-      box('<span class="vz2-sym">' + k('÷') + '</span> Division', '모두 포함하는 것', 'c4')
+      box('<span class="vz2-sym">' + k('σ') + '</span> Select', '행 (조건) 선택' + ex('<code>σ 학과=\'컴공\'(학생)</code> → 하나·세찬 <b>2행</b>'), 'c1'),
+      box('<span class="vz2-sym">' + k('π') + '</span> Project', '열 (속성) 선택' + ex('<code>π 이름(학생)</code> → 이름 <b>열만</b> 3개'), 'c2'),
+      box('<span class="vz2-sym">' + k('⋈') + '</span> Join', '공통 속성으로 결합' + ex('<code>학생 ⋈ 수강</code> 학번이 같은 행끼리 붙임 → 6행'), 'c3'),
+      box('<span class="vz2-sym">' + k('÷') + '</span> Division', '모두 포함하는 것' + ex('<code>수강 ÷ 과목{국어,수학}</code> → 둘 다 들은 학번 1, 3'), 'c4')
     ])),
-    sec('일반 집합 연산자', row(4, [
-      box('<span class="vz2-sym">∪</span>', '합집합'),
-      box('<span class="vz2-sym">∩</span>', '교집합'),
-      box('<span class="vz2-sym">−</span>', '차집합'),
-      box('<span class="vz2-sym">×</span>', '교차곱<br>차수 <b>더함</b>, 카디널리티 <b>곱함</b>', 'hl')
-    ])),
+    sec('예시 표로 읽기 (위 예의 재료)',
+      '<div class="vz2-tbw">' +
+      tb('학생', ['<u>학번</u>', '이름', '학과'], [['1', '하나', '컴공'], ['2', '두리', '경영'], ['3', '세찬', '컴공']], [0, 2]) +
+      tb('수강', ['학번', '과목'], [['1', '국어'], ['1', '수학'], ['2', '국어'], ['3', '국어'], ['3', '수학'], ['3', '영어']]) +
+      '</div>' +
+      '<div class="vz-d">초록 행 = <code>σ 학과=\'컴공\'</code> 결과. ÷ 는 국어·수학을 <b>둘 다</b> 가진 학번만: 1(국어·수학), 3(국어·수학·영어). 2는 수학이 없어 빠짐.</div>' +
+      trap('σ 는 <b>행</b>(가로)을 고르고, π 는 <b>열</b>(세로)을 고른다. 시그마 = 조건, 파이 = 속성 이름.')),
+    sec('일반 집합 연산자 — 예) R = {사과, 배, 감}, S = {배, 귤}', row(4, [
+      box('<span class="vz2-sym">∪</span>', '합집합' + ex('R ∪ S = {사과, 배, 감, 귤}')),
+      box('<span class="vz2-sym">∩</span>', '교집합' + ex('R ∩ S = {배}')),
+      box('<span class="vz2-sym">−</span>', '차집합' + ex('R − S = {사과, 감}')),
+      box('<span class="vz2-sym">×</span>', '교차곱<br>차수 <b>더함</b>, 카디널리티 <b>곱함</b>' + ex('2열·3행 × 4열·5행 → <b>6열 · 15행</b>'), 'hl')
+    ]) + trap('× 는 열(차수)은 <b>더하고</b> 행(카디널리티)은 <b>곱한다</b>. 2+4 = 6열, 3×5 = 15행.')),
     sec('관계해석 기호', row(2, [
-      box('<span class="vz2-sym">∀</span> 전칭 정량자', '모든 것', 'c1'),
-      box('<span class="vz2-sym">∃</span> 존재 정량자', '하나라도', 'c2')
+      box('<span class="vz2-sym">∀</span> 전칭 정량자', '모든 것' + ex('<code>∀x</code> &quot;<b>모든</b> 학생이 …&quot;'), 'c1'),
+      box('<span class="vz2-sym">∃</span> 존재 정량자', '하나라도' + ex('<code>∃x</code> &quot;<b>적어도 한</b> 학생이 …&quot;'), 'c2')
     ]))
   ]);
 
@@ -527,6 +548,35 @@
       box('물리적', '저장 구조·' + k('인덱스') + '·접근 경로<br>응답시간·저장공간·트랜잭션 처리량', 'c3')
     ])),
     sec('E-R 기호', erSvg),
+    sec('E-R 예시 한 장으로 읽기',
+      '<div class="vz-box hl">' +
+      '<svg class="vz-svg" viewBox="0 0 340 160" role="img" aria-label="학생-수강-과목 E-R 예시">' +
+      '<line x1="38" y1="46" x2="38" y2="90" style="stroke:var(--ink);stroke-width:1.5"/>' +
+      '<line x1="118" y1="46" x2="66" y2="90" style="stroke:var(--ink);stroke-width:1.5"/>' +
+      '<line x1="200" y1="46" x2="76" y2="90" style="stroke:var(--ink);stroke-width:1.5"/>' +
+      '<ellipse cx="38" cy="30" rx="32" ry="16" style="fill:var(--paper);stroke:var(--c3);stroke-width:2"/>' +
+      '<text x="38" y="35" text-anchor="middle" style="fill:var(--ink);font-size:13px">학번</text><path d="M24 38 H52" style="stroke:var(--ink);stroke-width:1.5"/>' +
+      '<ellipse cx="118" cy="30" rx="32" ry="16" style="fill:var(--paper);stroke:var(--c3);stroke-width:2"/>' +
+      '<text x="118" y="35" text-anchor="middle" style="fill:var(--ink);font-size:13px">이름</text>' +
+      '<ellipse cx="210" cy="30" rx="48" ry="18" style="fill:var(--paper);stroke:var(--c3);stroke-width:2"/>' +
+      '<ellipse cx="210" cy="30" rx="41" ry="12" style="fill:none;stroke:var(--c3);stroke-width:2"/>' +
+      '<text x="210" y="35" text-anchor="middle" style="fill:var(--ink);font-size:13px">자격증</text>' +
+      '<rect x="10" y="90" width="70" height="34" style="fill:var(--paper);stroke:var(--c1);stroke-width:2"/>' +
+      '<text x="45" y="112" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">학생</text>' +
+      '<line x1="80" y1="107" x2="130" y2="107" style="stroke:var(--ink);stroke-width:2"/>' +
+      '<path d="M130 107 L170 85 L210 107 L170 129 Z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5"/>' +
+      '<text x="170" y="112" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">수강</text>' +
+      '<line x1="210" y1="107" x2="260" y2="107" style="stroke:var(--ink);stroke-width:2"/>' +
+      '<rect x="260" y="90" width="70" height="34" style="fill:var(--paper);stroke:var(--c1);stroke-width:2"/>' +
+      '<text x="295" y="112" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">과목</text>' +
+      '<text x="105" y="100" text-anchor="middle" style="fill:var(--accent);font-size:14px;font-weight:700">N</text>' +
+      '<text x="235" y="100" text-anchor="middle" style="fill:var(--accent);font-size:14px;font-weight:700">M</text>' +
+      '<text x="45" y="148" text-anchor="middle" style="fill:var(--muted);font-size:13px">개체</text>' +
+      '<text x="170" y="148" text-anchor="middle" style="fill:var(--muted);font-size:13px">관계</text>' +
+      '<text x="295" y="148" text-anchor="middle" style="fill:var(--muted);font-size:13px">개체</text>' +
+      '</svg>' +
+      '<div class="vz-d">학생은 학번(<b>밑줄</b> = 기본키)·이름을 가지고, 자격증은 <b>여러 개</b>일 수 있어 이중 타원. 학생 N명이 과목 M개를 수강 = <b>N:M</b>.</div></div>' +
+      trap('<b>이중 타원</b> = 값이 여러 개(자격증), <b>밑줄</b> = 하나로 구별하는 기본키(학번). 둘을 바꿔 내는 문제 주의.')),
     sec('데이터 모델 구성', pills([k('구조'), k('연산'), k('제약 조건')]))
   ]);
 
@@ -571,11 +621,12 @@
 
   // ---- 15. 함수적 종속 ----
   V['함수적 종속'] = vz([
-    sec('X → Y : X 값이 Y 값을 결정', flow([box('X', '결정자', 'c1'), box('Y', '종속자', 'c2')])),
+    sec('X → Y : X 값이 Y 값을 결정', flow([box('X', '결정자', 'c1'), box('Y', '종속자', 'c2')]) +
+      link('예) <code>회원ID → 이름</code> 회원ID 를 알면 이름이 <b>하나로</b> 정해진다 (반대로 이름 → 회원ID 는 아님: 동명이인)')),
     sec('종속 세 가지', row(3, [
-      box('완전 함수 종속', '기본키 <b>전체</b>에 종속', 'ok'),
-      box('부분 함수 종속', '기본키 <b>일부</b>에만 종속<br>(복합키일 때 생김)', 'bad'),
-      box('이행 함수 종속', 'X → Y, Y → Z 이면 X → Z', 'c4')
+      box('완전 함수 종속', '기본키 <b>전체</b>에 종속' + ex('<code>(주문번호, 상품코드) → 수량</code> 둘 다 알아야 수량이 정해짐'), 'ok'),
+      box('부분 함수 종속', '기본키 <b>일부</b>에만 종속<br>(복합키일 때 생김)' + ex('<code>상품코드 → 상품명</code> 주문번호 없이도 정해짐'), 'bad'),
+      box('이행 함수 종속', 'X → Y, Y → Z 이면 X → Z' + ex('<code>도서번호 → 출판사코드 → 출판사명</code>'), 'c4')
     ]) + flow([box('X'), box('Y'), box('Z')]) + link('그래서 X → Z (이행)')),
     sec('Armstrong 공리', pills(['<b>반사</b>', '<b>증가</b>', '<b>이행</b>', '+ 결합', '+ 분해', '+ 의사이행']))
   ]);
@@ -595,7 +646,16 @@
       box('키 (A,B)', '(A,B)→C 완전<br>A→D', 'c1'),
       box(k('A→D 가 부분 종속'), 'D 는 키 일부(A)에만', 'bad'),
       box('(A,D) 떼어 냄', '→ 2NF', 'ok')
-    ])),
+    ]) +
+      '<div class="vz-box hl"><div class="vz-h">예시로 읽기 — 2NF</div>' +
+      '<div class="vz2-tbw">' + tb('주문상세 (키 = 주문번호+상품코드)', ['<u>주문번호</u>', '<u>상품코드</u>', '수량', '상품명'], [['101', 'P1', '2', '연필'], ['102', 'P1', '5', '연필']]) + '</div>' +
+      '<div class="vz-d"><code>(주문번호, 상품코드) → 수량</code> 완전 · <code>상품코드 → 상품명</code> <b>부분</b> → &quot;연필&quot;이 주문마다 반복됨.<br>' +
+      '쪼개기: <b>주문상세(<u>주문번호, 상품코드</u>, 수량)</b> + <b>상품(<u>상품코드</u>, 상품명)</b> = 2NF</div></div>'),
+    sec('3NF 읽기 — 이행 종속 떼기',
+      '<div class="vz-box hl"><div class="vz-h">예시로 읽기 — 3NF</div>' +
+      '<div class="vz-d"><b>도서(<u>도서번호</u>, 출판사코드, 출판사명)</b>: <code>도서번호 → 출판사코드 → 출판사명</code> = <b>이행</b>.<br>' +
+      '쪼개기: <b>도서(<u>도서번호</u>, 출판사코드)</b> + <b>출판사(<u>출판사코드</u>, 출판사명)</b> = 3NF</div></div>' +
+      trap('키의 <b>일부</b>가 결정하면 부분 종속(2NF 에서 제거), 키가 <b>아닌 속성</b>이 결정하면 이행 종속(3NF 에서 제거).')),
     sec('BCNF 예', aflow([
       box('(학생, 과목, 교수)', '키 (학생, 과목)<br>교수 → 과목', 'c1'),
       box('결정자 교수', '후보키 아님', 'bad'),
