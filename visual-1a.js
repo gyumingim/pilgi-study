@@ -272,13 +272,17 @@
       '<rect x="264" y="22" width="64" height="46" ' + FP + '/><text x="296" y="108" text-anchor="middle" ' + TX + '>단말</text><text x="296" y="126" text-anchor="middle" ' + TM + '>사각형</text>' +
       '</svg>') +
     sec('자료사전(DD) 기호', row('c3', [
-      box('<code>=</code>', '정의'),
-      box('<code>+</code>', '연결(구성)'),
-      box('<code>[ | ]</code>', K('선택'), 'hl'),
-      box('<code>{ }</code>', K('반복'), 'hl'),
-      box('<code>( )</code>', K('생략') + ' 가능', 'hl'),
-      box('<code>* *</code>', '주석')
+      box('<code>=</code>', '정의 · 예) <code>주문 = …</code> "주문은 …로 이루어진다"'),
+      box('<code>+</code>', '연결(구성) · 예) <code>이름 + 전화번호</code> 둘 다 있음'),
+      box('<code>[ | ]</code>', K('선택') + ' · 예) <code>[카드 | 현금]</code> 둘 중 하나만', 'hl'),
+      box('<code>{ }</code>', K('반복') + ' · 예) <code>{상품}</code> 상품이 여러 개', 'hl'),
+      box('<code>( )</code>', K('생략') + ' 가능 · 예) <code>(요청사항)</code> 없어도 됨', 'hl'),
+      box('<code>* *</code>', '주석 · 예) <code>*주문 1건*</code> 설명일 뿐, 데이터 아님')
     ])) +
+    sec('예시 한 줄로 읽기',
+      '<div class="vz-box hl"><div class="vz-h" style="font-family:var(--f-mono);overflow-wrap:anywhere">주문 = 주문번호 + 고객명 + {상품} + [카드 | 현금] + (요청사항) *주문 1건*</div>' +
+      '<div class="vz-d">주문은 → 주문번호와 고객명이 <b>꼭</b> 있고, 상품은 <b>여러 개</b>, 결제는 카드·현금 중 <b>하나</b>, 요청사항은 <b>없어도 된다</b>. 끝의 *…* 는 설명(주석).</div></div>' +
+      '<div class="vz-trap"><span><code>{ }</code> 는 반복, <code>( )</code> 는 생략 — 중괄호 = 많이(반복), 소괄호 = 없어도(생략)로 외우기.</span></div>') +
     sec('HIPO — 하향식 설계 도구 (위에서 아래로 점점 자세히)',
       asvg(340, 246, 'HIPO 세 도표',
         g('vza1a-s1',
