@@ -162,3 +162,29 @@ main.lesson{grid-template-columns:17rem minmax(0,1fr) !important}
   .vz{padding-inline:10px !important}
   .cbt-code{white-space:pre-wrap;overflow-wrap:anywhere}
 }
+/* P1-2 보기 탭: 선택 표시 + 큰 글씨 + "보기 N가지:" + 마지막 단계 "다음 보기" 버튼 */
+.anim-modes{align-items:center;gap:6px !important}
+.anim-modes-l{font-size:.8125rem;color:var(--muted);font-weight:600}
+.anim-modes button{font-size:.875rem !important;padding:6px 12px !important;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.anim-modes button:hover{border-color:var(--accent);color:var(--accent)}
+.anim-modes button[aria-pressed="true"]{background:var(--accent) !important;color:var(--surface) !important;border-color:var(--accent) !important;font-weight:700}
+.anim-modes button[aria-pressed="true"]::before{content:"✓ "}
+.anim-nextmode{padding:8px 12px 10px;background:var(--surface);text-align:center}
+.anim-nextmode[hidden]{display:none}
+.anim-nextmode button{font-size:1rem;font-weight:700;padding:10px 20px;border-radius:8px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);cursor:pointer;max-width:100%;white-space:normal}
+.anim-nextmode button:hover{background:var(--accent);color:var(--surface)}
+@media (max-width:600px){.anim-modes{margin-left:0 !important;flex:1 1 100%}.anim-nextmode button{width:100%}}
+
+/* P1-7 폰 위쪽 탭 줄: 밀 수 있다는 표시(오른쪽 흐림 + ›) + 학습 계획·CBT 를 맨 앞으로 */
+@media (max-width:600px){
+  .tabs .plan-tab,.tabs .cbt-tab{order:-1}
+  .tabs{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+  .tabs::after{content:"›";order:99;position:sticky;right:0;flex:0 0 auto;display:flex;align-items:center;padding:0 4px 0 10px;font-size:1.25rem;font-weight:700;color:var(--accent);background:linear-gradient(to right,transparent,var(--surface) 45%)}
+  /* 끝까지 밀면 흐림·› 를 없앤다 (스크롤 연동 애니메이션을 지원하는 브라우저) */
+  @supports (animation-timeline:scroll()){
+    .tabs{animation:tabs-end linear both;animation-timeline:scroll(self inline)}
+    .tabs::after{animation:tabs-end-hint linear both;animation-timeline:scroll(inline)}
+  }
+}
+@keyframes tabs-end{0%,92%{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}100%{-webkit-mask-image:none;mask-image:none}}
+@keyframes tabs-end-hint{0%,92%{opacity:1}100%{opacity:0}}

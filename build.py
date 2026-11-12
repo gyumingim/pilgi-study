@@ -10,7 +10,7 @@ for t in ['<!doctype html>\n', '<html lang="ko">\n', '<head>\n', '<meta charset=
           '</head>\n', '<body>\n', '</body>\n', '</html>\n']:
     h = h.replace(t, '', 1)
 # 스타일시트 링크 → 인라인 <style>
-h = re.sub(r'<link rel="stylesheet" href="((?:app|visual|theme)\.css)\?v=\d+">', lambda m: '<style>\n' + rd(m.group(1)) + '</style>', h)
+h = re.sub(r'<link rel="stylesheet" href="((?:app|visual|theme|p1)\.css)\?v=\d+">', lambda m: '<style>\n' + rd(m.group(1)) + '</style>', h)
 def inline(m):
     f = m.group(1).split('?')[0]
     if f.startswith('local/'):

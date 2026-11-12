@@ -24,12 +24,12 @@
   function mount(def) {
     var el = document.createElement('div');
     el.className = 'anim';
-    var modes = def.modes ? '<div class="anim-modes" role="group" aria-label="보기 방식">' + def.modes.map(function (m, i) {
+    var modes = def.modes ? '<div class="anim-modes" role="group" aria-label="보기 ' + def.modes.length + '가지"><span class="anim-modes-l">보기 ' + def.modes.length + '가지:</span>' + def.modes.map(function (m, i) {
       return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (i === 0) + '">' + m[1] + '</button>';
     }).join('') + '</div>' : '';
     if (def.pic) el.className += ' pic';
     el.innerHTML = '<div class="anim-head"><span class="anim-badge">' + (def.badge || (def.pic ? '그림으로 이해' : def.interactive ? '직접 해보기' : '애니메이션')) + '</span><b>' + def.title + '</b>' + modes + '</div><div class="anim-stage"></div>' +
-      (def.interactive ? '' : '<div class="anim-cap" aria-live="polite"></div><div class="anim-ctl"><button type="button" data-a="first" aria-label="처음으로">⏮ 처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="play" class="play">▶ 재생</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="last" aria-label="마지막 단계로">끝 ⏭</button><button type="button" data-a="speed" class="spd" aria-label="재생 속도">1×</button><span class="cnt"></span></div>');
+      (def.interactive ? '' : '<div class="anim-cap" aria-live="polite"></div>' + (def.modes ? '<div class="anim-nextmode" hidden><button type="button"></button></div>' : '') + '<div class="anim-ctl"><button type="button" data-a="first" aria-label="처음으로">⏮ 처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="play" class="play">▶ 재생</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="last" aria-label="마지막 단계로">끝 ⏭</button><button type="button" data-a="speed" class="spd" aria-label="재생 속도">1×</button><span class="cnt"></span></div>');
     var stage = el.querySelector('.anim-stage');
     if (def.interactive) {
       def.interactive(stage);
@@ -38,12 +38,24 @@
     var cap = el.querySelector('.anim-cap'), cnt = el.querySelector('.cnt');
     var bPrev = el.querySelector('[data-a=prev]'), bNext = el.querySelector('[data-a=next]'), bPlay = el.querySelector('[data-a=play]');
     var mode = def.modes ? def.modes[0][0] : null, inst = null, i = 0, timer = null, fast = false;
+    var nextBox = el.querySelector('.anim-nextmode'), nextBtn = nextBox && nextBox.querySelector('button');
     function setup() { stop(); stage.innerHTML = ''; inst = def.init(stage, mode); i = 0; draw(); }
     function draw() {
       cap.innerHTML = inst.draw(i) || '';
       followFocus(stage);
       cnt.textContent = (i + 1) + ' / ' + inst.n;
       bPrev.disabled = i === 0; bNext.disabled = i >= inst.n - 1;
+      // 마지막 단계: 다음 보기(탭)가 있으면 큰 버튼으로 알려 준다 (누르면 탭만 바뀜, 자동 재생 없음)
+      if (nextBox) {
+        var k = modeIdx() + 1, show = i >= inst.n - 1 && k < def.modes.length;
+        nextBox.hidden = !show;
+        if (show) { nextBtn.dataset.m = def.modes[k][0]; nextBtn.textContent = '다음 보기: ' + def.modes[k][1] + ' →'; }
+      }
+    }
+    function modeIdx() { for (var q = 0; q < def.modes.length; q++) if (def.modes[q][0] === mode) return q; return 0; }
+    function setMode(m) {
+      [].forEach.call(el.querySelectorAll('.anim-modes button[data-m]'), function (x) { x.setAttribute('aria-pressed', x.dataset.m === m ? 'true' : 'false'); });
+      mode = m; setup(); // 단계는 1단계에 멈춰 둔다 (그림 속 CSS 움직임은 그대로)
     }
     function to(k) { i = Math.max(0, Math.min(inst.n - 1, k)); draw(); }
     function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = '▶ 재생'; bPlay.setAttribute('aria-pressed', 'false'); }
@@ -67,8 +79,11 @@
     });
     if (def.modes) el.querySelector('.anim-modes').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-m]'); if (!b) return;
-      [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      mode = b.dataset.m; setup(); play();
+      setMode(b.dataset.m);
+    });
+    if (nextBtn) nextBtn.addEventListener('click', function () {
+      setMode(nextBtn.dataset.m);
+      var t = el.querySelector('.anim-modes button[aria-pressed="true"]'); if (t) t.focus({ preventScroll: true });
     });
     setup();
     return { el: el, play: play, stop: stop, reset: function () { setup(); } };
