@@ -193,13 +193,9 @@
     var last = null; try { last = localStorage.getItem('pilgi-last'); } catch (e) {}
     var lm = last && last.match(/^(s\d)-(\d+)$/);
     if (lm && document.getElementById(last)) {
+      // '이어 갑니다' 안내는 맨 위 '오늘' 카드(study.js) 안의 작은 줄로 보여 준다
+      window.PilgiResume = { id: last, title: document.getElementById(last).dataset.title };
       go(lm[1], +lm[2], true);
-      var t = document.getElementById(last).dataset.title, bar = document.createElement('div');
-      bar.className = 'resume'; bar.setAttribute('role', 'status');
-      bar.innerHTML = '<span>지난번에 보던 <b>' + t + '</b> 차시에서 이어 갑니다.</span><button type="button">처음부터 보기</button>';
-      bar.querySelector('button').addEventListener('click', function () { bar.remove(); go('s1', 1); });
-      stage.insertBefore(bar, stage.firstChild);
-      setTimeout(function () { if (bar.parentNode) bar.remove(); }, 9000);
     } else go('s1', 1, true);
   }
   window.addEventListener('hashchange', fromHash);

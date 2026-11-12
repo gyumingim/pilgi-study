@@ -256,6 +256,7 @@
       if (okA(it.q, it.ans)) { if (i > -1) w.splice(i, 1); } else if (i < 0) w.push(id);
     });
     save(LS.wrong, w);
+    document.dispatchEvent(new CustomEvent('pilgi-progress'));  // '오늘' 카드의 오답 수 갱신
   }
 
   /* ---------- 결과 ---------- */
@@ -268,6 +269,40 @@
     return '<div class="res-weak"><h3>다시 볼 차시 (틀린 문제 많은 순)</h3><table><tr><th>차시</th><th>틀림 / 출제</th></tr>' + rows.map(function (t) {
       return '<tr><td>' + topicLink(t).replace('관련 차시: ', '').replace(' →', '') + '</td><td>' + m[t].w + ' / ' + m[t].n + '</td></tr>';
     }).join('') + '</table></div>';
+  }
+  // 틀린 문제가 많은 차시 → {title, id, w, n} (많은 순)
+  function weakRows(items) {
+    var m = {}, order = [];
+    items.forEach(function (x) {
+      var t = owner(x.q.topic) || x.q.topic; if (!t) return;
+      if (!m[t]) { m[t] = { t: t, n: 0, w: 0 }; order.push(m[t]); }
+      m[t].n++; if (!okA(x.q, x.ans)) m[t].w++;
+    });
+    return order.filter(function (r) { return r.w; }).sort(function (a, b) { return b.w - a.w || a.n - b.n; });
+  }
+  function cardFor(t) { return [].filter.call(document.querySelectorAll('section.subj .card'), function (c) { return c.dataset.title && c.dataset.title.indexOf(t) === 0; })[0]; }
+  // 연습·진단: 먼저 볼 차시 2개를 큰 버튼으로
+  function firstReview(items) {
+    var rows = weakRows(items).map(function (r) { var c = cardFor(r.t); return c ? { t: c.dataset.title, id: c.id, w: r.w } : null; }).filter(Boolean).slice(0, 2);
+    if (!rows.length) return '';
+    return '<div class="res-first"><h3>오늘 먼저 볼 차시</h3><div class="rf-btns">' + rows.map(function (r) {
+      return '<a href="#' + r.id + '" class="cbt-topic rf-btn"><b>' + r.t + ' →</b><small>' + r.w + '문제 틀림</small></a>';
+    }).join('') + '</div></div>';
+  }
+  // 과목 점수가 과락선(40점) 근처면 띠 하나 (연습·진단 — 실전은 막대에 이미 '과락' 표시)
+  function cutBand(per) {
+    var low = per.filter(function (p) { return p.score <= 55; });
+    if (!low.length) return '';
+    return '<div class="res-cut' + (low.some(function (p) { return p.score < 40; }) ? ' under' : '') + '"><b>과락 경계</b><span>' + low.map(function (p) {
+      return p.name.replace(/ 진단$/, '') + ' ' + p.score + '점' + (p.score < 40 ? ' — 실제 시험이면 과락(40점 미만)' : ' — 과락선 40점 바로 위');
+    }).join('<br>') + '</span><small>실제 시험은 한 과목이라도 40점 미만이면 평균이 높아도 떨어집니다. 아래 차시부터 보세요.</small></div>';
+  }
+  // 진단: 합격 대신 다음 행동
+  function diagNext(items) {
+    var ok = 0, no = 0, seen = {};
+    items.forEach(function (x) { var t = owner(x.q.topic); if (!t || seen[t]) return; seen[t] = 1; if (okA(x.q, x.ans)) ok++; else no++; });
+    return '<div class="res-diag"><p>맞힌 차시 <b>' + ok + '개</b>는 학습 계획 뒤로 미뤘습니다 · 틀린 차시 <b>' + no + '개</b>는 먼저 공부합니다.</p>' +
+      '<a href="#s6-1" class="cbt-topic rf-plan">학습 계획 보기 →</a></div>';
   }
   function finish(timeout) {
     stopTimer();
@@ -284,7 +319,8 @@
     });
     var tot = st.items.length, cor = st.items.filter(function (x) { return okA(x.q, x.ans); }).length;
     var avg = Math.round(per.reduce(function (a, p) { return a + p.score; }, 0) / per.length);
-    var exam = !st.instant, pass = per.every(function (p) { return p.score >= 40; }) && avg >= 60;
+    // 진단은 합격 판정·기록 없음 (차시를 고르는 시험). 실전·회차별만 합격/불합격
+    var diag = st.mode === 'diag', exam = !st.instant && !diag, pass = per.every(function (p) { return p.score >= 40; }) && avg >= 60;
     var mins = Math.round((Date.now() - st.started) / 60000);
     if (exam) {
       var h = load(LS.hist, []); var d = new Date();
@@ -293,11 +329,13 @@
     }
     panel.innerHTML =
       '<div class="cbt-res ' + (exam ? (pass ? 'pass' : 'fail') : '') + '"><div class="res-top"><div><small>' + st.label + (timeout ? ' · 시간 종료' : '') + ' · ' + mins + '분</small>' +
-      '<h2>' + (exam ? (pass ? '합격' : '불합격') : '결과') + '</h2><p>' + tot + '문제 중 <b>' + cor + '</b>개 정답 · 평균 <b>' + avg + '점</b></p></div>' +
+      '<h2>' + (exam ? (pass ? '합격' : '불합격') : diag ? '진단 결과' : '결과') + '</h2><p>' + tot + '문제 중 <b>' + cor + '</b>개 정답 · 평균 <b>' + avg + '점</b></p></div>' +
       '<div class="res-btns"><button type="button" class="primary res-again">같은 형식 다시</button><button type="button" class="res-home">처음 화면</button></div></div>' +
-      (per.length > 1 || exam ? '<div class="res-bars">' + per.map(function (p) {
+      (diag ? diagNext(st.items) : '') +
+      (per.length > 1 || exam || diag || st.mode === 'sub' ? '<div class="res-bars">' + per.map(function (p) {
         return '<div class="rb-row"><span class="rb-n">' + p.name + '</span><div class="rb-track"><i style="width:' + p.score + '%" class="' + (p.score < 40 ? 'low' : '') + '"></i><b class="rb-40" title="과락선 40점"></b></div><span class="rb-s">' + p.score + '점' + (p.score < 40 ? ' 과락' : '') + '</span></div>';
-      }).join('') + '</div>' : '') + '</div>' +
+      }).join('') + '</div>' : '') + (st.mode === 'sub' || diag ? cutBand(per) : '') + '</div>' +
+      (st.mode === 'sub' || diag ? firstReview(st.items) : '') +
       weakTable(st.items) +
       '<div class="res-filter"><label><input type="checkbox" id="res-wrong" checked> 틀린 문제만 보기</label></div><ol class="res-list">' +
       st.items.map(function (x, i) {
@@ -327,5 +365,11 @@
     if (e.key === 'ArrowLeft' && state.cur > 0) { state.cur--; render(); }
   });
 
+  // 다른 화면('오늘' 카드)에서 바로 시작: PilgiCBT.start('quick' | 'wrong')
+  window.PilgiCBT = {
+    open: open,
+    start: function (mode, sub) { open(); start(mode, sub); },
+    wrongCount: function () { var m = byId(); return load(LS.wrong, []).filter(function (id) { return m[id]; }).length; }
+  };
   if (location.hash === '#cbt') open();
 })();

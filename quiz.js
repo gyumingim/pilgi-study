@@ -35,7 +35,8 @@
     box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b><span class="qz-meta">' + qs.length + '문제' +
       (s ? ' · 최고 ' + s.best + '/' + s.n + (s.best === s.n ? ' 만점' : '') : '') + '</span></div>' +
       '<p class="qz-desc">기본 문제 다음에 <b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 문제는 CBT 오답 노트에 들어갑니다.</p>' +
-      '<button type="button" class="primary qz-start">' + (s ? '다시 풀기' : '쪽지시험 시작') + '</button>';
+      '<button type="button" class="primary qz-start">' + (s ? '다시 풀기' : '쪽지시험 시작') + '</button>' +
+      (s && window.PilgiStudy ? window.PilgiStudy.ruleHTML(title) : '');
     box.querySelector('.qz-start').addEventListener('click', function () { run(box, title, order(qs)); });
   }
   function run(box, title, qs) {
@@ -53,9 +54,7 @@
             }).join('') + '</div>' +
             (show ? '<div class="cbt-exp ' + (a === q.a ? 'ok' : 'no') + '"><b>' + (a === q.a ? '정답' : '오답 · 정답 ' + NUM[q.a]) + '</b><p>' + q.e + '</p></div>' : '') + '</li>';
         }).join('') + '</ol>' +
-        (done === qs.length ? '<div class="qz-end ' + (right === qs.length ? 'perfect' : '') + '"><b>' + right + ' / ' + qs.length + '</b><span>' +
-          (right === qs.length ? '만점! 다음 차시로 넘어가도 됩니다.' : right >= Math.ceil(qs.length * 0.8) ? '완료 기준(80%) 통과. 틀린 해설만 다시 읽어 보세요.' : right >= Math.ceil(qs.length * 0.8) - 1 ? '1문제만 더 맞히면 완료입니다. 해설을 읽고 다시 풀어 보세요.' : '위의 그림·애니메이션과 정리를 한 번 더 보고 다시 풀어 보세요.') +
-          '</span><button type="button" class="qz-again">다시 풀기 (순서 섞기)</button></div>' : '');
+        (done === qs.length ? endHTML(right) : '');
       box.querySelectorAll('.opt').forEach(function (b) {
         b.addEventListener('click', function () {
           var i = +b.dataset.i, k = +b.dataset.k; if (ans[i] > -1) return;
@@ -66,10 +65,21 @@
       });
       var ag = box.querySelector('.qz-again'); if (ag) ag.addEventListener('click', function () { run(box, title, order(qs)); box.scrollIntoView({ block: 'start' }); });
     }
+    // 결과 문구: '다음 차시로' 는 완료 조건(쪽지 80% + 기출 60%)을 다 채웠을 때만 (study.js 의 한 줄 규칙과 같은 말)
+    function endHTML(right) {
+      var n = qs.length, pass = right >= Math.ceil(n * 0.8), S = window.PilgiStudy, R = S ? S.rule(title) : { met: pass, needPast: false };
+      var msg = pass && R.met ? (right === n ? '만점! 이 차시 완료입니다.' : '완료 기준(80%) 통과. 틀린 해설만 다시 읽어 보세요.')
+        : pass ? '쪽지시험 통과. 이 차시 기출 60%까지 맞히면 완료입니다.'
+        : right >= Math.ceil(n * 0.8) - 1 ? '1문제만 더 맞히면 쪽지 통과입니다. 해설을 읽고 다시 풀어 보세요.'
+        : '위의 그림·애니메이션(보기 탭: 응집도 등도)과 아래 그림 정리를 한 번 더 보고 다시 풀어 보세요.';
+      return '<div class="qz-end ' + (right === n ? 'perfect' : '') + '"><b>' + right + ' / ' + n + '</b><span>' + msg + '</span>' +
+        '<button type="button" class="qz-again">다시 풀기 (순서 섞기)</button>' + (S ? S.ruleHTML(title) : '') + '</div>';
+    }
     function finish() {
       var right = ans.filter(function (a, i) { return a === qs[i].a; }).length, S = scores(), p = S[title] || { best: 0, n: qs.length, tries: 0 };
       S[title] = { best: Math.max(p.best, right), n: qs.length, last: right, tries: (p.tries || 0) + 1 };
       save(KEY, S); badges();
+      if (window.PilgiStudy) window.PilgiStudy.check(title);  // 규칙 충족 시 '이 차시 완료' 자동 체크
     }
     draw();
   }

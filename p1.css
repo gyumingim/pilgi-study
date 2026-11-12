@@ -1,0 +1,73 @@
+/* P1-3 ~ P1-6: 완료 조건 한 줄, '오늘' 카드, CBT 진단·과락 경계. 수험서 지면 모양 (theme.css 변수만 사용) */
+
+/* ---------- P1-3 완료 조건 한 줄 (쪽지 결과·기출 풀기 끝) ---------- */
+.qz-end .rule{flex:1 1 100%;margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+.rule{font-size:1rem;line-height:1.5}
+.qz-end .rule b{font-family:inherit;font-size:1rem;color:var(--ink)}
+.quiz > .rule{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.rule-l{margin:0 0 6px}
+.rule-l b{margin-right:6px}
+.rule-l span{color:var(--muted);font-weight:600}
+.rule-l span.ok{color:var(--ok)}
+.rule-done{margin:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:700;color:var(--ok)}
+.rule-go{display:inline-block;font:inherit;font-size:1rem;font-weight:700;padding:10px 16px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);text-decoration:none;cursor:pointer;max-width:100%;white-space:normal;text-align:left}
+.rule-go:hover{background:var(--accent);color:var(--surface)}
+
+/* ---------- P1-5 '오늘' 카드 (차시 화면 맨 위) ---------- */
+.today-card{max-width:60rem;margin:14px 0 12px;border-top:3px solid var(--rule);border-bottom:1px solid var(--line);background:var(--surface);padding:0 16px}
+.today-card > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 0 10px;cursor:pointer;list-style:none;font-size:1.0625rem}
+.today-card > summary::-webkit-details-marker{display:none}
+.today-card > summary::after{content:"접기 ▴";margin-left:auto;font-size:.875rem;color:var(--muted)}
+.today-card:not([open]) > summary::after{content:"펼치기 ▾"}
+.td-h{font-family:var(--f-head);font-size:1.375rem}
+.td-d{font-family:var(--f-mono,monospace);font-weight:700;font-size:1.25rem;color:var(--accent)}
+.td-s{font-weight:700;color:var(--muted)}
+.td-body{padding:0 0 14px}
+.td-list{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.td-it{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:2px solid var(--accent);color:var(--accent);background:var(--surface);font-size:1.0625rem;font-weight:700;text-decoration:none;max-width:100%}
+.td-it:hover{background:var(--accent);color:var(--surface)}
+.td-it.done{border-color:var(--line);color:var(--muted);font-weight:600}
+.td-it.done .td-t{text-decoration:line-through}
+.td-it.done:hover{background:var(--paper);color:var(--ink)}
+.td-ck{color:var(--ok);font-weight:700}
+.td-msg,.td-empty{margin:0 0 10px;font-size:1rem}
+.td-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.td-acts button{font:inherit;font-size:1rem;font-weight:700;padding:9px 14px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.td-acts button:hover:not(:disabled){background:var(--ink);color:var(--surface)}
+.td-acts button:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+.td-plan{font-weight:700;color:var(--accent)}
+.td-acts .td-plan{padding:9px 4px}
+.td-note{margin:10px 0 0;font-size:.9375rem;color:var(--muted)}
+.td-resume{margin:4px 0 0;font-size:.9375rem;color:var(--muted)}
+.td-resume button{font:inherit;font-size:.9375rem;padding:0;border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer}
+@media (max-width:600px){
+  .today-card{margin:4px -8px 12px;padding:0 10px;border-bottom:3px double var(--rule)}
+  header.top .today-card{max-width:none}
+  body.cbt-on header.top .today-card{display:none}
+  .today-card > summary{padding:9px 0 7px;gap:2px 10px}
+  .td-h{font-size:1.1875rem}
+  .td-d{font-size:1.0625rem}
+  .td-body{padding-bottom:10px}
+  .td-list{gap:6px;margin-bottom:8px}
+  .td-it{flex:1 1 auto;padding:8px 10px;font-size:1rem}
+  .td-acts button{flex:1 1 0;padding:9px 8px;font-size:.9375rem}
+  .td-acts .td-plan{flex:0 0 auto;padding:9px 2px}
+  .td-note,.td-resume{margin-top:6px;font-size:.8125rem}
+}
+
+/* ---------- P1-6 CBT 결과: 진단 다음 행동 · 과락 경계 · 먼저 볼 차시 ---------- */
+.res-diag{margin-top:14px;padding:12px 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--line);font-size:1.0625rem}
+.res-diag p{margin:0 0 10px}
+.res-diag b{font-size:1.25rem}
+.rf-plan{display:inline-block;padding:10px 16px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;font-size:1rem}
+.rf-plan:hover{background:var(--accent);color:var(--surface)}
+.res-cut{margin-top:14px;padding:12px 14px;border:2px solid var(--bad);background:var(--bad-soft);display:flex;flex-direction:column;gap:4px;font-size:1rem}
+.res-cut > b{font-size:1.125rem;color:var(--bad)}
+.res-cut small{font-size:.875rem;color:var(--muted)}
+.res-first{margin:16px 0 4px}
+.res-first h3{margin:0 0 8px;font-size:1.125rem}
+.rf-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:10px}
+.rf-btn{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);text-decoration:none}
+.rf-btn b{font-size:1.125rem}
+.rf-btn small{font-size:.875rem;color:var(--muted)}
+.rf-btn:hover{background:var(--accent-soft)}

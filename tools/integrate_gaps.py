@@ -80,7 +80,7 @@ std_card = ('<div class="card"><h3>출제기준 대조표 (2027)</h3>\n<p>큐넷
 s6 = secs['s6']['cards']
 s6 = [c for c in s6 if title(c) not in ('출제기준 대조표 (2027)', '학습 계획')]
 plan_card = ('<div class="card"><h3>학습 계획</h3>\n<p>시험일을 넣으면 기출에 자주 나온 차시부터 하루 분량을 나눠 드립니다. '
-             '로그인하면 계획과 진도가 계정에 저장됩니다.</p>\n<div id="plan-root"></div></div>')
+             '계획과 진도는 이 기기 브라우저에 저장됩니다(계정 서버가 있을 때는 로그인하면 폰·PC가 합쳐집니다).</p>\n<div id="plan-root"></div></div>')
 new_secs['s6'] = [plan_card, std_card] + s6
 
 out = []

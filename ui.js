@@ -68,6 +68,21 @@
       card._doneObs.observe(card, { childList: true });
     }
   }
+  // 완료 규칙(쪽지 80% · 기출 60%)을 채우면 study.js 가 자동으로 체크한다 (자동 체크는 켜기만, 끄지는 않음)
+  function mark(title, on) {
+    var D = getD();
+    if (on) { if (D[title]) return false; D[title] = Date.now(); } else { if (!D[title]) return false; delete D[title]; }
+    setD(D); strike();
+    [].forEach.call(document.querySelectorAll('.card'), function (c) {
+      if (c.dataset.title !== title) return;
+      c.classList.toggle('is-done', on);
+      var i = c.querySelector('.done-box input'); if (i) i.checked = on;
+    });
+    document.dispatchEvent(new CustomEvent('pilgi-progress'));
+    return true;
+  }
+  window.PilgiDone = { mark: mark, has: function (t) { return !!getD()[t]; }, strike: strike };
+  document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.done-box')) document.dispatchEvent(new CustomEvent('pilgi-progress')); });
   document.addEventListener('lesson-shown', function (e) { attach(e.detail); });
   var cur = document.querySelector('section.subj:not([hidden]) .card:not([hidden])');
   if (cur) attach(cur);
