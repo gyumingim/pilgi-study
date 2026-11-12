@@ -29,6 +29,23 @@
     var box = card.querySelector('.quiz');
     if (!box) { box = document.createElement('section'); box.className = 'quiz'; card.appendChild(box); }
     intro(box, title, qs);
+    skipLink(card, box);
+  }
+  // 차시 맨 위 작은 바로가기: "아는 내용이면 쪽지시험 먼저 →" (빈출 표시 줄 아래, 없으면 제목 아래)
+  function skipLink(card, box) {
+    if (card.querySelector('.qz-skip')) return;
+    var h = card.querySelector('h3'); if (!h) return;
+    var p = document.createElement('p'); p.className = 'qz-skip';
+    p.innerHTML = '<button type="button">아는 내용이면 쪽지시험 먼저 →</button>';
+    var f = card.querySelector('.freq'); (f && f.parentNode === h.parentNode ? f : h).after(p);
+    p.querySelector('button').addEventListener('click', function () {
+      var st = box.querySelector('.qz-start');
+      if (st && !box.querySelector('.qz-list')) st.click();
+      // 위에 붙어 있는 탭 줄(nav.bar, sticky)에 쪽지시험 제목이 가리지 않게
+      var bar = document.querySelector('nav.bar'), ps = bar && getComputedStyle(bar).position;
+      var off = bar && (ps === 'sticky' || ps === 'fixed') ? bar.offsetHeight : 0;
+      window.scrollTo(0, Math.max(0, box.getBoundingClientRect().top + window.pageYOffset - off - 8));
+    });
   }
   function intro(box, title, qs) {
     var s = scores()[title];

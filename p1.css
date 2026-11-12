@@ -71,3 +71,16 @@
 .rf-btn b{font-size:1.125rem}
 .rf-btn small{font-size:.875rem;color:var(--muted)}
 .rf-btn:hover{background:var(--accent-soft)}
+
+/* ---------- P2 차시 맨 위 '쪽지시험 먼저' 바로가기 (작게, 글자 링크 모양) ---------- */
+.qz-skip{margin:-6px 0 12px}
+.qz-skip button{font:inherit;font-size:.875rem;padding:2px 0;border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.qz-skip button:hover{color:var(--accent)}
+@media (max-width:600px){ .qz-skip{margin:-4px 0 8px} .qz-skip button{font-size:.8125rem} }
+
+/* ---------- P2 학습 계획 '이론 끝내기' ---------- */
+.plan-pace-n{margin:6px 0 0}
+/* 폰: 오늘 카드를 아래 시험 안내표와 같은 폭·같은 테두리로 맞춤 (겹쳐 보이던 이중선·폭 어긋남 제거) */
+@media (max-width:600px){
+  header.top .today-card{margin:6px 0 12px !important;padding:0 12px !important;border:1px solid var(--line) !important;border-top:3px solid var(--accent) !important;border-radius:6px}
+}

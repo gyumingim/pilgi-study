@@ -85,7 +85,7 @@
     d.innerHTML = '<span class="freq-tag">' + (t ? '빈출 ' + TIER_LABEL[t] : '기출 없음') + '</span><span>2020~2022 기출 ' + F.exams + '회 중 <b>' + n + '문제</b>' +
       (t === 3 ? ' · 매 회 나오는 편' : t === 0 ? ' · 2027 개편으로 새로 나올 수 있는 범위' : '') + '</span>' +
       (ids.length ? '<button type="button" class="freq-go">이 차시 기출 풀기 (' + ids.length + ')</button>' : '');
-    card.querySelector('h3').after(d);
+    card.querySelector('h3').after(d);   // 쪽지 바로가기(.qz-skip, quiz.js)보다 위
     var go = d.querySelector('.freq-go');
     if (go) go.addEventListener('click', function () { pastQuiz(card, ids); });
   }
@@ -141,6 +141,7 @@
     if (q || v) return 'seen';
     return 'todo';
   }
+  var PACE_OPTS = [['', '시험일에 맞춰 고르게 (기본)'], ['fast', '하루 공부 시간만큼 앞당기기'], ['w3', '3주 안에 끝내기'], ['date', '날짜 정하기']];
   var MIN_OPTS = [[20, '20분 (출퇴근)'], [45, '45분'], [60, '1시간'], [90, '1시간 30분'], [150, '2시간 30분'], [240, '4시간 이상']];
   // 계획 계산 (학습 계획 화면과 '오늘' 카드가 같이 씀)
   // 오늘 목록은 날짜별로 고정(pilgi-plan.today): 끝낸 차시는 ✓로 남고, 내일 차시가 당겨지지 않는다
@@ -153,16 +154,39 @@
     var days = [];
     for (var d = new Date(today); d < exam; d = addDays(d, 1)) if (String(d.getDay()) !== String(P.rest)) days.push(new Date(d));
     if (!days.length) return R;
-    var C = cards(), order = C.map(function (c, i) { return { c: c, i: i, n: count(c.dataset.title), st: state(c) }; });
-    // 이미 완료한 차시는 뒤로, 그다음 빈출 높은 순, 같은 등급은 과목·차시 순서
+    var C = cards(), order = C.map(function (c, i) {
+      var sj = c.closest('section.subj'), m = sj && sj.id.match(/\d+/);
+      return { c: c, i: i, s: m ? +m[0] : 0, n: count(c.dataset.title), st: state(c) };
+    });
+    // 이미 완료한 차시는 뒤로(진단에서 맞힌 차시도 뒤로), 그다음 빈출 높은 순.
+    // 같은 등급 안에서는 과목을 번갈아(1→2→3→4→1…) — 한 과목만 몰아 하다 다른 과목을 늦게 보면 과락(40점) 위험
     var rank = function (o) { return o.st === 'done' ? 2 : o.st === 'known' ? 1 : 0; };
     order.sort(function (a, b) { return rank(a) - rank(b) || tier(b.n) - tier(a.n) || a.i - b.i; });
-    var N = order.length, done = order.filter(function (o) { return o.st === 'done'; }).length;
+    var seq = {};
+    order.forEach(function (o) { var g = rank(o) + '|' + tier(o.n) + '|' + o.s; o.p = seq[g] = (seq[g] || 0) + 1; });
+    order.sort(function (a, b) { return rank(a) - rank(b) || tier(b.n) - tier(a.n) || a.p - b.p || a.s - b.s || a.i - b.i; });
+    var N = order.length, done = order.filter(function (o) { return o.st === 'done'; }).length, openN = N - done;
     var review = Math.min(14, Math.max(3, Math.floor(days.length / 4)));
     if (days.length - review < 5) review = Math.max(1, Math.floor(days.length / 3));
-    var sd = Math.max(1, days.length - review);
-    var tk = ymd(today), todayStudy = ymd(days[0]) === tk, key = P.date + '|' + P.rest + '|' + mins;
+    var sd = Math.max(1, days.length - review);   // 기본: 시험 전 복습 기간을 빼고 고르게
+    // 이론 끝내는 속도 (pilgi-plan.pace): '' = 기본(고르게) · 'fast' = 하루 공부 시간만큼 앞에서부터 · 'date' = 정한 날까지
+    // 하루 공부 시간으로 처리할 수 있는 차시 수 (차시 1개 ≈ 25분: 그림·정리·쪽지) — 추정
+    var cap = Math.max(1, Math.floor(mins / 25)), pace = P.pace || '', per = 0, finD = null;
+    if (pace === 'date' && P.fin) {
+      finD = new Date(P.fin + 'T00:00:00');
+      if (isNaN(finD) || finD < today) finD = null;
+      else sd = Math.max(1, Math.min(days.length > 1 ? days.length - 1 : 1, days.filter(function (d) { return d <= finD; }).length));
+    } else if (pace === 'fast') {
+      per = Math.max(cap, Math.ceil(openN / sd));   // 시간이 모자라면 기본 분량까지는 올림
+    }
+    var tk = ymd(today), todayStudy = ymd(days[0]) === tk, key = P.date + '|' + P.rest + '|' + mins + '|' + pace + '|' + (finD ? P.fin : '');
     function split(list, nd) { var out = []; for (var k = 0; k < nd; k++) out.push(list.slice(Math.ceil(k * list.length / nd), Math.ceil((k + 1) * list.length / nd))); return out; }
+    // per 가 있으면 하루 per 개씩 앞에서부터 채우고(남는 날은 복습), 없으면 nd 일에 고르게
+    function chunk(list, nd) {
+      if (!per) return split(list, nd);
+      var out = []; for (var k = 0; k < list.length; k += per) out.push(list.slice(k, k + per));
+      return out.length ? out : [[]];
+    }
     var byId = {}; order.forEach(function (o) { byId[o.c.id] = o; });
     var frozen = [];
     if (todayStudy) {
@@ -171,7 +195,7 @@
         var open0 = order.filter(function (o) { return o.st !== 'done'; });
         // 같은 날 설정만 바꾼 경우: 오늘 이미 끝낸 차시는 ✓로 남긴다
         var kept = T && T.d === tk && Array.isArray(T.ids) ? T.ids.filter(function (id) { return byId[id] && byId[id].st === 'done'; }) : [];
-        var c0 = split(open0, sd)[0];
+        var c0 = chunk(open0, sd)[0];
         T = { d: tk, key: key, ids: kept.concat(c0.slice(0, Math.max(kept.length ? 1 : 0, c0.length - kept.length)).map(function (o) { return o.c.id; })) };
         P.today = T; save(PLAN, P);
       }
@@ -182,9 +206,15 @@
     var fin = order.filter(function (o) { return o.st === 'done' && !fz[o.c.id]; });
     var item = function (o) { return { t: o.c.dataset.title, id: o.c.id, st: o.st, tier: tier(o.n) }; };
     var chunks, rows = [];
-    if (todayStudy) { chunks = sd > 1 ? [frozen].concat(split(todo, sd - 1)) : [frozen.concat(todo)]; }
-    else chunks = split(todo, sd);
+    if (todayStudy) {
+      if (per) chunks = todo.length ? [frozen].concat(chunk(todo)) : [frozen];
+      else chunks = sd > 1 ? [frozen].concat(split(todo, sd - 1)) : [frozen.concat(todo)];
+    } else chunks = chunk(todo, sd);
+    // 앞당기기에서 날이 모자라면(계획 도중 시간을 줄인 경우 등) 남는 것을 마지막 이론일에 붙인다
+    if (chunks.length > days.length) { var extra = chunks.splice(days.length).reduce(function (a, c) { return a.concat(c); }, []); chunks[days.length - 1] = chunks[days.length - 1].concat(extra); }
     chunks.forEach(function (ch, k) { rows.push({ d: days[k], items: ch.map(item) }); });
+    sd = chunks.length; review = days.length - sd;
+    var need = per || Math.ceil(openN / sd);
     // 복습: 하루 시간에 맞춰 기출 회차를 쪼갬 (150분 이상이면 100문항 한 번에). 공개 사이트는 기출이 없어 오답 노트 위주
     var exams = Object.keys((window.QBank || []).reduce(function (m, q) { if (q.exam && !q.old) m[q.exam] = 1; return m; }, {})).sort().reverse();
     var chunkQ = mins >= 150 ? 100 : mins >= 90 ? 40 : mins >= 45 ? 20 : 10, parts = [];
@@ -193,17 +223,18 @@
     for (var r = 0; r < review && sd + r < days.length; r++) {
       var task;
       if (r === review - 1) task = mins >= 120 ? '실전 모의고사(2027년형 80문항 120분) + 오답 노트 마지막 정리' : '오답 노트 마지막 정리 + 빈출 ★★★ 차시 쪽지시험 다시';
+      else if (review > 14 && r % 7 === 6) task = mins >= 120 ? '실전 모의고사(2027년형 80문항 120분) + 과목별 점수 확인(40점 미만 과목 차시 다시)' : 'CBT 과목별 연습 — 점수 낮은 과목의 ★★★ 차시 쪽지시험 다시';
       else if (parts.length && r % 3 !== 2) task = parts[pi++ % parts.length] + ' + 틀린 문제 관련 차시 다시 보기';
       else task = '오답 노트 풀기 + 완료(✓) 안 된 차시 다시';
       rows.push({ d: days[sd + r], review: task });
     }
     var todayRow = -1;
     rows.forEach(function (row, i) { if (row.d && ymd(row.d) === tk) todayRow = i; });
-    // 하루 공부 시간으로 처리할 수 있는 차시 수 (차시 1개 ≈ 25분: 그림·정리·쪽지. ★ 이하를 '그림 정리 + 쪽지만' 하면 ≈ 15분) — 추정
-    var cap = Math.max(1, Math.floor(mins / 25)), need = Math.ceil((N - done) / sd);
+    // ★ 이하를 '그림 정리 + 쪽지만' 하면 차시 1개 ≈ 15분 — 추정
     var open = order.filter(function (o) { return o.st !== 'done'; });
     var lightMin = Math.ceil(open.reduce(function (a, o) { return a + (tier(o.n) >= 2 ? 25 : 15); }, 0) / sd);
     R.days = days; R.rows = rows; R.todayRow = todayRow; R.N = N; R.done = done; R.review = review; R.sd = sd;
+    R.pace = finD ? 'date' : per ? 'fast' : ''; R.finDay = days[sd - 1];
     R.cap = cap; R.need = need; R.lightMin = lightMin; R.fin = fin; R.dleft = Math.round((exam - today) / 864e5);
     R.todayItems = todayRow > -1 && rows[todayRow].items ? rows[todayRow].items : null;
     R.todayTask = todayRow > -1 && rows[todayRow].review ? rows[todayRow].review : null;
@@ -218,7 +249,11 @@
     var R = compute(), P = R.P, mins = R.mins, today = R.today;
     var head = '<div class="plan-form"><label for="plan-date">필기 시험일</label><input type="date" id="plan-date" value="' + (P.date || '') + '" min="' + ymd(today) + '">' +
       '<label for="plan-rest">쉬는 요일</label><select id="plan-rest"><option value="">없음</option>' + '일월화수목금토'.split('').map(function (c, i) { return '<option value="' + i + '"' + (String(P.rest) === String(i) ? ' selected' : '') + '>' + c + '요일</option>'; }).join('') + '</select>' +
-      '<label for="plan-min">하루 공부 시간</label><select id="plan-min">' + MIN_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (mins === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+      '<label for="plan-min">하루 공부 시간</label><select id="plan-min">' + MIN_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (mins === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      '<label for="plan-pace">이론 끝내기</label><select id="plan-pace">' + PACE_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + ((P.pace || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+      (P.pace === 'date' ? '<input type="date" id="plan-fin" aria-label="이론 끝낼 날짜" value="' + (P.fin || '') + '" min="' + ymd(today) + '"' + (P.date ? ' max="' + P.date + '"' : '') + '>' : '') + '</div>' +
+      (P.pace === 'fast' ? '<p class="plan-note plan-pace-n">하루 ' + mins + '분 ≈ 차시 ' + Math.max(1, Math.floor(mins / 25)) + '개(차시 1개 ≈ 25분, 추정)씩 앞에서부터 채우고, 이론이 끝난 뒤 날은 기출 회차·오답 노트로 씁니다.</p>'
+        : P.pace === 'date' ? '<p class="plan-note plan-pace-n">정한 날까지 차시를 나누고, 그 뒤 시험 전날까지는 기출 회차·오답 노트·실전 모의고사로 씁니다.</p>' : '') +
       '<p class="plan-note">2027년 1회 필기 날짜는 보통 12월에 큐넷에 공고됩니다. 공고 전에는 예상 날짜를 넣고, 공고가 나오면 바꾸세요.<br><b>완료(✓) 조건:</b> 쪽지시험 80%' + (IDS ? ' · 기출이 3문제 이상인 차시는 이 차시 기출 60%까지' : '') + '. 조건을 채우면 「이 차시 완료」가 자동으로 체크됩니다.</p>';
     if (!R.rows) { root.innerHTML = head + '<p class="plan-empty">시험일을 넣으면 오늘부터 시험 전날까지 하루 분량을 짜 드립니다.</p>'; wire(root); return; }
     var rows = R.rows, todayRow = R.todayRow, N = R.N, done = R.done, need = R.need, cap = R.cap;
@@ -227,10 +262,11 @@
       warn = '<p class="plan-behind"><b>해결:</b> ' + (R.lightMin <= mins
         ? '★ 이하 차시는 「그림 정리 + 쪽지시험」만(약 15분) 하고 넘어가면 하루 약 <b>' + R.lightMin + '분</b>으로 맞습니다.'
         : '하루 공부 시간을 <b>' + (Math.ceil(R.lightMin / 15) * 15) + '분</b> 이상으로 늘리고, ★ 이하 차시는 「그림 정리 + 쪽지시험」만(약 15분) 하세요.') +
+        (R.pace === 'date' ? ' 아니면 「이론 끝내기」 날짜를 늦추세요.' : '') +
         ' <small>(지금 남은 양은 하루 ' + need + '개, 하루 ' + mins + '분이면 보통 ' + cap + '개 — 차시 1개 ≈ 25분으로 잡은 추정입니다)</small></p>';
     }
     root.innerHTML = head +
-      '<div class="plan-sum"><div><b>D-' + R.dleft + '</b><span>시험까지</span></div><div><b>' + done + ' / ' + N + '</b><span>완료 차시</span></div><div><b>' + need + '</b><span>하루 차시 (남은 것)</span></div><div><b>' + R.review + '일</b><span>마지막 복습 기간</span></div></div>' +
+      '<div class="plan-sum"><div><b>D-' + R.dleft + '</b><span>시험까지</span></div><div><b>' + done + ' / ' + N + '</b><span>완료 차시</span></div><div><b>' + need + '</b><span>하루 차시 (남은 것)</span></div><div><b>' + md(R.finDay) + '</b><span>이론 끝</span></div><div><b>' + R.review + '일</b><span>' + (R.pace ? '기출·복습 기간' : '마지막 복습 기간') + '</span></div></div>' +
       '<div class="plan-bar"><i style="width:' + (done / N * 100).toFixed(1) + '%"></i></div>' + warn +
       '<ol class="plan-days">' + rows.map(function (row, i) {
         var cls = (i === todayRow ? 'today ' : '') + (row.review ? 'rev' : '');
@@ -246,9 +282,18 @@
     var t = root.querySelector('.plan-days li.today'); if (t && root.offsetParent) { var ol = t.parentNode; ol.scrollTop = t.offsetTop - ol.offsetTop - 8; }
   }
   function wire(root) {
-    var di = root.querySelector('#plan-date'), re = root.querySelector('#plan-rest'), mi = root.querySelector('#plan-min');
-    function upd() { var P = load(PLAN, {}); P.date = di.value; P.rest = re.value; P.min = +mi.value; save(PLAN, P); buildPlan(root); }
-    di.addEventListener('change', upd); re.addEventListener('change', upd); mi.addEventListener('change', upd);
+    var di = root.querySelector('#plan-date'), re = root.querySelector('#plan-rest'), mi = root.querySelector('#plan-min'),
+      pa = root.querySelector('#plan-pace'), fi = root.querySelector('#plan-fin');
+    function upd() {
+      var P = load(PLAN, {}); P.date = di.value; P.rest = re.value; P.min = +mi.value;
+      var v = pa ? pa.value : '';
+      if (v === 'w3' || (v === 'date' && !P.fin && !(fi && fi.value))) { var t0 = new Date(); t0.setHours(0, 0, 0, 0); P.fin = ymd(addDays(t0, 20)); v = 'date'; }
+      else if (v === 'date' && fi && fi.value) P.fin = fi.value;
+      if (v) P.pace = v; else delete P.pace;
+      save(PLAN, P); buildPlan(root);
+      var f = root.querySelector('#plan-fin'); if (f && this === pa) f.focus();
+    }
+    [di, re, mi, pa, fi].forEach(function (el) { if (el) el.addEventListener('change', upd); });
   }
   // 위쪽 탭 줄에 '학습 계획' 바로가기
   (function () {
