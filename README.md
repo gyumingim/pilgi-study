@@ -25,3 +25,8 @@ python build.py
 ## 배포 (Cloudflare, 무료)
 `sh deploy.sh` → https://pilgi-study.a31620504.workers.dev
 정적 페이지만 올라가므로 계정 기능은 꺼지고, 진도는 각 기기의 브라우저에 저장된다.
+
+## 개인 기출 (비밀 링크로만)
+`local/*.js`(개인 PDF에서 변환한 기출)는 배포본에 함께 올라가지만, `worker.js` 가 비밀 열쇠 쿠키가 있는 기기에만 준다.
+열쇠는 저장소에 없고 `npx wrangler secret put KEY` 로만 넣는다. 링크는 `local/unlock-link.txt`(git 제외).
+그 기기에서 링크를 한 번 열면 약 400일 유지. 잠그기: `/lock`. 열쇠를 바꾸면 기존 기기는 모두 잠긴다.
