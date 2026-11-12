@@ -441,8 +441,15 @@
       ['FROM', k('인라인 뷰')],
       ['WHERE', '중첩 서브쿼리']
     ]) + box(k('상관 서브쿼리'), '바깥 쿼리 열 참조 → 바깥 행마다 다시 실행', 'hl')),
-    sec('집합 연산자', pills(['UNION (중복 제거)', 'UNION ALL (중복 포함)', 'INTERSECT', 'EXCEPT (MINUS)']) +
-      pills(['두 SELECT <b>열 개수·타입 같게</b>', 'ORDER BY 는 맨 끝 한 번'])),
+    sec('집합 연산자 — 예) 축구부 {민, 준, 서} · 농구부 {서, 윤}', row(2, [
+      box('UNION', '중복 제거 합집합' + ex('민 · 준 · 서 · 윤 → <b>4행</b>'), 'c1'),
+      box('UNION ALL', '중복 포함' + ex('민 · 준 · 서 · 서 · 윤 → <b>5행</b>'), 'c2'),
+      box('INTERSECT', '교집합 (둘 다)' + ex('서 → <b>1행</b>'), 'c3'),
+      box('EXCEPT (MINUS)', '차집합 (앞에만)' + ex('축구부 EXCEPT 농구부 → 민 · 준'), 'c4')
+    ]) +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d"><code>SELECT 이름 FROM 축구부 UNION SELECT 이름 FROM 농구부</code> → 두 동아리 회원을 겹치는 서는 한 번만 넣어 <b>4명</b>.</div></div>' +
+      pills(['두 SELECT <b>열 개수·타입 같게</b>', 'ORDER BY 는 맨 끝 한 번']) +
+      trap('<b>UNION</b> 은 겹친 행을 <b>한 번</b>만, <b>UNION ALL</b> 은 겹쳐도 <b>그대로</b> 다 (그래서 4행 vs 5행).')),
     trap('여러 행 나오는 서브쿼리에 <code>=</code> → 오류, IN 써야 함. 외부 조인 결과 행 수 ≥ 기준 테이블 행 수')
   ]);
 
@@ -844,15 +851,17 @@
   })();
   V['무결성 제약 조건'] = vz([
     sec('핵심 세 가지', row(3, [
-      box(k('개체 무결성'), '기본키 NULL·중복 불가', 'c1'),
-      box(k('참조 무결성'), '외래키 = NULL 이거나 참조 릴레이션 기본키 값', 'c2'),
-      box(k('도메인 무결성'), '속성 값은 정의된 도메인 범위 안', 'c3')
+      box(k('개체 무결성'), '기본키 NULL·중복 불가' + ex('상품코드에 <code>NULL</code>, 또는 있는 <code>P01</code> 을 또 넣기 → 거부'), 'c1'),
+      box(k('참조 무결성'), '외래키 = NULL 이거나 참조 릴레이션 기본키 값' + ex('주문.상품코드 = <code>P99</code> (상품 표에 없음) → 거부'), 'c2'),
+      box(k('도메인 무결성'), '속성 값은 정의된 도메인 범위 안' + ex('별점 = <code>6</code> (1~5만 허용) → 거부'), 'c3')
     ]) + row(2, [
-      box('사용자 정의 무결성', '사용자가 정한 <b>업무 규칙</b>을 만족', 'c4'),
-      box('NULL 무결성', '정해진 속성은 <b>NULL 불가</b>', 'c4'),
-      box('고유 무결성', '정해진 속성 값은 <b>서로 달라야</b> (UNIQUE)', 'c4'),
-      box('키 무결성', '릴레이션에 <b>키가 하나 이상</b> 있어야', 'c4')
-    ])),
+      box('사용자 정의 무결성', '사용자가 정한 <b>업무 규칙</b>을 만족' + ex('주문 수량은 재고 이하'), 'c4'),
+      box('NULL 무결성', '정해진 속성은 <b>NULL 불가</b>' + ex('<code>이름 NOT NULL</code> 에 빈 값 → 거부'), 'c4'),
+      box('고유 무결성', '정해진 속성 값은 <b>서로 달라야</b> (UNIQUE)' + ex('<code>이메일 UNIQUE</code> 에 같은 주소 두 번 → 거부'), 'c4'),
+      box('키 무결성', '릴레이션에 <b>키가 하나 이상</b> 있어야' + ex('상품 표엔 상품코드 같은 키가 꼭 있음'), 'c4')
+    ]) +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d">상품(<u>상품코드</u>) · 주문(번호, 상품코드 FK, 별점 1~5) 에 주문 <code>(P01, 별점 5)</code> → 통과, <code>(P99, 별점 3)</code> → <b>참조</b> 위반, <code>(P01, 별점 6)</code> → <b>도메인</b> 위반.</div></div>' +
+      trap('외래키에 <b>NULL</b> 은 허용(아직 안 정함), <b>없는 값</b>만 거부. 기본키에 NULL 이면 <b>개체</b> 무결성 위반.')),
     sec('참조 무결성 옵션 (부모 삭제·변경 시)', fig(refCss, refSvg,
       '부모 행을 지울 때 (변경도 같음): <b>CASCADE</b> 같이 삭제·변경 · <b>SET NULL</b> NULL 로 · <b>SET DEFAULT</b> 기본값으로 · <b>RESTRICT</b> 거부'))
   ]);

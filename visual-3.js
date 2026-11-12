@@ -449,8 +449,10 @@
       VS(MINI(mAuto, '자동 (묵시적)', '작은 형 → 큰 형', 'c1', 78), MINI(mCast, '강제 (명시적)', '(int)3.9 → 3 · 소수점 <b>버림</b>', 'c4', 78)) +
       E([['int i = 7 / 2', '3'], ['double x = 7 / 2', '3.0', '정수끼리 먼저 나눔'], ['double y = 7 / 2.0', '3.5'], ["char ch = 'A' + 2", "'C'", '코드값 67']])),
     S('변수 이름 규칙',
-      VS(B('가능', '영문자 · 숫자 · 밑줄(_)<br>Java는 $ 도 허용<br>대소문자 구분: sum ≠ Sum', 'ok'),
-         B('불가', K('숫자로 시작 불가') + '<br><b>예약어</b>(int, class, if…)<br>공백', 'bad'))),
+      VS(B('가능', '영문자 · 숫자 · 밑줄(_)<br>Java는 $ 도 허용<br>대소문자 구분: sum ≠ Sum<span class="vz-ex">예) <code>_tmp</code> <code>score1</code> <code>Score</code> · Java <code>$price</code></span>', 'ok'),
+         B('불가', K('숫자로 시작 불가') + '<br><b>예약어</b>(int, class, if…)<br>공백<span class="vz-ex">예) <code>1st</code> 숫자 시작 · <code>for</code> 예약어 · <code>my age</code> 공백</span>', 'bad')) +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d"><code>int score = 1, Score = 2;</code> 는 <b>서로 다른 변수 두 개</b> (대소문자 구분). <code>int 1st = 1;</code> 은 컴파일 오류.</div></div>' +
+      T('밑줄 <code>_</code> 은 <b>첫 글자</b>부터 가능(<code>_tmp</code>), 숫자는 <b>둘째 글자부터</b>만. <code>$</code> 는 Java 는 되고 C 표준엔 없음.')),
     S('범위', scopeSvg + CAP('전역 = 함수 밖 · 어디서나 / 지역 = 블록 안 · 이름이 같으면 <b>지역 우선</b>')),
     S('C 기억 클래스',
       R(4, B('auto', '기본 지역', 'c1'), B('register', 'CPU 레지스터', 'c1'), B(K('static'), '값을 프로그램 끝까지 유지', 'hl'), B('extern', '다른 파일의 전역', 'c1')) +
@@ -515,16 +517,19 @@
   CV['연산자 우선순위 (C · Java)'] = V(
     S('위가 먼저 (1 → 9)',
       ST(
-        L('1', '<b>단항</b> <code>! ~ ++ -- sizeof (형변환)</code>', true),
-        L('2', '<b>산술</b> <code>* / %</code> → <code>+ -</code>'),
-        L('3', '<b>시프트</b> <code>&lt;&lt; &gt;&gt;</code>'),
-        L('4', '<b>관계</b> <code>&lt; &lt;= &gt; &gt;=</code> → <code>== !=</code>'),
-        L('5', '<b>비트</b> <code>&amp;</code> → <code>^</code> → <code>|</code>'),
-        L('6', '<b>논리</b> <code>&amp;&amp;</code> → <code>||</code>'),
-        L('7', '<b>조건</b> <code>? :</code>'),
-        L('8', '<b>대입</b> <code>= += -= *= …</code>'),
-        L('9', '<b>순서</b> <code>,</code>'))),
-    S('암기', P(['<b>단</b>', '<b>산</b>', '<b>시</b>', '<b>관</b>', '<b>비</b>', '<b>논</b>', '<b>조</b>', '<b>대</b>', '<b>순</b>']))
+        L('1', '<b>단항</b> <code>! ~ ++ -- sizeof (형변환)</code><span class="vz-ex">예) <code>!0 + 1</code> → <b>2 (!0 = 1 먼저)</b></span>', true),
+        L('2', '<b>산술</b> <code>* / %</code> → <code>+ -</code><span class="vz-ex">예) <code>2 + 3 * 4</code> → <b>14</b></span>'),
+        L('3', '<b>시프트</b> <code>&lt;&lt; &gt;&gt;</code><span class="vz-ex">예) <code>2 &lt;&lt; 1 + 1</code> → <b>8 (2 &lt;&lt; 2)</b></span>'),
+        L('4', '<b>관계</b> <code>&lt; &lt;= &gt; &gt;=</code> → <code>== !=</code><span class="vz-ex">예) <code>3 &lt; 5 == 1</code> → <b>1 (참 == 1)</b></span>'),
+        L('5', '<b>비트</b> <code>&amp;</code> → <code>^</code> → <code>|</code><span class="vz-ex">예) <code>6 &amp; 3 | 8</code> → <b>10 (2 | 8)</b></span>'),
+        L('6', '<b>논리</b> <code>&amp;&amp;</code> → <code>||</code><span class="vz-ex">예) <code>1 || 0 &amp;&amp; 0</code> → <b>1 (&amp;&amp; 먼저)</b></span>'),
+        L('7', '<b>조건</b> <code>? :</code><span class="vz-ex">예) <code>x &gt; 0 ? 1 : -1</code> → <b>x=-4 면 -1</b></span>'),
+        L('8', '<b>대입</b> <code>= += -= *= …</code><span class="vz-ex">예) <code>a = 1; a += 2 * 3</code> → <b>a = 7</b></span>'),
+        L('9', '<b>순서</b> <code>,</code><span class="vz-ex">예) <code>a = (b = 1, b + 5)</code> → <b>a = 6 (오른쪽 값)</b></span>'))),
+    S('암기', P(['<b>단</b>', '<b>산</b>', '<b>시</b>', '<b>관</b>', '<b>비</b>', '<b>논</b>', '<b>조</b>', '<b>대</b>', '<b>순</b>'])),
+    S('예시 한 줄로 읽기',
+      E([['5 + 3 * 2 &gt; 10 &amp;&amp; 1', '1', '3*2=6 → 5+6=11 → 11&gt;10 참 → 참 &amp;&amp; 1'], ['6 - 2 &gt;&gt; 1', '2', '산술 먼저: 4 &gt;&gt; 1'], ['a = b = 3', 'a=3, b=3', '대입은 오른쪽부터']]) +
+      T('<code>x &amp; 1 == 0</code> (x = 6) 은 <b>==</b> 가 먼저 → <code>6 &amp; (1==0)</code> = <b>0</b>. 짝수 검사는 <code>(x &amp; 1) == 0</code> 처럼 괄호.'))
   );
 
   /* 8 */
@@ -793,7 +798,10 @@
         B('LOOK', 'SCAN 이지만 마지막 요청까지만', 'c4'))),
     S('RAID 및 파일 구조', P(['순차', '색인 순차(ISAM)', '직접(해싱)'])),
     S('UNIX/Linux 명령',
-      P(['<b>ls</b> 목록', '<b>cp</b> 복사', '<b>mv</b> 이동·이름변경', '<b>rm</b> 삭제', '<b>chmod</b> 권한', '<b>chown</b> 소유자', '<b>ps</b> 프로세스', '<b>kill</b> 종료', '<b>fork</b> 프로세스 생성', '<b>cat</b> 내용 보기', '<b>grep</b> 문자열 검색', '<b>pwd</b> 현재 경로'])),
+      E([['ls -l', '목록', '권한·크기까지'], ['cp memo.txt copy.txt', '복사', 'memo 는 그대로, copy 가 생김'], ['mv copy.txt docs/', '이동', 'docs 폴더 안으로'], ['mv memo.txt note.txt', '이름변경', '같은 폴더면 이름만 바뀜'], ['rm note.txt', '삭제'],
+        ['chmod 640 a.txt', '권한', 'rw- r-- ---'], ['chown kim a.txt', '소유자', 'kim 으로'], ['ps -ef', '프로세스', '실행 중인 것 전부'], ['kill -9 1234', '종료', '1234번 강제 종료'],
+        ['cat log.txt', '내용 보기'], ['grep error log.txt', '문자열 검색', 'error 있는 줄만'], ['pwd', '현재 경로'], ['fork()', '프로세스 생성', '명령어가 아니라 시스템 호출']]) +
+      T('<b>cp</b> 는 원본이 <b>남고</b>, <b>mv</b> 는 원본이 <b>사라짐</b>(이동). mv 는 이름 바꾸기에도 씀.')),
     S('chmod 754 file → ' + K('rwx r-x r--') + ' (r=4, w=2, x=1)',
       R(3,
         B('<span class="vz3-big">7</span> 소유자', 'rwx = 4+2+1', 'c1'),

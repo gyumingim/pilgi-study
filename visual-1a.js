@@ -562,25 +562,30 @@
     sec('결합도 — A 에서 B 로 무엇이 건너가나 (약함·좋음 1 → 강함·나쁨 6)',
       '<div class="vz-meter"><span>좋음</span><i style="--w:100%;background:linear-gradient(90deg,var(--ok),var(--bad))"></i></div>' +
       row('c3', [
-        mt('1 자료', '값만 전달', cpl(ar(52, 31, 106, 31), mvg(46, 0, 0, 4, dt(56, 31, 5, 'ok'))), 'ok'),
-        mt('2 스탬프', '자료구조(배열·레코드)', cpl(ar(52, 31, 106, 31), mvg(40, 0, 0, 4, '<rect x="54" y="24" width="24" height="12" style="fill:var(--c2-soft);stroke:var(--c2);stroke-width:2"/>' + ln(62, 24, 62, 36, 'style="stroke:var(--c2);stroke-width:2"') + ln(70, 24, 70, 36, 'style="stroke:var(--c2);stroke-width:2"'))), ''),
-        mt('3 제어', '제어 신호(플래그)', cpl(ar(52, 31, 106, 31), mvg(44, 0, 0, 4, ln(60, 38, 60, 20, SI) + '<path d="M60 20 L74 25 L60 30 Z" style="fill:var(--c4)"/>')), ''),
-        mt('4 외부', '외부 선언 변수 참조', cpl(rc(64, 2, 32, 14, 'c4-soft', 'c4') + ln(50, 20, 64, 10, SD) + ln(110, 20, 96, 10, SD) + tx(80, 55, '외부 선언', TM, 'middle')) + g('vza1a-blk', dt(80, 9, 3, 'c4')), ''),
-        mt('5 공통', '전역 변수 공유', cpl(rc(60, 22, 40, 20, 'bad-soft', 'bad') + tx(80, 37, '전역', TM, 'middle') + ln(50, 32, 60, 32, 'style="stroke:var(--bad);stroke-width:3"') + ln(100, 32, 110, 32, 'style="stroke:var(--bad);stroke-width:3"')) + g('vza1a-blk', '<rect x="60" y="22" width="40" height="20" rx="4" style="fill:none;stroke:var(--bad);stroke-width:3"/>'), ''),
-        mt('6 내용', '다른 모듈 내부 직접 참조', cpl(rc(122, 22, 24, 18, 'bad-soft', 'bad') + ar(30, 31, 124, 31, 'bad', 3)) + mvg(80, 0, 0, 4, dt(36, 31, 5, 'bad')), 'bad')
+        mt('1 자료', '값만 전달<span class="vz1a-ex">예) <code>area(3, 4)</code> 숫자 두 개만</span>', cpl(ar(52, 31, 106, 31), mvg(46, 0, 0, 4, dt(56, 31, 5, 'ok'))), 'ok'),
+        mt('2 스탬프', '자료구조(배열·레코드)<span class="vz1a-ex">예) <code>printLabel(회원)</code> 이름만 쓰는데 레코드 통째로</span>', cpl(ar(52, 31, 106, 31), mvg(40, 0, 0, 4, '<rect x="54" y="24" width="24" height="12" style="fill:var(--c2-soft);stroke:var(--c2);stroke-width:2"/>' + ln(62, 24, 62, 36, 'style="stroke:var(--c2);stroke-width:2"') + ln(70, 24, 70, 36, 'style="stroke:var(--c2);stroke-width:2"'))), ''),
+        mt('3 제어', '제어 신호(플래그)<span class="vz1a-ex">예) <code>sort(list, 1)</code> 1 = &quot;내림차순으로 해라&quot;</span>', cpl(ar(52, 31, 106, 31), mvg(44, 0, 0, 4, ln(60, 38, 60, 20, SI) + '<path d="M60 20 L74 25 L60 30 Z" style="fill:var(--c4)"/>')), ''),
+        mt('4 외부', '외부 선언 변수 참조<span class="vz1a-ex">예) <code>extern int limit;</code> 밖에서 선언한 변수를 씀</span>', cpl(rc(64, 2, 32, 14, 'c4-soft', 'c4') + ln(50, 20, 64, 10, SD) + ln(110, 20, 96, 10, SD) + tx(80, 55, '외부 선언', TM, 'middle')) + g('vza1a-blk', dt(80, 9, 3, 'c4')), ''),
+        mt('5 공통', '전역 변수 공유<span class="vz1a-ex">예) 전역 <code>total</code> 을 A·B 가 같이 고침</span>', cpl(rc(60, 22, 40, 20, 'bad-soft', 'bad') + tx(80, 37, '전역', TM, 'middle') + ln(50, 32, 60, 32, 'style="stroke:var(--bad);stroke-width:3"') + ln(100, 32, 110, 32, 'style="stroke:var(--bad);stroke-width:3"')) + g('vza1a-blk', '<rect x="60" y="22" width="40" height="20" rx="4" style="fill:none;stroke:var(--bad);stroke-width:3"/>'), ''),
+        mt('6 내용', '다른 모듈 내부 직접 참조<span class="vz1a-ex">예) A 가 B 안의 지역 변수를 직접 바꿈</span>', cpl(rc(122, 22, 24, 18, 'bad-soft', 'bad') + ar(30, 31, 124, 31, 'bad', 3)) + mvg(80, 0, 0, 4, dt(36, 31, 5, 'bad')), 'bad')
       ]) +
-      cap('자료 &lt; 스탬프 &lt; 제어 &lt; 외부 &lt; 공통 &lt; 내용 — 6 내용은 화살표가 B 의 속까지 뚫고 들어감')) +
+      cap('자료 &lt; 스탬프 &lt; 제어 &lt; 외부 &lt; 공통 &lt; 내용 — 6 내용은 화살표가 B 의 속까지 뚫고 들어감') +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d" style="overflow-wrap:anywhere"><code>printLabel(회원)</code> 은 이름 하나만 쓰는데 회원 레코드를 통째로 받는다 → <b>스탬프</b>. <code>printLabel(이름)</code> 으로 값만 넘기면 → <b>자료</b> (더 좋음).</div></div>' +
+      trap('<b>외부</b> = <code>extern</code> 으로 밖에서 선언한 변수 하나를 참조, <b>공통</b> = 전역 데이터 영역을 여러 모듈이 함께 씀. 외부가 공통보다 약함(좋음).')) +
     sec('응집도 — 강함(좋음) → 약함(나쁨)',
       '<div class="vz-meter"><span>좋음</span><i style="--w:100%;background:linear-gradient(90deg,var(--ok),var(--bad))"></i></div>' +
-      flow([
-        box('기능', '모든 요소가 한 기능만', 'ok', 1),
-        box('순차', '출력 → 다음 입력', '', 2),
-        box('교환(통신)', '같은 입력·출력 사용', '', 3),
-        box('절차', '순차적으로 수행', '', 4),
-        box('시간', '같은 시기(초기화)', '', 5),
-        box('논리', '유사한 성격', '', 6),
-        box('우연', '관련 없음', 'bad', 7)
-      ], '&gt;')) +
+      row('c2', [
+        box('기능', '모든 요소가 한 기능만<span class="vz1a-ex">예) <code>평균구하기()</code> 평균만 계산</span>', 'ok', 1),
+        box('순차', '출력 → 다음 입력<span class="vz1a-ex">예) <code>읽기</code> 결과가 바로 <code>정렬</code> 의 입력</span>', '', 2),
+        box('교환(통신)', '같은 입력·출력 사용<span class="vz1a-ex">예) 같은 회원 정보로 주소 라벨 출력 + 포인트 조회</span>', '', 3),
+        box('절차', '순차적으로 수행<span class="vz1a-ex">예) <code>로그인 확인</code> 다음 <code>메뉴 표시</code> 순서만 지킴</span>', '', 4),
+        box('시간', '같은 시기(초기화)<span class="vz1a-ex">예) <code>종료()</code> 에 파일 닫기·로그 저장·화면 끄기</span>', '', 5),
+        box('논리', '유사한 성격<span class="vz1a-ex">예) <code>입력(종류)</code> 하나가 키보드/파일/네트워크를 switch</span>', '', 6),
+        box('우연', '관련 없음<span class="vz1a-ex">예) <code>유틸</code> 에 날짜 바꾸기 + 메일 보내기 + 원주율</span>', 'bad', 7)
+      ]) +
+      cap('기능 &gt; 순차 &gt; 교환 &gt; 절차 &gt; 시간 &gt; 논리 &gt; 우연') +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d" style="overflow-wrap:anywhere"><code>읽기 → 정렬 → 출력</code> 을 앞 결과를 넘기며 이어 하면 <b>순차</b>. 같은 순서로 하지만 앞 결과를 안 넘기면 <b>절차</b>.</div></div>' +
+      trap('<b>순차</b> = 앞 단계 <b>출력</b>이 다음 <b>입력</b>(데이터가 넘어감), <b>절차</b> = 순서만 지킴(데이터는 안 넘어감).')) +
     sec('팬인 · 팬아웃',
       '<svg class="vz-svg vza1a-anim" viewBox="0 0 320 200" role="img" aria-label="팬인 팬아웃">' +
       '<rect x="20" y="8" width="70" height="30" rx="4" ' + FP + '/><rect x="125" y="8" width="70" height="30" rx="4" ' + FP + '/><rect x="230" y="8" width="70" height="30" rx="4" ' + FP + '/>' +
@@ -630,12 +635,14 @@
   }
   V['객체지향 설계 원칙 SOLID'] = wrap(
     sec('S · O · L · I · D', row('c2', [
-      sol('S', 'SRP', '단일 책임', '클래스는 책임 하나만', 'c1'),
-      sol('O', 'OCP', '개방-폐쇄', '확장엔 열림, 변경엔 닫힘', 'c2'),
-      sol('L', 'LSP', '리스코프 치환', '자식이 부모를 대체 가능', 'c3'),
-      sol('I', 'ISP', '인터페이스 분리', '안 쓰는 인터페이스에 의존 X', 'c4'),
-      sol('D', 'DIP', '의존 역전', '구체 말고 추상(인터페이스)에 의존', 'c1')
-    ]))
+      sol('S', 'SRP', '단일 책임', '클래스는 책임 하나만<span class="vz1a-ex">예) <code>회원</code> 이 가입 처리 + 엑셀 보고서까지 → 위반, 둘로 나눔</span>', 'c1'),
+      sol('O', 'OCP', '개방-폐쇄', '확장엔 열림, 변경엔 닫힘<span class="vz1a-ex">예) <code>쿠폰할인</code> 클래스만 새로 추가, 기존 <code>계산()</code> 은 안 고침</span>', 'c2'),
+      sol('L', 'LSP', '리스코프 치환', '자식이 부모를 대체 가능<span class="vz1a-ex">예) <code>정사각형</code> 을 <code>직사각형</code> 자리에 넣고 가로만 바꿨더니 세로도 바뀜 → 위반</span>', 'c3'),
+      sol('I', 'ISP', '인터페이스 분리', '안 쓰는 인터페이스에 의존 X<span class="vz1a-ex">예) 단순 프린터가 <code>복합기</code> 의 <code>팩스()</code> 까지 구현해야 함 → 위반, 나눔</span>', 'c4'),
+      sol('D', 'DIP', '의존 역전', '구체 말고 추상(인터페이스)에 의존<span class="vz1a-ex">예) <code>주문서비스</code> → <code>저장소</code> 인터페이스 (<code>MySQL저장소</code> 직접 X)</span>', 'c1')
+    ]) +
+      '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기 (결제)</div><div class="vz-d" style="overflow-wrap:anywhere"><code>주문</code> 은 <code>결제</code> 인터페이스만 안다(<b>D</b>). 새 결제수단은 <code>페이결제</code> 클래스 하나 추가로 끝, 주문 코드는 그대로(<b>O</b>).</div></div>' +
+      trap('<b>LSP</b> = 자식을 부모 자리에 넣었더니 <b>깨지면</b> 위반, <b>ISP</b> = 안 쓰는 메서드를 <b>억지로 구현</b>하면 위반.'))
   );
 
   /* 14 ─ GoF */
