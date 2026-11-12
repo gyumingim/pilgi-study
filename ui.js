@@ -19,12 +19,17 @@
     set(init);
   }
   // 폰: 아래로 내리면 검색·버튼 줄을 접고, 위로 올리면 다시 보여 준다
-  var lastY = window.scrollY;
+  // 깜빡임 방지: 접고 펼 때 머리 높이가 바뀌어 스크롤 위치가 저절로 튀는데, 그걸 사용자 스크롤로 보고
+  // 다시 펴고 접기를 반복하던 문제 → 바꾼 직후 잠깐은 무시하고, 방향이 확실히(40px 이상) 바뀔 때만 바꾼다
+  var lastY = window.scrollY, anchorY = lastY, dir = 0, lockUntil = 0;
   window.addEventListener('scroll', function () {
     if (window.innerWidth > 600) return;
-    var y = window.scrollY;
-    if (y > 120 && y > lastY + 8) document.body.classList.add('navmin');
-    else if (y < lastY - 8 || y < 120) document.body.classList.remove('navmin');
+    var y = window.scrollY, now = Date.now(), min = document.body.classList.contains('navmin');
+    if (now < lockUntil) { lastY = anchorY = y; return; }
+    var d = y > lastY ? 1 : y < lastY ? -1 : 0;
+    if (d && d !== dir) { dir = d; anchorY = lastY; }  // 방향이 바뀐 지점부터 잰다
+    var want = y < 120 ? false : (y - anchorY > 40 ? true : (anchorY - y > 40 ? false : min));
+    if (want !== min) { document.body.classList.toggle('navmin', want); lockUntil = now + 350; anchorY = y; }
     lastY = y;
   }, { passive: true });
 })();

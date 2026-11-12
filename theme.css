@@ -150,3 +150,15 @@ main.lesson{grid-template-columns:17rem minmax(0,1fr) !important}
 .tabs{flex-wrap:wrap !important;overflow:visible !important;flex:1 1 100% !important;row-gap:2px}
 /* 폰: 탭은 한 줄 가로 스크롤 (줄바꿈하면 위 고정 막대가 화면을 너무 가림) */
 @media (max-width:600px){.tabs{flex-wrap:nowrap !important;overflow-x:auto !important}}
+/* 보기 글이 길면 줄바꿈 (한 줄 고정이라 폰에서 잘리던 문제) */
+.opt{white-space:normal !important;height:auto !important;text-align:left;align-items:flex-start}
+.opt > span:last-child{min-width:0;overflow-wrap:anywhere}
+/* 폰: 옆 여백 줄이고 상자를 화면 끝까지 */
+@media (max-width:600px){
+  main,nav.bar .wrap,header .wrap{padding-inline:8px !important}
+  .stagewrap .card{padding-inline:10px !important;border-left:0 !important;border-right:0 !important;border-radius:0 !important;margin-inline:-8px}
+  .stagewrap .card .anim,.stagewrap .card .vz-wrap,.stagewrap .card .quiz,.stagewrap .card details.vz-text{margin-inline:-10px !important;border-left:0 !important;border-right:0 !important;border-radius:0 !important}
+  .quiz{padding-inline:10px !important}
+  .vz{padding-inline:10px !important}
+  .cbt-code{white-space:pre-wrap;overflow-wrap:anywhere}
+}
