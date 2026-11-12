@@ -1,6 +1,13 @@
 {
-  // Cloudflare 배포 설정: dist/ 의 정적 파일만 올린다 (server.js·local/·data/ 제외)
+  // Cloudflare 배포 설정: dist/ 의 정적 파일 + worker.js
+  // 개인 기출(dist/local/*)은 worker.js 가 비밀 열쇠 쿠키가 있는 기기에만 준다 (열쇠는 wrangler secret KEY).
+  // server.js·data/(계정)는 올리지 않는다.
   "name": "pilgi-study",
+  "main": "worker.js",
   "compatibility_date": "2026-11-10",
-  "assets": { "directory": "dist" }
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/local/*", "/unlock", "/lock"]
+  }
 }
