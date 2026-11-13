@@ -32,6 +32,30 @@ export default {
     if (url.pathname === '/lock') {
       return new Response(null, { status: 302, headers: { 'Location': '/', 'Set-Cookie': 'pk=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'Cache-Control': 'no-store' } });
     }
+    // 진도 동기화 API (account.js 가 씀). 비밀 링크를 연 기기만. 키마다 더 늦게 바뀐 값이 이긴다.
+    if (url.pathname.startsWith('/api/')) {
+      var J = function (o, s) { return new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); };
+      if (!ok) return J({ error: '잠김' }, 401);
+      if (url.pathname === '/api/me') return J({ user: '내 기기', mode: 'key' });
+      if (url.pathname === '/api/logout') return J({ ok: true });
+      if (url.pathname === '/api/progress' && env.PROGRESS) {
+        var cur = (await env.PROGRESS.get('p', 'json')) || { keys: {}, times: {} };
+        if (req.method === 'GET') return J(cur);
+        if (req.method === 'PUT') {
+          var body; try { body = await req.json(); } catch (e) { return J({ error: '형식' }, 400); }
+          var keys = body && body.keys || {}, times = body && body.times || {}, changed = false;
+          if (JSON.stringify(body).length > 4000000) return J({ error: '너무 큼' }, 413);
+          Object.keys(keys).forEach(function (k) {
+            if (!/^(pilgi-|hideK$)/.test(k)) return;
+            var t = +times[k] || 0, st = +cur.times[k] || 0;
+            if (t >= st && (cur.keys[k] !== keys[k] || st !== t)) { cur.keys[k] = keys[k]; cur.times[k] = t; changed = true; }
+          });
+          if (changed) await env.PROGRESS.put('p', JSON.stringify(cur));
+          return J(cur);
+        }
+      }
+      return J({ error: '없음' }, 404);
+    }
     if (url.pathname.startsWith('/local/')) {
       if (!ok) return new Response('', { headers: EMPTY_JS });
       var r = await env.ASSETS.fetch(req);

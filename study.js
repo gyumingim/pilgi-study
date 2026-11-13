@@ -307,7 +307,7 @@
   var server = null;  // 계정 서버(server.js)가 있으면 { user } — 공개 사이트는 null
   try {
     fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { server = { user: j && j.user }; renderToday(); }).catch(function () {});
+      .then(function (j) { server = { user: j && j.user, mode: j && j.mode }; renderToday(); }).catch(function () {});
   } catch (e) {}
   var FOLD = 'todayFold';  // 접힘 상태(이 기기만, 동기화 안 함)
   // 자리: 차시 화면 맨 위. 폰(600px 이하)에서는 시험 안내표가 한 화면을 다 차지하므로 안내표 바로 위로 올린다
@@ -348,7 +348,7 @@
     body += '<div class="td-acts"><button type="button" class="td-quick">빠른 10문제</button>' +
       '<button type="button" class="td-wrong"' + (wrongN ? '' : ' disabled') + '>오답 ' + wrongN + '개' + (wrongN ? ' 풀기' : '') + '</button>' +
       (R.rows ? '<a href="#s6-1" class="td-plan">학습 계획</a>' : '') + '</div>';
-    body += '<p class="td-note">' + (server ? (server.user ? '로그인됨 · 폰·PC 진도가 합쳐집니다' : '로그인하면 폰·PC 진도가 합쳐집니다') : '진도는 이 기기 브라우저에 저장됩니다') + '</p>';
+    body += '<p class="td-note">' + (server ? (server.user ? (server.mode === 'key' ? '동기화 켜짐 · 모든 기기에 푼 문제·진도가 공유됩니다' : '로그인됨 · 폰·PC 진도가 합쳐집니다') : '로그인하면 폰·PC 진도가 합쳐집니다') : '진도는 이 기기 브라우저에 저장됩니다') + '</p>';
     var rs = window.PilgiResume;
     var rc = rs && document.getElementById(rs.id);
     if (rc && !rc.hidden) body += '<p class="td-resume">지난번에 보던 <b>' + rs.title + '</b>에서 이어 갑니다 · <button type="button" class="td-first">처음부터 보기</button></p>';
