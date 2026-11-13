@@ -164,7 +164,8 @@ button:disabled{opacity:.4;cursor:default}
 .bv-pts.bd{top:118px}
 .bv.s1 .eq,.bv.s3 .eq{opacity:1}
 .bv.s2 .bd,.bv.s3 .bd{opacity:1}
-.bv.s1 .eq .bv-pt,.bv.s2 .bd .bv-grp{animation:pop .45s both}
+.bv.s1 .eq .bv-pt,.bv.s2 .bd .bv-grp{animation:popc .45s both}
+@keyframes popc{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%)}}
 
 /* 통합 테스트 */
 .mod rect{fill:var(--surface);stroke:var(--ink);stroke-width:2;transition:all .4s}
@@ -578,9 +579,17 @@ button.primary{background:var(--accent);color:var(--surface);border-color:var(--
 html{font-size:clamp(16px, 15px + 0.22vw, 18px)}
 body{font-size:1rem;line-height:1.7}
 @media (max-width:600px){
-  /* 폰에서 그림 장면이 너무 줄지 않게: 최소 폭을 두고 장면 안에서만 가로 스크롤 */
-  .anim-stage .svg{min-width:440px}
+  /* 폰: 그림은 화면 폭에 맞춘다 (옆으로 밀기 없음). 작아진 글자는 anim.js growText 가 키운다 */
+  .anim-stage .svg{min-width:0;max-width:100% !important}
   .anim-stage{-webkit-overflow-scrolling:touch}
+  /* anim.js 가 단계별 위치를 재는 아주 짧은 순간에만 움직임을 끈다 */
+  /* (등장 애니메이션은 끝난 모습으로 재야 하므로 none 이 아니라 '끝까지 감은 채 멈춤') */
+  .fit-measure,.fit-measure *{transition:none !important;animation-delay:-60s !important;animation-play-state:paused !important}
+  /* HTML 로 그린 장면 중 폭이 고정된 것 */
+  .cells{gap:3px}
+  .cells .cell{width:auto;flex:1 1 0;min-width:0}
+  .bv{margin-inline:36px}
+  .anim-stage small{font-size:.8125rem}
   .cbt-qtext{font-size:1.0625rem}
   .opt,.qz-opts .opt{font-size:1rem}
 }
@@ -656,3 +665,11 @@ body.summary .anim{display:none}
 .qz-lv{display:inline-block;font-size:.6875rem;font-weight:700;color:var(--on-c);background:var(--c4);border-radius:3px;padding:0 5px;vertical-align:2px}
 .cbt-ns{display:flex;gap:6px;align-items:center;font-size:.8125rem;color:var(--muted);margin-top:8px}
 @media (max-width:600px){body.navmin nav.bar .tools{display:none}}
+/* 폰 「크게 보기」: 그림을 넓혀 옆으로 밀어 보기 (기본은 화면 폭에 맞춤) */
+.anim-zoom{display:none}
+@media (max-width:600px){
+  .anim-zoom{display:inline-flex;margin-left:auto;font-size:.8125rem;padding:4px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent)}
+  .anim.zoom .anim-stage{overflow-x:auto}
+  .anim.zoom .anim-stage .svg{min-width:600px !important;max-width:none !important}
+  .anim.zoom .anim-zoom{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+}

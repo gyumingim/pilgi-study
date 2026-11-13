@@ -5,10 +5,16 @@
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 
   /* ---------- 폰: 그림이 화면보다 넓을 때 ---------- */
+  // 움직임(톡 튀어나오기 등)이 끝난 뒤에 잰다: 잠깐 넓어지는 순간에 안내문이 붙어 남지 않게
   function followFocus(stage) {
-    if (stage.scrollWidth <= stage.clientWidth + 4) return;
-    if (!stage.querySelector('.swipe-hint')) {
-      var h = document.createElement('span'); h.className = 'swipe-hint'; h.textContent = '← 그림을 옆으로 밀어서 보세요 →';
+    clearTimeout(stage._ff);
+    stage._ff = setTimeout(function () { followNow(stage); }, 700);
+  }
+  function followNow(stage) {
+    var h = stage.querySelector('.swipe-hint');
+    if (stage.scrollWidth <= stage.clientWidth + 4) { if (h) h.remove(); return; }
+    if (!h) {
+      h = document.createElement('span'); h.className = 'swipe-hint'; h.textContent = '← 그림을 옆으로 밀어서 보세요 →';
       stage.insertBefore(h, stage.firstChild);
     }
     // 이번 단계에서 강조된 요소가 보이게 가로 위치를 맞춘다
@@ -18,6 +24,238 @@
     var center = r.left + r.width / 2 - sr.left + stage.scrollLeft;
     var target = Math.max(0, Math.min(stage.scrollWidth - stage.clientWidth, center - stage.clientWidth / 2));
     stage.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  /* ---------- 폰: 그림을 화면 폭에 맞추고 글자만 읽을 만큼 키우기 ----------
+     520 폭 그림을 ~360px 에 맞추면 13 단위 글자가 9px 로 작아진다.
+     그래서 폰에서는 SVG 글자마다 13px 이 되도록 키우되, 어느 단계에서든 원래 없던 겹침
+     (같은 단계에 보이는 다른 글자·도형)이나 자기 상자 밖 넘침이 생기면 그만큼 덜 키운다.
+     단계별 위치는 움직임을 잠시 끄고 모든 단계를 그려 본 뒤 재고, 현재 단계로 되돌린다.
+     데스크톱(601px 이상)은 건드리지 않는다. */
+  var PHONE = window.matchMedia ? window.matchMedia('(max-width:600px)') : { matches: false };
+  var TARGET_PX = 13, MIN_PX = 12, MAX_F = 1.7, GROUP_SPREAD = 1.25;
+  function rr(e) { var r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }
+  // 글자 상자는 줄 높이(약 1.45em)가 아니라 한글 글자 모양만큼만 본다 (위 18%, 아래 12% 는 빈 줄 간격)
+  function rt(e) { var r = rr(e), t = r.t + r.h * 0.18, b = r.b - r.h * 0.12; r.t = t; r.b = b; r.h = b - t; return r; }
+  // 선분(사선 화살표 등)이 상자를 지나는 길이 × 3 (선 두께) — 상자 전체로 보면 사선 옆 글자를 괜히 막는다
+  function segOv(seg, b) {
+    var x0 = seg[0], y0 = seg[1], dx = seg[2] - x0, dy = seg[3] - y0, t0 = 0, t1 = 1;
+    var P = [-dx, dx, -dy, dy], Q = [x0 - b.l, b.r - x0, y0 - b.t, b.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return 0; continue; }
+      var u = Q[i] / P[i];
+      if (P[i] < 0) { if (u > t1) return 0; if (u > t0) t0 = u; } else { if (u < t0) return 0; if (u < t1) t1 = u; }
+    }
+    return (t1 - t0) * Math.sqrt(dx * dx + dy * dy) * 3;
+  }
+  function lineSeg(e) {
+    var m = e.getScreenCTM(); if (!m) return null;
+    var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return e[k].baseVal.value; });
+    return [m.a * a[0] + m.c * a[1] + m.e, m.b * a[0] + m.d * a[1] + m.f, m.a * a[2] + m.c * a[3] + m.e, m.b * a[2] + m.d * a[3] + m.f];
+  }
+  function shOv(x, r) { return x.seg ? segOv(x.seg, padR(r, 1.5, 1.5)) : ov(r, x.r); }
+  // 상자 안 글자: 상자 테두리에서 (원래 띄어 있던 만큼, 최대 3px) 안쪽에 머물게. 원래 넘쳐 있었으면 그만큼만 허용
+  function inPad(c, r0) {
+    function s(g, m) { return g < 0 ? -g + 0.5 : -Math.min(m, g); }
+    return { l: s(r0.l - c.l, 3), r: s(c.r - r0.r, 3), t: s(r0.t - c.t, 1.5), b: s(c.b - r0.b, 1.5) };
+  }
+  function ov(a, b) { var w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t); return w > 0 && h > 0 ? w * h : 0; }
+  function padR(a, mx, my) { return { l: a.l - mx, r: a.r + mx, t: a.t - my, b: a.b + my, w: a.w + 2 * mx, h: a.h + 2 * my }; }
+  function hit(a, b, pad) { return a.l < b.r - pad && a.r > b.l + pad && a.t < b.b - pad && a.b > b.t + pad; }
+  function inside(a, c, s) { return a.l >= c.l - s.l && a.r <= c.r + s.r && a.t >= c.t - s.t && a.b <= c.b + s.b; }
+  function contains(c, r, vt) { return c.l <= r.l + 2 && c.r >= r.r - 2 && c.t <= r.t + vt && c.b >= r.b - vt; }
+  function vis(e, top) {
+    var op = 1;
+    for (var n = e; n && n !== top; n = n.parentNode) {
+      var cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+      op *= +cs.opacity;
+    }
+    return op;
+  }
+  function restoreText(stage) {
+    [].forEach.call(stage.querySelectorAll('[data-fs0]'), function (t) { t.style.fontSize = t.dataset.fs0 === '-' ? '' : t.dataset.fs0; t.removeAttribute('data-fs0'); });
+    [].forEach.call(stage.querySelectorAll('[data-tl]'), function (t) { t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust'); t.removeAttribute('data-tl'); });
+    [].forEach.call(stage.querySelectorAll('[data-vb0]'), function (v) { v.setAttribute('viewBox', v.getAttribute('data-vb0')); v.removeAttribute('data-vb0'); });
+  }
+  // 글자를 f 배 키웠을 때의 상자 (정렬 기준점과 글자 기준선을 지킨다). wf = 폭 배율
+  function grown(o, r, f, wf) {
+    var w = r.w * wf * (wf > 1.001 ? 1.04 : 1), h = r.h * f, l; // 글자 폭은 크기에 딱 비례하지 않아 4% 여유
+    if (o.anchor === 'end') l = r.r - w; else if (o.anchor === 'middle') l = (r.l + r.r) / 2 - w / 2; else l = r.l;
+    var t, b;
+    if (o.mid) { var c = (r.t + r.b) / 2; t = c - h / 2; b = c + h / 2; }
+    else { var base = r.t + r.h * 0.85; t = base - h * 0.85; b = base + h * 0.15; }
+    return { l: l, r: l + w, t: t, b: b, w: w, h: h };
+  }
+  function growText(stage, inst, cur, single) {
+    restoreText(stage);
+    if (!PHONE.matches) return;
+    var n = !single && inst && inst.n > 1 && inst.n <= 40 ? inst.n : 0;
+    // 0) 그림 좌우의 빈 여백을 잘라 그림을 조금 더 크게 (모든 단계에서 그려지는 범위 + 여유 8)
+    //    장면 SVG 하나만 있는 무대에서만 (HTML 을 겹쳐 놓은 장면은 위치가 어긋나므로 제외)
+    var only = [].filter.call(stage.children, function (c) { return !c.classList.contains('swipe-hint'); });
+    var csvg = only.length === 1 && only[0].tagName.toLowerCase() === 'svg' && only[0].classList.contains('svg') ? only[0] : null;
+    var vb0 = csvg && csvg.viewBox && csvg.viewBox.baseVal;
+    if (vb0 && vb0.width) {
+      var lo = Infinity, hi = -Infinity, okc = true;
+      var ub = function () { try { var b = csvg.getBBox(); if (b.width) { lo = Math.min(lo, b.x); hi = Math.max(hi, b.x + b.width); } } catch (e) { okc = false; } };
+      if (n) {
+        stage.classList.add('fit-measure');
+        for (var j0 = 0; j0 < n && okc; j0++) { inst.draw(j0); if (!csvg.isConnected) okc = false; else ub(); }
+        inst.draw(cur); inst.draw(cur);
+        stage.offsetWidth; stage.classList.remove('fit-measure');
+      } else ub();
+      if (okc && csvg.isConnected && hi > lo) {
+        var x0 = Math.max(vb0.x, lo - 8), x1 = Math.min(vb0.x + vb0.width, hi + 8);
+        if (x1 - x0 < vb0.width * 0.97) {
+          csvg.setAttribute('data-vb0', csvg.getAttribute('viewBox'));
+          csvg.setAttribute('viewBox', x0.toFixed(1) + ' ' + vb0.y + ' ' + (x1 - x0).toFixed(1) + ' ' + vb0.height);
+        }
+      }
+    }    var P = [];
+    [].forEach.call(stage.querySelectorAll('svg'), function (svg) {
+      if (svg.parentElement.closest('svg')) return; // 바깥 svg 만
+      var box = rr(svg), vb = svg.viewBox && svg.viewBox.baseVal;
+      if (!box.w || !vb || !vb.width) return;
+      var k = box.w / vb.width;
+      var T = [].slice.call(svg.querySelectorAll('text')).filter(function (t) { t.setAttribute('data-g', ''); return t.textContent.trim(); }).map(function (t) {
+        var cs = getComputedStyle(t), fs = parseFloat(cs.fontSize) || 12, dy = t.getAttribute('dy') || '';
+        return {
+          el: t, fs: fs, px: fs * k, f: 1, wf: 1, st: [], why: '', svg: svg,
+          anchor: cs.textAnchor, mid: /central|middle/.test(cs.dominantBaseline || '') || /^0?\.[2-4]\d*em$/.test(dy),
+          subs: [].slice.call(t.querySelectorAll('tspan')).filter(function (s) { return s.style.fontSize || s.getAttribute('font-size'); }).map(function (s) { return { el: s, fs: parseFloat(getComputedStyle(s).fontSize) || fs }; })
+        };
+      });
+      if (!T.length) return;
+      var S = [].slice.call(svg.querySelectorAll('rect,circle,ellipse,path,line,polygon,polyline,image,use')).filter(function (s) { return !s.closest('defs,marker,clipPath,mask,pattern,symbol'); }).map(function (s) { return { el: s, st: [] }; });
+      P.push({ svg: svg, box: box, k: k, T: T, S: S });
+    });
+    if (!P.length) return;
+    // 단계마다 위치·보임 재기
+    var steps = [], broken = false;
+    function snap(j) {
+      P.forEach(function (p) {
+        p.T.forEach(function (o) { o.st[j] = { r: rt(o.el), v: vis(o.el, p.svg.parentNode), tx: o.el.textContent }; });
+        p.S.forEach(function (s) { var r = rr(s.el); s.st[j] = { r: r, v: r.w || r.h ? vis(s.el, p.svg.parentNode) : 0, seg: s.el.tagName.toLowerCase() === 'line' ? lineSeg(s.el) : null }; });
+      });
+      steps.push(j);
+    }
+    if (n) {
+      stage.classList.add('fit-measure');
+      for (var j = 0; j < n && !broken; j++) {
+        inst.draw(j);
+        broken = P.some(function (p) { return !p.svg.isConnected || p.T.some(function (o) { return !o.el.isConnected; }); });
+        if (!broken) snap(j);
+      }
+      inst.draw(cur); inst.draw(cur);
+      stage.offsetWidth; // 현재 단계 상태를 확정한 뒤 움직임을 다시 켠다
+      stage.classList.remove('fit-measure');
+      if (broken) return growText(stage, inst, cur, true); // 단계가 그림을 새로 그리는 장면: 현재 단계만 본다
+    } else snap(0);
+    P.forEach(function (p) {
+      var box = p.box, G = [];
+      p.T.forEach(function (o) {
+        if (o.px >= TARGET_PX - 0.05) return;
+        o.fMax = Math.min(MAX_F, TARGET_PX / o.px);
+        o.chk = [];
+        steps.forEach(function (j) {
+          var s0 = o.st[j]; if (!s0.r.w || s0.v < 0.05) return;
+          var r0 = s0.r, vt = r0.h * 0.3, cont = null;
+          // 자기 상자: 이 단계에 보이고 원래 글자를 통째로 품은 도형 중 가장 작은 것
+          p.S.forEach(function (s) { var c = s.st[j]; if (c.v >= 0.05 && contains(c.r, r0, vt) && (!cont || c.r.w * c.r.h < cont.r.w * cont.r.h)) cont = c; });
+          o.chk.push({
+            j: j, r0: r0,
+            sv: { l: Math.max(0, box.l - r0.l) + 1, r: Math.max(0, r0.r - box.r) + 1, t: Math.max(0, box.t - r0.t) + 1, b: Math.max(0, r0.b - box.b) + 1 },
+            cont: cont && cont.r,
+            slack: cont && inPad(cont.r, r0),
+            // 같은 단계에 보이는 글자·도형과 겹침이 원래보다 늘면 안 된다 (원래 0 이면 새로 겹치면 안 됨). a0 = 원래 겹친 넓이
+            oth: p.T.filter(function (q) { var a = q.st[j]; return q !== o && a.v >= 0.05 && a.r.w; }).map(function (q) { return { q: q, a0: ov(r0, padR(q.st[j].r, 2, 0.5)) }; }), // 글자끼리는 2px 띄운다
+            shp: p.S.filter(function (s) { var a = s.st[j]; return a.v >= 0.05 && a !== cont && !(a.r.l <= r0.l && a.r.r >= r0.r && a.r.t <= r0.t && a.r.b >= r0.b); }).map(function (s) { var a = s.st[j].r, m = 1.5, x = { r: { l: a.l - m, r: a.r + m, t: a.t - m, b: a.b + m }, seg: s.st[j].seg, el: s.el }; x.a0 = shOv(x, r0); return x; }) // 선 두께만큼 여유
+          });
+        });
+        if (!o.chk.length) return;
+        o.fixedTx = steps.every(function (j) { return o.st[j].tx === o.st[steps[0]].tx; });
+        G.push(o);
+      });
+      function fits(o, f, wf) {
+        return o.chk.every(function (c) {
+          var r = grown(o, c.r0, f, wf);
+          if (!inside(r, box, c.sv)) { o.why = 'svg'; return false; }
+          if (c.cont && !inside(r, c.cont, c.slack)) { o.why = 'box'; return false; }
+          if (c.oth.some(function (x) { return ov(r, padR(grown(x.q, x.q.st[c.j].r, x.q.f, x.q.wf), 2, 0.5)) > x.a0 * 1.15 + 1; })) { o.why = 'text'; return false; }
+          if (c.shp.some(function (x) { var h = shOv(x, r) > x.a0 * 1.15 + 1; if (h) o.why = 'shape:' + x.el.tagName + (x.r.w < 6 || x.r.h < 6 ? '-thin' : ''); return h; })) return false;
+          return true;
+        });
+      }
+      // 같은 모양의 글자(같은 크기·클래스·색)가 한 줄(가로) 또는 한 칸(세로)에 나란히 있으면 한 묶음으로 같이 키운다
+      // (한 줄의 이름표가 제각각 커지지 않게)
+      G.forEach(function (o, idx) {
+        var e = o.el, c = o.chk[0].r0;
+        o.key = o.fs.toFixed(2) + '|' + (e.getAttribute('class') || '') + '|' + (e.getAttribute('fill') || e.style.fill || '') + '|' + getComputedStyle(e).fontWeight;
+        o.ax = o.anchor === 'end' ? c.r : o.anchor === 'middle' ? (c.l + c.r) / 2 : c.l; o.ay = (c.t + c.b) / 2; o.gi = idx;
+      });
+      function root(o) { while (G[o.gi] !== o) o = G[o.gi]; return o; }
+      G.forEach(function (a, x) {
+        for (var y = x + 1; y < G.length; y++) {
+          var b = G[y];
+          if (a.key === b.key && (Math.abs(a.ay - b.ay) < 2 || Math.abs(a.ax - b.ax) < 2)) { var ra = root(a), rb = root(b); if (ra !== rb) rb.gi = G.indexOf(ra); }
+        }
+      });
+      var groups = {}, GL = [];
+      G.forEach(function (o) { var r = root(o), id = G.indexOf(r); if (!groups[id]) { groups[id] = []; GL.push(groups[id]); } groups[id].push(o); });
+      // 모든 묶음을 조금씩 함께 키운다 (먼저 키운 글자가 자리를 다 차지하지 않게). 하나라도 막히면 그 묶음은 멈춘다.
+      var live = GL.slice(), STEP = 0.05;
+      for (var round = 0; round < 16 && live.length; round++) {
+        live = live.filter(function (g) {
+          var f = Math.min(g[0].fMax, g[0].f + STEP);
+          var f0 = g[0].f;
+          g.forEach(function (o) { o.f = o.wf = f; }); // 묶음끼리도 서로 새 크기로 비교
+          if (!g.every(function (o) { return fits(o, f, f); })) { g.forEach(function (o) { o.f = o.wf = f0; }); return false; }
+          return f < g[0].fMax - 1e-3;
+        });
+      }
+      // 묶음이 멈춘 뒤에도 자리가 남는 글자는 혼자 조금 더 키운다 (같은 줄 글자와 너무 달라 보이지 않게 묶음 크기의 GROUP_SPREAD 배까지)
+      var solo = G.filter(function (o) { o.fCap = Math.min(o.fMax, o.f * (window.__spread || GROUP_SPREAD)); return o.f < o.fCap - 1e-3; });
+      for (round = 0; round < 16 && solo.length; round++) {
+        solo = solo.filter(function (o) {
+          var f = Math.min(o.fCap, o.f + STEP), f0 = o.f;
+          o.f = o.wf = f;
+          if (!fits(o, f, f)) { o.f = o.wf = f0; return false; }
+          return f < o.fCap - 1e-3;
+        });
+      }
+      // 그래도 12px 이 안 되는 글자(옆자리가 꽉 찬 경우): 폭은 그대로 두고 높이만 더 키워 살짝 좁은 글꼴처럼 (폭 최대 18% 줄임)
+      G.forEach(function (o) {
+        if (o.px * o.f >= MIN_PX - 0.05 || !o.fixedTx || o.el.children.length || o.el.hasAttribute('textLength') || !o.el.getComputedTextLength) return;
+        var f1 = o.f;
+        for (var f2 = Math.min(o.fMax, f1 / 0.82, MIN_PX / o.px + 0.02); f2 > f1 + 0.03; f2 -= 0.04) {
+          o.f = f2;
+          if (fits(o, f2, o.wf)) { o.cond = true; return; }
+        }
+        o.f = f1;
+      });
+      G.forEach(function (o) {
+        if (o.f > 1) {
+          o.el.dataset.fs0 = o.el.style.fontSize || '-';
+          if (o.cond) {
+            o.el.style.fontSize = (o.fs * o.wf).toFixed(2) + 'px';
+            var w = o.el.getComputedTextLength();
+            if (w) { o.el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); o.el.setAttribute('textLength', w.toFixed(2)); o.el.setAttribute('data-tl', ''); }
+            else o.f = o.wf;
+          }
+          o.el.style.fontSize = (o.fs * o.f).toFixed(2) + 'px';
+          o.subs.forEach(function (s) { s.el.dataset.fs0 = s.el.style.fontSize || '-'; s.el.style.fontSize = (s.fs * o.f).toFixed(2) + 'px'; });
+        }
+        if (window.__fitDbg && o.px * o.f < MIN_PX) window.__fitDbg.push([o.el.textContent.trim().slice(0, 10), +o.px.toFixed(1), +(o.px * o.f).toFixed(1), o.why]);
+      });
+    });
+  }
+  function watchFit(stage, get) {
+    var lastW = -1;
+    function run() { var w = stage.clientWidth; if (!w || w === lastW) return; lastW = w; var g = get(); growText(stage, g[0], g[1]); }
+    stage._fit = function () { lastW = -1; run(); };
+    if (window.ResizeObserver) new ResizeObserver(run).observe(stage);
+    else window.addEventListener('resize', run);
   }
 
   /* ---------- 공통 컨트롤 ---------- */
@@ -31,6 +269,20 @@
     el.innerHTML = '<div class="anim-head"><span class="anim-badge">' + (def.badge || (def.pic ? '그림으로 이해' : def.interactive ? '직접 해보기' : '애니메이션')) + '</span><b>' + def.title + '</b>' + modes + '</div><div class="anim-stage"></div>' +
       (def.interactive ? '' : '<div class="anim-cap" aria-live="polite"></div>' + (def.modes ? '<div class="anim-nextmode" hidden><button type="button"></button></div>' : '') + '<div class="anim-ctl"><button type="button" data-a="first" aria-label="처음으로">⏮ 처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="play" class="play">▶ 재생</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="last" aria-label="마지막 단계로">끝 ⏭</button><button type="button" data-a="speed" class="spd" aria-label="재생 속도">1×</button><span class="cnt"></span></div>');
     var stage = el.querySelector('.anim-stage');
+    // 폰: 그림은 화면 폭에 맞춰 보이고, 작은 글자가 안 보이면 「크게 보기」로 넓혀 옆으로 밀어 본다
+    if (!def.interactive) {
+      var zb = document.createElement('button');
+      zb.type = 'button'; zb.className = 'anim-zoom'; zb.setAttribute('aria-pressed', 'false'); zb.textContent = '크게 보기 ⤢';
+      zb.addEventListener('click', function () {
+        var on = !el.classList.contains('zoom');
+        el.classList.toggle('zoom', on);
+        zb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        zb.textContent = on ? '화면에 맞추기 ⤡' : '크게 보기 ⤢';
+        if (!on) stage.scrollLeft = 0;
+      });
+      el.querySelector('.anim-head').appendChild(zb);
+    }
+    watchFit(stage, function () { return [inst, i]; });
     if (def.interactive) {
       def.interactive(stage);
       return { el: el, play: function () {}, stop: function () {}, reset: function () {} };
@@ -39,9 +291,12 @@
     var bPrev = el.querySelector('[data-a=prev]'), bNext = el.querySelector('[data-a=next]'), bPlay = el.querySelector('[data-a=play]');
     var mode = def.modes ? def.modes[0][0] : null, inst = null, i = 0, timer = null, fast = false;
     var nextBox = el.querySelector('.anim-nextmode'), nextBtn = nextBox && nextBox.querySelector('button');
-    function setup() { stop(); stage.innerHTML = ''; inst = def.init(stage, mode); i = 0; draw(); }
+    function setup() { stop(); stage.innerHTML = ''; inst = def.init(stage, mode); i = 0; draw(); stage._fit(); }
+    var refit = null;
     function draw() {
       cap.innerHTML = inst.draw(i) || '';
+      // 단계가 SVG 글자를 새로 그렸으면 움직임이 끝난 뒤 다시 맞춘다
+      if (PHONE.matches && stage.clientWidth && stage.querySelector('svg text:not([data-g])')) { clearTimeout(refit); refit = setTimeout(stage._fit, 750); }
       followFocus(stage);
       cnt.textContent = (i + 1) + ' / ' + inst.n;
       bPrev.disabled = i === 0; bNext.disabled = i >= inst.n - 1;
