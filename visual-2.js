@@ -448,6 +448,42 @@
     s += T2(180, 192, 'FETCH 한 번 = 한 행 처리', 'vza2-s vza2-mu');
     return SV(360, 200, '커서: DECLARE, OPEN 다음 FETCH 로 결과 행을 한 행씩 읽고 CLOSE', s);
   })();
+  // ---- 기출 보강 그림 (COVER_GUIDE) — keyframes 접두사 vza2-cv ----
+  // 행(또는 뷰)이 흐려졌다 돌아옴: 멈추면 다 보이는 기본 상태
+  var cvCss = '@keyframes vza2-cvr{0%,20%{opacity:1}32%,78%{opacity:.08}90%,100%{opacity:1}}' + AN('vza2-cvr');
+  // DELETE(행만) vs DROP(구조까지)
+  var cvDelSvg = (function () {
+    var s = '';
+    [[20, 'DELETE FROM 주문;', '행만 지움 · 구조 남음', true], [200, 'DROP TABLE 주문;', '구조까지 제거', false]].forEach(function (c) {
+      var x = c[0], rows = '';
+      ['1 · 펜', '2 · 책', '3 · 컵'].forEach(function (t, i) { rows += R2(x, 40 + 24 * i, 140, 24, 'vza2-bx', 0) + T2(x + 70, 57 + 24 * i, t, 'vza2-s'); });
+      var head = R2(x, 16, 140, 24, 'vza2-bxa', 0) + T2(x + 70, 33, '번호 · 상품', 'vza2-s vza2-b');
+      s += c[3] ? head + R2(x, 40, 140, 72, 'vza2-lm vza2-dash', 0) + G2('vza2-cvr', rows) : G2('vza2-cvr', head + rows);
+      s += T2(x + 70, 136, c[1], 'vza2-s vza2-b') + T2(x + 70, 156, c[2], 'vza2-s vza2-b ' + (c[3] ? 'vza2-c2' : 'vza2-bd'));
+    });
+    return SV(360, 166, 'DELETE 는 행만 지우고 표의 틀은 남지만, DROP 은 표 전체가 사라짐', s);
+  })();
+  // DROP VIEW … CASCADE: 기대어 만든 뷰까지 함께 사라짐, 기본 테이블은 그대로
+  var cvViewSvg = (function () {
+    var s = R2(8, 30, 112, 40, 'vza2-bx2', 6) + T2(64, 55, '기본 테이블', 'vza2-s vza2-b') +
+      P2('M120 50 H148', 'vza2-lm') + AH(156, 50, 'r', 'vza2-ac') +
+      G2('vza2-cvr', R2(158, 30, 90, 40, 'vza2-bxa', 6) + T2(203, 55, 'V_A', 'vza2-b') +
+        P2('M248 50 H276', 'vza2-lm') + AH(284, 50, 'r', 'vza2-ac') + R2(286, 30, 90, 40, 'vza2-bxa', 6) + T2(331, 55, 'V_B', 'vza2-b'));
+    s += T2(64, 96, '그대로', 'vza2-s vza2-b vza2-c2') + T2(267, 96, 'V_A · V_B 함께 삭제', 'vza2-s vza2-b vza2-bd') + T2(267, 18, 'DROP VIEW V_A CASCADE', 'vza2-s vza2-b');
+    return SV(386, 106, 'V_A 를 CASCADE 로 지우면 V_A 에 기대어 만든 V_B 도 함께 지워지고 기본 테이블은 남음', s);
+  })();
+  // BETWEEN 160 AND 170: 양 끝 포함 (채운 점)
+  var cvBtwSvg = (function () {
+    var s = P2('M20 44 H340', 'vza2-lm');
+    [150, 155, 160, 165, 170, 175, 180].forEach(function (v, i) {
+      var x = Math.round(20 + i * 53.33);
+      s += P2('M' + x + ' 38 V50', 'vza2-lm') + T2(x, 72, v, 'vza2-s');
+    });
+    s += P2('M127 44 H233', 'vza2-ra') + C2(127, 44, 7, 'vza2-ac') + C2(233, 44, 7, 'vza2-ac') +
+      T2(127, 22, '>= 160', 'vza2-s vza2-b vza2-ac') + T2(233, 22, '&lt;= 170', 'vza2-s vza2-b vza2-ac');
+    return SV(360, 82, 'BETWEEN 160 AND 170 은 160 이상 170 이하로 양 끝을 포함', s);
+  })();
+
   V['절차형 SQL (프로시저 · 트리거 · 함수)'] = vz([
     sec('절차형 SQL = SQL + 절차 기능, DBMS 안에서 실행', pills(['<b>+</b> 변수·조건·반복', 'Oracle PL/SQL', 'SQL Server T-SQL', '서버 안 실행 → 네트워크 왕복 ↓'])),
     tsec('네 종류: 어떻게 실행되나', row(2, [
@@ -483,7 +519,19 @@
     tsec('DROP 옵션', vs(MB(TL.cas, box('CASCADE', '참조하는 것까지 삭제', 'ok')), MB(TL.res, box('RESTRICT', '참조되면 삭제 거부', 'bad')))),
     tsec('헷갈리는 짝', vs(MB(TL.alter, box('ALTER (DDL)', '테이블 <b>구조</b> 변경', 'c1')), MB(TL.upd, box('UPDATE (DML)', '<b>값</b> 변경', 'c2'))) +
       vs(box('DELETE', 'DML', 'c2'), box('DROP', 'DDL', 'c1'))),
-    trap('구조 변경 = ALTER(DDL), 값 변경 = UPDATE(DML). DELETE 는 DML, DROP 은 DDL')
+    sec('WHERE 없는 DELETE ≠ DROP', fig(cvCss, cvDelSvg, '<b>DELETE</b>(DML): 조건 없으면 <b>모든 행</b>만 지움, 테이블 구조는 남음 / <b>DROP</b>(DDL): 구조까지 제거')),
+    sec('무엇을 다루나', row(2, [
+      box('DDL 이 정의하는 것', k('스키마') + ' · ' + k('도메인') + ' · 테이블 · 뷰 · 인덱스<br>정의 CREATE · 변경 ALTER · 삭제 DROP', 'c1'),
+      box('DCL 이 맡는 일', k('보안') + ' · ' + k('무결성') + ' · ' + k('회복') + ' · ' + k('병행 제어') + '<br>(데이터 구조 정의는 DDL)', 'c3')
+    ])),
+    sec('문법 짝 (키워드 위치)', code("INSERT INTO 표 (열) VALUES (값);\nUPDATE 표 SET 열 = 값 WHERE 조건;\nDELETE FROM 표 WHERE 조건;\nGRANT 권한 ON 표 TO 사용자;\nREVOKE 권한 ON 표 FROM 사용자;\nGRANT CREATE TABLE TO 사용자;  -- 시스템 권한: ON 없음") +
+      row(2, [
+        box(k('GRANT') + ' … TO', '권한 주기<br><code>WITH GRANT OPTION</code> = 받은 권한을 <b>남에게도 줄 수 있음</b>', 'c3'),
+        box(k('REVOKE') + ' … FROM', '권한 회수 (열 이름 바꾸기 아님)', 'c3'),
+        box(k('COMMIT'), '작업 결과 <b>확정</b>', 'ok'),
+        box(k('ROLLBACK'), '취소 → <b>이전 상태로</b> 되돌림', 'bad')
+      ])),
+    trap('구조 변경 = ALTER(DDL), 값 변경 = UPDATE(DML). DELETE 는 DML, DROP 은 DDL. 주기 = GRANT … TO, 회수 = REVOKE … FROM')
   ]);
 
   // ---- 3. SELECT 문 ----
@@ -519,7 +567,20 @@
     sec('LEFT OUTER JOIN 행 수', flow([
       box('짝지어진 행 수', '한 행이 여러 번 짝지면 그만큼', 'c1'),
       '<span class="vz-arr">+</span>' + box('짝 없는 왼쪽 행 수', '오른쪽 열은 NULL', 'c4')
-    ]).replace('<span class="vz-arr">→</span><span class="vz-arr">+</span>', '<span class="vz-arr">+</span>'))
+    ]).replace('<span class="vz-arr">→</span><span class="vz-arr">+</span>', '<span class="vz-arr">+</span>')),
+    sec('BETWEEN = 양 끝 포함', fig('', cvBtwSvg, '<code>' + k('BETWEEN') + ' 160 AND 170</code> = <code>&gt;= 160 AND &lt;= 170</code> · 반드시 <b>AND</b> 로 (OR X)')),
+    sec('WHERE · 중복 · 정렬', row(2, [
+      box(k('IS NULL') + ' / IS NOT NULL', 'NULL 검사는 이것만<br><code>= NULL</code>, <code>!= NULL</code> X', 'c1'),
+      box('논리 연산자', k('AND') + ' · ' + k('OR') + ' · ' + k('NOT') + ' (이 셋뿐)', 'c1'),
+      box(k('DISTINCT'), '<b>SELECT 절</b>에 (WHERE X)<br>예) 부서 값 40행 → 종류 3행', 'c2'),
+      box(k('DESC'), '큰 것부터 (내림차순)<br>ASC = 작은 것부터 (기본값)', 'c4')
+    ])),
+    sec('WHERE 안의 서브쿼리 (안쪽 먼저)', row(3, [
+      box('<code>= (SELECT …)</code>', '결과 <b>값 하나</b>와 비교', 'c3'),
+      box('<code>' + k('IN') + ' (SELECT …)</code>', '결과 <b>목록</b> 안에 있나', 'c3'),
+      box('<code>' + k('EXISTS') + ' (SELECT …)</code>', '<b>한 행이라도</b> 있으면 참', 'c3')
+    ])),
+    trap('NULL 은 = 로 비교 못 함 → IS NULL. DISTINCT 가 없으면 중복 값도 행 수만큼 다 나옴')
   ]);
 
   // ---- 4. 윈도우 함수 · 그룹 함수 ----
@@ -608,7 +669,11 @@
       ])),
     sec('지우는 범위', fig(delCss, delSvg,
       '<b>DELETE</b> DML · 조건으로 일부 행 · 롤백 가능 / <b>TRUNCATE</b> DDL · 전체 행 · 구조는 남김 / <b>DROP</b> DDL · 테이블 구조까지 제거')),
-    sec('무결성 구현 방법', vs(box('선언적', 'DDL 제약조건', 'c1'), box('절차적', '트리거, 응용 프로그램 코드', 'c2')))
+    sec('무결성 구현 방법', vs(box('선언적', 'DDL 제약조건', 'c1'), box('절차적', '트리거, 응용 프로그램 코드', 'c2'))),
+    sec('처음 만들기 vs 만든 뒤 바꾸기', vs(
+      box(k('CREATE TABLE'), '처음 정의: 열·타입 · NOT NULL · PK · CHECK · FK', 'c1'),
+      box(k('ALTER TABLE'), '만든 뒤 구조 변경: <code>ADD</code> 열 추가 · 열 타입 변경', 'c2'), '→') +
+      trap('열(칸) 추가 = ALTER TABLE … ADD. INSERT 는 <b>행(데이터)</b> 추가'))
   ]);
 
   // ---- 6. 트랜잭션 ACID ----
@@ -636,8 +701,13 @@
       MB(TL.iso, box('I ' + k('독립성'), 'Isolation · 실행 중에 다른 트랜잭션이 못 끼어듦', 'c3')),
       MB(TL.dur, box('D ' + k('영속성'), 'Durability · 완료 결과는 영구 반영', 'c4'))
     ])),
-    sec('트랜잭션 상태', flow([box('활동'), box('부분 완료'), box('완료', 'Commit', 'ok')]) +
-      flow([box('실패', '', 'bad'), box('철회', 'Abort', 'bad')])),
+    sec('트랜잭션 = 하나의 논리적 작업 단위', row(3, [
+      box(k('트랜잭션'), '함께 처리돼야 하는 연산 묶음<br>모두 실행 또는 모두 취소', 'c1'),
+      box(k('COMMIT'), '성공 → 결과 확정', 'ok'),
+      box(k('ROLLBACK'), '실패 → 시작 전으로 원상 복귀', 'bad')
+    ]) + link('COMMIT · ROLLBACK 이 함께 원자성(All or Nothing)을 지킴')),
+    sec('트랜잭션 상태', flow([box('활동', '실행 중'), box(k('부분 완료'), '마지막 연산 직후 · 아직 DB 반영 전'), box('완료', 'Commit · 확정', 'ok')]) +
+      flow([box('실패', '오류로 실행 중단', 'bad'), box(k('철회'), 'Abort · ROLLBACK 까지 한 상태', 'bad')])),
     sec('병행 제어가 없으면', fig('', anoSvg,
       k('갱신 분실') + ' Lost Update: 두 트랜잭션이 같은 값을 고쳐 <b>한쪽 갱신이 덮여 사라짐</b><br>' +
       k('비완료 의존성') + ' Dirty Read: <b>아직 커밋 안 된</b> 값을 읽음 (그 뒤 롤백되면 틀린 값) · ' +
@@ -683,6 +753,9 @@
     return SV(360, 222, '즉시 갱신은 쓰기마다 DB 에 반영돼 장애 시 UNDO 필요, 지연 갱신은 부분 완료까지 미반영이라 UNDO 불필요', s);
   })();
   V['병행 제어 · 회복'] = vz([
+    sec('병행 제어의 목적', pills(['DB <b>공유도 ↑</b>', '시스템 <b>활용도 ↑</b>', '응답 시간 ↓', '일관성 유지']) +
+      pills(['기법: ' + k('로킹') + ' · ' + k('타임스탬프 순서') + ' (순서를 미리 정함) · 낙관적 검증 · 다중 버전']) +
+      trap('공유를 <b>줄이는</b> 것은 목적이 아님. 시분할은 CPU 스케줄링이지 병행 제어 기법이 아님')),
     tsec(k('로킹') + ' 단위 크기에 따라', vs(
       MB(TL.lkBig, box('단위 <b>크면</b>', '병행성 ↓ · 오버헤드 ↓', 'c1')),
       MB(TL.lkSmall, box('단위 <b>작으면</b>', '병행성 ↑ · 오버헤드 ↑', 'c2')))),
@@ -692,7 +765,8 @@
       k('타임스탬프 순서') + ': 시작 시각(타임스탬프) <b>순서대로</b> 실행 순서 결정 · 잠금 없음 → 교착상태 없음<br>' +
       k('낙관적 검증') + ': 실행 중엔 검사 없이 진행 · <b>끝날 때 검증</b>, 충돌이면 롤백 · 충돌 적을 때 유리<br>' +
       k('다중 버전 MVCC') + ': 값의 <b>여러 버전</b>을 보관 · 읽기는 알맞은 옛 버전 → 읽기·쓰기가 서로 안 막음')),
-    sec('회복 기법', pills(['<b>REDO</b> 재실행', '<b>UNDO</b> 취소']) +
+    sec('회복 기법', flow([box(k('회복') + ' (Recovery)', '장애로 망가진 DB', 'bad'), box('장애 전 정상 상태로', '로그 이용', 'ok')]) +
+      pills(['<b>REDO</b> 재실행', '<b>UNDO</b> 취소']) +
       fig('', recSvg, k('즉시 갱신') + ': 쓰는 즉시 DB 반영 · 로그 + <b>REDO / UNDO 둘 다</b><br>' +
         k('지연 갱신') + ': <b>부분 완료까지 미반영</b> → <b>UNDO 불필요</b>, REDO 만') +
       TSTY + row(2, [
@@ -706,16 +780,19 @@
     sec('뷰 (View)', flow([box('기본 테이블'), box('뷰', k('가상 테이블') + ' (유도됨)', 'hl')]) +
       pills(['논리적 독립성', '보안 (필요한 데이터만)', '관리 편함'])),
     sec('뷰 바꾸기 · 제약', flow([box(k('ALTER로 변경 불가'), '', 'bad'), box('DROP'), box('다시 CREATE', '', 'ok')]) +
-      pills(['삽입·삭제·갱신 제약', '뷰 위에 또 뷰 가능', '기본 테이블 삭제 → 뷰도 삭제'])),
+      pills(['삽입·삭제·갱신 제약', '뷰 위에 또 뷰 가능', '기본 테이블 삭제 → 뷰도 삭제', '물리 저장 X (정의만 카탈로그에)', '독립 <b>인덱스 X</b>'])),
+    sec('뷰 지우기: CASCADE vs RESTRICT', fig(cvCss, cvViewSvg, '<code>DROP VIEW V_A ' + k('CASCADE') + '</code> → V_A 에 기대어 만든 <b>V_B 도 함께</b> 삭제 / ' + k('RESTRICT') + ' → 참조하는 뷰가 있으면 <b>거부</b>')),
     sec('인덱스', row(2, [
       box('검색 속도 ↑', '삽입·삭제가 잦으면 오버헤드', 'c1'),
-      box('종류', '클러스터드 / 넌클러스터드 · B-트리', 'c2')
+      box('종류', '클러스터드 / 넌클러스터드 · B-트리', 'c2'),
+      box('만들기 · 지우기', '사용자가 직접 <code>' + k('CREATE INDEX') + '</code> / <code>' + k('DROP INDEX') + '</code> (ADD·DELETE X)', 'c1'),
+      box('B-트리', '분기(Branch) 블록 따라 내려감 · BETWEEN 범위 검색 OK · 테이블 삭제 → 인덱스도 삭제', 'c2')
     ])),
     sec('시스템 카탈로그 (데이터 사전)', row(3, [
       box('무엇', 'DB 객체 정보 담은 시스템 DB · 메타데이터 저장', 'c4'),
       box('갱신', k('DBMS가 자동 갱신'), 'c3'),
       box('사용자', '<b>SELECT (검색) 만</b>', 'bad')
-    ]))
+    ]) + link(k('데이터 디렉터리') + ': 실제 데이터에 접근할 위치 정보 관리 (시스템만 접근)'))
   ]);
 
   // ---- 9. 조인 · 서브쿼리 ----
@@ -750,7 +827,9 @@
       '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d"><code>SELECT 이름 FROM 축구부 UNION SELECT 이름 FROM 농구부</code> → 두 동아리 회원을 겹치는 서는 한 번만 넣어 <b>4명</b>.</div></div>' +
       pills(['두 SELECT <b>열 개수·타입 같게</b>', 'ORDER BY 는 맨 끝 한 번']) +
       trap('<b>UNION</b> 은 겹친 행을 <b>한 번</b>만, <b>UNION ALL</b> 은 겹쳐도 <b>그대로</b> 다 (그래서 4행 vs 5행).')),
-    trap('여러 행 나오는 서브쿼리에 <code>=</code> → 오류, IN 써야 함. 외부 조인 결과 행 수 ≥ 기준 테이블 행 수')
+    trap('여러 행 나오는 서브쿼리에 <code>=</code> → 오류, IN 써야 함. 외부 조인 결과 행 수 ≥ 기준 테이블 행 수'),
+    sec('FROM 에 두 테이블: WHERE 로 잇기', code("SELECT 과목 FROM R1, R2\nWHERE R1.학번 = R2.학번      -- 조인 조건\n  AND R1.이름 = '다';         -- 고르는 조건") +
+      trap('조인 조건과 고르는 조건은 <b>AND</b> 로. OR 면 다른 행이 섞이고, 조인 조건이 빠지면 모든 조합(카티션 곱)'))
   ]);
 
   // ---- 10. 관계형 모델 용어 ----
@@ -783,7 +862,9 @@
       box('속성 (Attribute)', '열 (Column) · 속성 수 = ' + k('차수(Degree)'), 'c1'),
       box('도메인', '한 속성이 가질 수 있는 값의 범위', 'c2')
     ])),
-    sec('릴레이션 특징', pills(['튜플 <b>중복 없음</b>', '튜플 사이 <b>순서 없음</b>', '속성 순서 없음', '속성 값 = <b>원자값</b>'])),
+    sec('릴레이션 특징', pills(['튜플 <b>중복 없음</b>', '튜플 사이 <b>순서 없음</b>', '속성 순서 없음', '속성 값 = <b>원자값</b>', '속성 이름은 <b>유일</b>', '삽입·삭제로 시간에 따라 변함'])),
+    sec('튜플이 최대 몇 개?', flow([box('도메인 크기', '속성마다 값 개수', 'c1'), box('모두 곱함', '예) 3 × 2 × 2 = 12', 'hl')]) +
+      link(k('최대 튜플 수') + ' = 각 속성 도메인 크기의 곱 (더하기 X)')),
     trap('차수 = 열 개수, 카디널리티 = 행 개수. 자주 반대로 냄')
   ]);
 
@@ -814,7 +895,13 @@
     tsec('관계해석 기호', row(2, [
       MB(TL.forall, box('<span class="vz2-sym">∀</span> 전칭 정량자', '모든 것' + ex('<code>∀x</code> &quot;<b>모든</b> 학생이 …&quot;'), 'c1')),
       MB(TL.exist, box('<span class="vz2-sym">∃</span> 존재 정량자', '하나라도' + ex('<code>∃x</code> &quot;<b>적어도 한</b> 학생이 …&quot;'), 'c2'))
-    ]))
+    ])),
+    sec('관계대수식 → SQL', row(3, [
+      box('<span class="vz2-sym">π</span> 열', '→ <b>SELECT</b> 열', 'c1'),
+      box('<span class="vz2-sym">σ</span> 조건', '→ <b>WHERE</b> 조건', 'c2'),
+      box('( 릴레이션 )', '→ <b>FROM</b> 릴레이션', 'c3')
+    ]) + code("π 이름 (σ 학과='컴공' (학생))\n= SELECT 이름 FROM 학생 WHERE 학과 = '컴공';")),
+    trap('순수 관계 = σ π ⋈ ÷ / 일반 집합 = ∪ ∩ − × (차집합·교차곱은 일반 집합). Fork 같은 연산은 없음')
   ]);
 
   // ---- 12. 스키마 3단계 · 독립성 ----
@@ -850,9 +937,9 @@
   V['DB 설계 순서'] = vz([
     sec('설계 순서', aflow([box('요구 분석', '', '', '1'), box('개념적 설계', '', 'c1', '2'), box('논리적 설계', '', 'c2', '3'), box('물리적 설계', '', 'c3', '4'), box('구현', '', '', '5')])),
     tsec('단계별 할 일', row(3, [
-      MB(TL.dCon, box('개념적', k('E-R 다이어그램') + '<br>DBMS 독립적<br>트랜잭션 모델링', 'c1')),
-      MB(TL.dLog, box('논리적', '특정 DBMS 모델(관계형)로 변환<br>' + k('정규화') + '<br>테이블 스키마 설계', 'c2')),
-      MB(TL.dPhy, box('물리적', '저장 구조·' + k('인덱스') + '·접근 경로<br>응답시간·저장공간·트랜잭션 처리량', 'c3'))
+      MB(TL.dCon, box('개념적', k('E-R 다이어그램') + '<br>DBMS 독립적<br>' + k('트랜잭션 모델링'), 'c1')),
+      MB(TL.dLog, box('논리적', '특정(목표) DBMS 모델(관계형)로 변환·매핑<br>' + k('정규화') + '<br>테이블 스키마 설계<br>' + k('트랜잭션 인터페이스 설계') + '<br>스키마 평가·정제', 'c2')),
+      MB(TL.dPhy, box('물리적', '저장 구조·' + k('인덱스') + '·접근 경로<br>' + k('저장 레코드 양식') + ' (타입·값 분포·접근 빈도)<br>' + k('레코드 집중') + ' 분석·설계<br>응답시간·저장공간·트랜잭션 처리량', 'c3'))
     ])),
     sec('E-R 기호', erSvg),
     sec('E-R 예시 한 장으로 읽기',
@@ -897,7 +984,14 @@
   V['데이터 모델 · 품질 검증'] = vz([
     sec('데이터 모델 = 현실 → DB 설계도', vs(
       box('구성 요소', k('개체 · 속성 · 관계'), 'c1'),
-      box('표시 요소', k('구조 · 연산 · 제약 조건'), 'c2'), '+')),
+      box('표시 요소', k('구조 · 연산 · 제약 조건'), 'c2'), '+') +
+      row(3, [
+        box('구조', '개체·관계의 논리적 구조', 'c2'),
+        box(k('연산'), '실제 값을 처리하는 작업 (삽입·삭제·검색)', 'c2'),
+        box('제약 조건', '값이 지켜야 할 규칙', 'c2')
+      ]) + trap('출력 구조는 표시 요소가 아님')),
+    sec('E-R 다이어그램 기호', pills(['사각형 = <b>개체</b>', '마름모 = <b>관계</b>', '타원 = <b>속성</b>', '선 = <b>연결</b>']) +
+      trap('삼각형·오각형 기호는 없음. 데이터 중심 ' + k('정보공학 방법론') + ' 은 DB 설계를 <b>E-R 다이어그램</b>으로 표현')),
     sec('단계', flow([
       box('개념적', '현실 → 추상<br><b>E-R 모델</b> · DBMS 독립', 'c1'),
       box('논리적', '특정 DBMS 모델로<br>키·속성·관계 · <b>정규화</b>', 'c2'),
@@ -968,7 +1062,13 @@
       box('결정자 교수', '후보키 아님', 'bad'),
       box('분해', '(교수, 과목) · (학생, 교수)', 'ok')
     ])),
-    sec('반대 방향', box('반정규화', '성능 위해 의도적 중복 허용<br>테이블 통합·분할 · 중복 속성 추가 · 집계 테이블', 'c4'))
+    sec('반대 방향', box('반정규화', '성능 위해 의도적 중복 허용<br>테이블 통합·분할 · 중복 속성 추가 · 집계 테이블', 'c4')),
+    sec('언제 · 무엇을', row(2, [
+      box('언제?', k('논리적 설계') + ' 단계 (개념적 설계 이전 X)', 'c2'),
+      box('얻는 것', '중복 ↓ · 이상 방지 · 구조 안정 · 불일치 위험 ↓ · 삽입 시 재구성 ↓', 'ok'),
+      box(k('이상(Anomaly)'), '중복 때문에 바꿀 때 생기는 곤란<br><b>삽입 · 삭제 · 갱신</b> 세 가지뿐', 'bad'),
+      box('5NF', k('조인 종속') + ' 중 <b>후보키를 통하지 않는</b> 것 제거 → 모든 조인 종속이 후보키로만 성립', 'c1')
+    ]) + trap('검색 이상 · 종속 이상은 없음 (검색은 데이터를 안 바꿈)'))
   ]);
 
   // ---- 17. 분산 DB · 기타 ----
@@ -1015,7 +1115,13 @@
     sec('그 밖', row(2, [
       box('삽입 이상 예', '학생 정보 없이 과목을 넣을 수 없음', 'bad'),
       box('CRUD 매트릭스', '프로세스 × 테이블의 Create · Read · Update · Delete 관계 표', 'c1')
-    ]))
+    ])),
+    sec('분산 DB 구성 · 특징', row(3, [
+      box(k('분산 처리기'), '지역마다 있는 컴퓨터', 'c1'),
+      box(k('분산 데이터베이스'), '지역별로 나뉜 DB', 'c2'),
+      box(k('통신 네트워크'), '사이트를 잇는 망 (효율 설계)', 'c3')
+    ]) + vs(box('장점', '물리적으로 흩어져도 논리적으로 하나 · 지역 처리', 'ok'), box('단점', '설계 어려움 · 개발·처리 비용 ↑', 'bad')) +
+      trap('투명성은 <b>보장</b>해야 하는 목표 (빼는 것 X). 매체 접근 투명성 같은 것은 없음'))
   ]);
 
   // ---- 18. DB 이중화 · 암호화 · 접근제어 ----
@@ -1117,7 +1223,9 @@
       k('범위') + ' Range: 날짜·숫자 구간 · ' + k('해시') + ' Hash: 해시 함수로 고르게 · ' + k('리스트') + ' List: 지정 값 목록 (지역 코드) · ' +
       k('조합') + ' Composite: 두 방식 결합') + vs(
       box('장점', '필요한 파티션만 읽어 빠름<br>일부 장애가 전체로 안 번짐<br>파티션 단위 백업·관리', 'ok'),
-      box('단점', '파티션 넘나드는 조인 비용 ↑<br>관리 복잡', 'bad'))),
+      box('단점', '파티션 넘나드는 조인 비용 ↑<br>관리 복잡', 'bad')) +
+      pills(['병렬 DB 수평 분할: ' + k('라운드 로빈') + ' (차례로 돌아가며) · 범위 · 해시']) +
+      trap('유닛 분할 · 예측 분할 같은 방식은 없음')),
     sec('클러스터링: 같은 키 값 → 같은 데이터 블록', flow([box('함께 조회되는 데이터'), box('같은 블록에 모음'), box('디스크 I/O ↓', '', 'ok')]) +
       vs(box('유리', '조회·범위 검색 많을 때', 'ok'), box('불리', '<b>입력·수정·삭제 잦으면</b> (재배치 부담)', 'bad')) +
       box('클러스터드 인덱스', '데이터 물리 순서 = 인덱스 순서 · 테이블당 1개', 'c1')),
@@ -1163,7 +1271,8 @@
       '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d">상품(<u>상품코드</u>) · 주문(번호, 상품코드 FK, 별점 1~5) 에 주문 <code>(P01, 별점 5)</code> → 통과, <code>(P99, 별점 3)</code> → <b>참조</b> 위반, <code>(P01, 별점 6)</code> → <b>도메인</b> 위반.</div></div>' +
       trap('외래키에 <b>NULL</b> 은 허용(아직 안 정함), <b>없는 값</b>만 거부. 기본키에 NULL 이면 <b>개체</b> 무결성 위반.')),
     sec('참조 무결성 옵션 (부모 삭제·변경 시)', fig(refCss, refSvg,
-      '부모 행을 지울 때 (변경도 같음): <b>CASCADE</b> 같이 삭제·변경 · <b>SET NULL</b> NULL 로 · <b>SET DEFAULT</b> 기본값으로 · <b>RESTRICT</b> 거부'))
+      '부모 행을 지울 때 (변경도 같음): <b>CASCADE</b> 같이 삭제·변경 · <b>SET NULL</b> NULL 로 · <b>SET DEFAULT</b> 기본값으로 · <b>RESTRICT</b> 거부')),
+    sec('무결성 vs 보안', vs(box(k('무결성'), '데이터를 <b>정확·일관</b>하게 (대상: 도메인·키·종속성)', 'c1'), box(k('보안'), '<b>허가받지 않은 사용자</b>의 접근·갱신 막기', 'c3')))
   ]);
 
   // ---- 21. 키 ----
@@ -1172,7 +1281,8 @@
       '<div class="vz2-nest in"><div class="vz2-t">' + k('후보키') + ' <small>유일성 + 최소성</small></div>' +
       row(2, [box(k('기본키'), '후보키 중 선택<br>NULL 불가, 중복 불가', 'c1'), box('대체키', '기본키 뺀 나머지 후보키', 'c2')]) +
       '</div></div>'),
-    sec('다른 릴레이션과 연결', flow([box(k('외래키'), '', 'c4'), box('다른 릴레이션의 기본키', '참조', 'c1')]))
+    sec('다른 릴레이션과 연결', flow([box(k('외래키'), '', 'c4'), box('다른 릴레이션의 기본키', '참조', 'c1')])),
+    trap('기본키 = NULL·중복 불가, 튜플 구별, 외래키가 참조. 하지만 <b>검색에 꼭 필요하지는 않음</b> (아무 열로나 검색 가능)')
   ]);
 
   // ---- 22. 반정규화 기법 ----
