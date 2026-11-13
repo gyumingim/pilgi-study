@@ -573,6 +573,365 @@
       s + T(180, 130, '송신 건수 = 수신 건수', 'vza1b-s vza1b-b'));
   }
 
+  /* ==== 글자 칸 미니 장면 (ANIMVIS_TILES.md) · 새 클래스·키프레임 접두사 vza1b-t- ====
+     칸 글자는 그대로, 위에 mini() 장면만 붙인다. 멈춘 기본 상태 = 완성 그림 */
+  var TCSS = (function () {
+    var a = '.vza1b-anim .vza1b-t-', d = ' infinite;animation-delay:var(--dl,0s)}';
+    return a + 'go{animation:vza1b-t-go var(--t,5s) ease-in-out' + d +
+      '@keyframes vza1b-t-go{0%,12%{transform:translate(0,0)}40%,72%{transform:translate(var(--dx,0px),var(--dy,0px))}94%,100%{transform:translate(0,0)}}' +
+      a + 'g2{animation:vza1b-t-g2 var(--t,5s) ease-in-out' + d +
+      '@keyframes vza1b-t-g2{0%,10%{transform:translate(0,0)}35%,45%{transform:translate(var(--ax,0px),var(--ay,0px))}70%,85%{transform:translate(var(--dx,0px),var(--dy,0px))}100%{transform:translate(0,0)}}' +
+      a + 'mv{opacity:0;animation:vza1b-t-mv var(--t,3s) ease-in-out' + d +
+      '@keyframes vza1b-t-mv{0%{opacity:0;transform:translate(0,0)}10%{opacity:1;transform:translate(0,0)}60%{opacity:1;transform:translate(var(--dx,0px),var(--dy,0px))}72%,100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px))}}' +
+      a + 'on{animation:vza1b-t-on var(--t,5s)' + d +
+      '@keyframes vza1b-t-on{0%,8%{opacity:.15}18%,80%{opacity:1}92%,100%{opacity:.15}}' +
+      a + 'off{animation:vza1b-t-off var(--t,5s)' + d +
+      '@keyframes vza1b-t-off{0%,35%{opacity:1}45%,85%{opacity:.15}95%,100%{opacity:1}}' +
+      a + 'on2{animation:vza1b-t-on2 var(--t,5s)' + d +
+      '@keyframes vza1b-t-on2{0%,35%{opacity:.15}45%,85%{opacity:1}95%,100%{opacity:.15}}' +
+      a + 'pk{animation:vza1b-t-pk var(--t,4s)' + d +
+      '@keyframes vza1b-t-pk{0%,100%{opacity:.15}4%,22%{opacity:1}28%{opacity:.15}}' +
+      a + 'sh{animation:vza1b-t-sh var(--t,2.4s) ease-in-out' + d +
+      '@keyframes vza1b-t-sh{0%,55%,100%{transform:translateX(0)}65%{transform:translateX(-3px)}75%{transform:translateX(3px)}85%{transform:translateX(-2px)}}' +
+      a + 'sp{transform-box:fill-box;transform-origin:center;animation:vza1b-t-sp var(--t,4s) linear' + d +
+      '@keyframes vza1b-t-sp{to{transform:rotate(360deg)}}' +
+      a + 'gw{transform-box:fill-box;transform-origin:left center;animation:vza1b-t-gw var(--t,5s) ease-out' + d +
+      '@keyframes vza1b-t-gw{0%{transform:scaleX(.05)}45%,88%{transform:scaleX(1)}100%{transform:scaleX(.05)}}' +
+      a + 'gh{transform-box:fill-box;transform-origin:center bottom;animation:vza1b-t-gh var(--t,5s) ease-out' + d +
+      '@keyframes vza1b-t-gh{0%{transform:scaleY(.05)}45%,88%{transform:scaleY(1)}100%{transform:scaleY(.05)}}' +
+      a + 'pop{transform-box:fill-box;transform-origin:center;animation:vza1b-t-pop var(--t,3s) ease-in-out' + d +
+      '@keyframes vza1b-t-pop{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.3)}}' +
+      a + 'fw{stroke-dasharray:6 4;animation:vza1b-t-fw 1.2s linear infinite}@keyframes vza1b-t-fw{to{stroke-dashoffset:-20}}' +
+      a + 'ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:vza1b-t-ring var(--t,3s) ease-out' + d +
+      '@keyframes vza1b-t-ring{0%{opacity:.9;transform:scale(.4)}80%,100%{opacity:0;transform:scale(1.5)}}' +
+      a + 'sc{animation:vza1b-t-sc var(--t,5s)' + d +
+      '@keyframes vza1b-t-sc{0%{transform:translate(0,0)}80%,100%{transform:translate(var(--dx,0px),var(--dy,0px))}}' +
+      '@media (prefers-reduced-motion:reduce){ .vza1b-anim, .vza1b-anim * { animation:none !important } }';
+  })();
+  function tsec(c, inner) { return sec(c, css(TCSS) + inner); }
+  function tb(svg, h, d, c) { return tile(mini(svg), h, d, c); }
+  /* 움직임 묶음: o = {dx, dy, dl, t, x(추가 style)} */
+  function ta(cls, inner, o) {
+    o = o || {}; var s = '';
+    if (o.dx != null) s += '--dx:' + o.dx + 'px;';
+    if (o.dy != null) s += '--dy:' + o.dy + 'px;';
+    if (o.dl != null) s += '--dl:' + o.dl + 's;';
+    if (o.t != null) s += '--t:' + o.t + 's;';
+    if (o.x) s += o.x;
+    return '<g class="vza1b-t-' + cls + '"' + (s ? ' style="' + s + '"' : '') + '>' + inner + '</g>';
+  }
+  var tI = 'var(--ink)', tM = 'var(--muted)', tL = 'var(--line)', tP = 'var(--paper)', tA = 'var(--accent)', tAS = 'var(--accent-soft)',
+    tOK = 'var(--ok)', tOKS = 'var(--ok-soft)', tBD = 'var(--bad)', tBDS = 'var(--bad-soft)', DASH = 'stroke-dasharray="3 2"';
+  function q(x, y, w, h, f, s, ex) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + (f || tP) + '" stroke="' + (s || 'none') + '"' + (ex && ex.indexOf('stroke-width') >= 0 ? '' : ' stroke-width="1.5"') + (ex ? ' ' + ex : '') + '/>';
+  }
+  function ln(x1, y1, x2, y2, c, w, ex) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || tM) + '" stroke-width="' + (w || 1.5) + '" stroke-linecap="round"' + (ex ? ' ' + ex : '') + '/>';
+  }
+  function ci(cx, cy, r, f, s, sw, ex) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (f || tP) + '" stroke="' + (s || 'none') + '" stroke-width="' + (sw || 1.5) + '"' + (ex ? ' ' + ex : '') + '/>';
+  }
+  function pa(d, s, w, f, ex) {
+    return '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + (s || tM) + '" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round"' + (ex ? ' ' + ex : '') + '/>';
+  }
+  function okm(x, y) { return pa('M' + (x - 6) + ' ' + y + 'l4 4l8 -9', tOK, 2.5); }
+  function nom(x, y) { return pa('M' + (x - 5) + ' ' + (y - 5) + 'l10 10m0 -10l-10 10', tBD, 2.5); }
+  function lns(x, y, ws, gap, c) { var s = ''; ws.forEach(function (w, i) { s += ln(x, y + i * gap, x + w, y + i * gap, c || tM, 2); }); return s; }
+  function mag(cx, cy) { return ci(cx, cy, 8, 'none', tI, 2) + ln(cx + 6, cy + 6, cx + 12, cy + 12, tI, 2.5); }
+  function gear(cx, cy, r, c) {
+    return ta('sp', '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="5" stroke-dasharray="3.5 2.5"/>', { t: 4 }) +
+      ci(cx, cy, Math.max(2, r - 6), c);
+  }
+  function steps(n) { return 'animation-timing-function:steps(' + n + ',jump-none)'; }
+  /* 막대(바닥 y=base) */
+  function bar(x, h, base, f, s, w) { return q(x, base - h, w || 14, h, f, s); }
+  /* 숫자 칸 */
+  function ncell(x, y, n, hl, w) { w = w || 22; return q(x, y, w, 24, hl ? tAS : tP, hl ? tA : tI) + T(x + w / 2, y + 17, n, 'vza1b-s vza1b-b'); }
+
+  var TS = {};
+  /* -- 셋 구분: IDE / 협업 / 빌드 -- */
+  TS.ide = q(12, 6, 96, 52, tP, tI) + ln(12, 16, 108, 16, tI) + lns(20, 25, [40, 30, 46, 24], 9, 'var(--c1)') +
+    ta('off', ln(53, 30, 53, 38, tI, 1.5), { t: 1.2 }) + ta('pop', '<polygon points="86,24 86,42 101,33" fill="var(--ok)"/>', { t: 3 });
+  TS.col = person(22, 12, 'var(--c3)') + person(98, 12, 'var(--c3)') + ln(6, 50, 114, 50, tL) +
+    ta('mv', q(34, 14, 16, 11, tAS, tA), { dx: 36, t: 3 }) + ta('mv', q(70, 28, 16, 11, 'var(--c2-soft)', 'var(--c2)'), { dx: -36, t: 3, dl: 1.5 });
+  TS.bld = q(6, 8, 16, 20, tP, tI) + q(10, 14, 16, 20, tP, tI) + q(14, 20, 16, 20, tP, tI) + gear(62, 30, 11, 'var(--c4)') +
+    q(92, 20, 22, 20, 'var(--c4-soft)', 'var(--c4)') + ln(92, 30, 114, 30, 'var(--c4)') +
+    ta('mv', ci(34, 30, 3, tA), { dx: 12, t: 2.4 }) + ta('mv', ci(78, 30, 3, tA), { dx: 10, t: 2.4, dl: 1.2 }) + T(60, 60, '자동', 'vza1b-m');
+  /* -- 모니터링 도구 -- */
+  TS.chg = (function () {
+    var nb = [[6, 4], [86, 4], [6, 46], [86, 46]], s = '';
+    nb.forEach(function (p) { s += ln(60, 32, p[0] + 14, p[1] + 7, tL); });
+    nb.forEach(function (p, i) { s += q(p[0], p[1], 28, 14, tP, tI) + ta('on', q(p[0], p[1], 28, 14, tAS, tA), { t: 4, dl: .5 + .25 * i }); });
+    return s + ta('ring', ci(60, 32, 18, 'none', tA, 1.5), { t: 4 }) +
+      ta('sh', q(44, 24, 32, 16, tBDS, tBD) + T(60, 37, '변경', 'vza1b-s'), { t: 4 });
+  })();
+  TS.apm = ln(8, 48, 112, 48, tL) + ln(8, 6, 8, 48, tL) + pa('M10 40L26 36L42 38L56 16L70 32L86 28L110 34', 'var(--c2)', 2) +
+    ta('pop', ci(56, 16, 4, tBD), { t: 5, dl: .3 }) + ta('sc', ln(10, 8, 10, 46, tA, 1.5), { dx: 100, t: 5, x: 'animation-timing-function:linear' }) +
+    T(60, 62, '응답 시간', 'vza1b-m');
+  TS.sta = q(24, 4, 54, 56, tP, tI) + lns(32, 14, [36, 28, 38, 22, 32], 9) + ta('on', ln(32, 32, 70, 32, tBD, 2.5), { t: 4, dl: 1 }) +
+    ta('go', mag(52, 14), { dy: 18, t: 4 }) + '<polygon points="92,8 92,24 104,16" fill="var(--muted)"/>' + nom(98, 16);
+  TS.dyn = gear(32, 28, 13, 'var(--c2)') + T(32, 62, '실행', 'vza1b-m') + A(50, 28, 66, 28, tM) + q(70, 6, 18, 46, tP, tI) +
+    ta('gh', '<rect x="71.5" y="8" width="15" height="42.5" rx="2" fill="var(--bad-soft)"/>', { t: 5 }) + T(79, 62, '메모리', 'vza1b-m');
+  /* -- 품질 특성 8 -- */
+  TS.qf = q(6, 20, 30, 22, tAS, tA) + T(21, 35, '요청', 'vza1b-s') + A(40, 31, 72, 31, tM) + ta('mv', ci(42, 31, 3.5, tA), { dx: 24, t: 3 }) +
+    q(76, 16, 36, 30, tOKS, tOK) + ta('on', okm(94, 31), { t: 3, dl: 1 });
+  TS.qr = (function () {
+    var s = ln(8, 44, 112, 44, tM) + ta('mv', ci(8, 44, 4, tA), { dx: 104, t: 4 });
+    [24, 48, 72, 96].forEach(function (x, i) { s += ln(x, 40, x, 48, tM) + ta('on', okm(x, 28), { t: 4, dl: i * .6 }); });
+    return s + T(60, 62, '오류 없이 계속', 'vza1b-m');
+  })();
+  TS.qu = ta('pop', q(54, 32, 58, 24, tAS, tA) + T(83, 48, '시작', 'vza1b-s'), { t: 4, dl: .5 }) +
+    ta('go', '<g transform="translate(16,6)"><path d="M0 0V16L4.5 12L8 19L11 17.5L7.5 11H13Z" fill="var(--ink)"/></g>', { dx: 56, dy: 30, t: 4 });
+  TS.qe = T(8, 22, '자원', 'vza1b-s', 's') + q(40, 12, 70, 12, tP, tL) + ta('gw', q(40, 12, 20, 12, 'var(--c1)'), { t: 5 }) +
+    T(8, 48, '성능', 'vza1b-s', 's') + q(40, 38, 70, 12, tP, tL) + ta('gw', q(40, 38, 66, 12, tOK), { t: 5, dl: .2 });
+  TS.qm = q(14, 10, 92, 40, tP, tI) + q(22, 18, 22, 24, 'var(--c1)') + q(76, 18, 22, 24, 'var(--c1)') +
+    ta('go', q(49, 18, 22, 24, tOK), { dy: -14, t: 4 }) + T(60, 62, '부품 교체', 'vza1b-m');
+  TS.qp = q(4, 14, 40, 32, tP, 'var(--c2)') + T(24, 60, '환경 A', 'vza1b-m') + q(76, 10, 40, 40, tP, 'var(--c3)') + T(96, 60, '환경 B', 'vza1b-m') +
+    ta('go', q(14, 23, 20, 14, tA), { dx: 72, t: 5 });
+  TS.qc = q(4, 16, 30, 30, tP, tI) + q(86, 16, 30, 30, tP, tI) + ln(34, 26, 86, 26, tL) + ln(34, 38, 86, 38, tL) +
+    ta('mv', ci(36, 26, 3.5, tA), { dx: 48, t: 3 }) + ta('mv', ci(84, 38, 3.5, 'var(--c2)'), { dx: -48, t: 3, dl: 1.5 });
+  TS.qs = pa('M80 8L98 15V30Q98 44 80 52Q62 44 62 30V15Z', tOK, 1.5, tOKS) + ta('go', ci(14, 30, 5, tBD), { dx: 38, t: 3 });
+  /* -- 테스트 원리 6 -- */
+  TS.p1 = q(8, 6, 64, 52, tP, tI) + lns(16, 16, [44, 34, 48, 28], 11) + ta('on', ci(42, 27, 4.5, tBD), { t: 4, dl: 1.2 }) +
+    ta('go', mag(96, 16), { dx: -54, dy: 11, t: 4 });
+  TS.p2 = (function () {
+    var s = '', i, j;
+    for (j = 0; j < 3; j++) for (i = 0; i < 7; i++) s += ci(12 + 16 * i, 10 + 14 * j, 3.5, tL);
+    [[1, 0], [4, 1], [6, 2]].forEach(function (p, k) { s += ta('pk', ci(12 + 16 * p[0], 10 + 14 * p[1], 4.5, tOK), { t: 3, dl: k }); });
+    return s + T(60, 61, '일부만 검사', 'vza1b-m');
+  })();
+  TS.p3 = q(4, 22, 14, 16, 'var(--c4)') +
+    pa('M20 30L52 14M20 30L56 30M20 30L52 46', 'var(--c4)', 1.5, 'none', 'class="vza1b-t-fw"') +
+    ci(56, 14, 3.5, tL) + ci(60, 30, 3.5, tL) + ci(56, 46, 3.5, tL) +
+    ta('pop', ci(100, 40, 5, tBD), { t: 2 }) + T(98, 61, '새 결함', 'vza1b-m');
+  TS.p4 = q(4, 8, 48, 36, tP, tI) + okm(28, 26) + T(28, 61, '결함 0', 'vza1b-m') +
+    ci(88, 26, 15, 'none', 'var(--c2)', 1.5, DASH) + q(77, 15, 22, 22, tAS, tA) + ta('on', nom(88, 26), { t: 3 }) + T(88, 61, '요구', 'vza1b-m');
+  TS.p5 = (function () {
+    var s = ln(6, 50, 114, 50, tM) + T(8, 10, '비용', 'vza1b-m', 's');
+    [8, 16, 28, 40].forEach(function (h, i) {
+      s += ta('gh', bar(12 + 26 * i, h, 50, i ? tBDS : tOK, i ? tBD : 'none', 18), { t: 5, dl: i * .4 });
+    });
+    return s + T(21, 62, '초기', 'vza1b-m') + T(99, 62, '나중', 'vza1b-m');
+  })();
+  TS.p6 = ci(28, 26, 14, tP, 'var(--c1)', 2) + q(77, 12, 28, 28, tP, 'var(--c3)', 'stroke-width="2"') +
+    ta('go', ci(28, 56, 5, 'var(--c1)'), { dy: -30, t: 4 }) + ta('go', q(86, 51, 10, 10, 'var(--c3)'), { dy: -30, t: 4, dl: .6 });
+  /* -- 테스트 하네스 6 -- */
+  TS.h1 = q(38, 4, 44, 18, tP, 'var(--c1)', DASH) + T(60, 18, 'D', 'vza1b-s vza1b-b') + A(60, 22, 60, 40, tM) +
+    q(38, 42, 44, 18, tP, tI) + T(60, 56, '모듈', 'vza1b-s') + ta('mv', ci(60, 24, 3.5, tA), { dy: 14, t: 2.5 });
+  TS.h2 = q(38, 4, 44, 18, tP, tI) + T(60, 18, '모듈', 'vza1b-s') + A(60, 22, 60, 40, tM) +
+    q(38, 42, 44, 18, tP, 'var(--c1)', DASH) + T(60, 56, 'S', 'vza1b-s vza1b-b') +
+    ta('mv', ci(60, 24, 3.5, tA), { dy: 14, t: 2.5 }) + ta('mv', ci(72, 40, 3.5, tOK), { dy: -16, t: 2.5, dl: 1.25 });
+  TS.h3 = (function () {
+    var s = q(26, 32, 68, 28, 'var(--c2-soft)', 'var(--c2)') + q(32, 40, 18, 14, tP, tI) + q(51, 40, 18, 14, tP, tI) + q(70, 40, 18, 14, tP, tI);
+    for (var i = 0; i < 3; i++) s += ta('mv', q(46, 2, 28, 18, tP, tI) + ln(50, 8, 70, 8, tM) + ln(50, 13, 64, 13, tM), { dy: 26, t: 3, dl: i });
+    return s;
+  })();
+  TS.h4 = (function () {
+    var s = q(8, 4, 104, 56, tP, tI);
+    [['입력', 18], ['조건', 36], ['기대', 54]].forEach(function (r, i) {
+      s += ta('pk', q(10, r[1] - 13, 100, 17, tAS), { t: 3.6, dl: i * 1.2 }) + T(16, r[1], r[0], 'vza1b-s', 's') + ln(50, r[1] - 4, 102, r[1] - 4, tM, 2);
+    });
+    return s;
+  })();
+  TS.h5 = (function () {
+    var s = ta('sc', q(6, 3, 82, 18, tAS, tA), { dy: 40, t: 4.5, x: steps(3) });
+    ['1', '2', '3'].forEach(function (n, i) { s += T(16, 17 + 20 * i, n, 'vza1b-s vza1b-b') + ln(28, 12 + 20 * i, 80 - 10 * (i % 2), 12 + 20 * i, tM, 2); });
+    return s + gear(104, 32, 9, 'var(--c3)');
+  })();
+  TS.h6 = q(4, 22, 30, 24, tP, tI) + q(80, 22, 36, 24, tP, 'var(--c3)', DASH) + T(98, 38, '가짜', 'vza1b-s') + T(60, 13, '정해진 답', 'vza1b-m') +
+    ta('mv', ci(36, 30, 3.5, tA), { dx: 42, t: 3 }) + ta('mv', ci(78, 40, 3.5, tOK), { dx: -42, t: 3, dl: 1.5 });
+  /* -- 통합 방식: 모듈 나무 (dls = 위·가운데·아래 줄이 켜지는 지연, dash = 가짜 모듈 줄) -- */
+  function itree(dls, dash) {
+    var L = [[[60, 9]], [[34, 30], [86, 30]], [[20, 52], [48, 52], [72, 52], [100, 52]]], s = '';
+    [[0, 0, 1, 0], [0, 0, 1, 1], [1, 0, 2, 0], [1, 0, 2, 1], [1, 1, 2, 2], [1, 1, 2, 3]].forEach(function (e) {
+      var a = L[e[0]][e[1]], b = L[e[2]][e[3]]; s += ln(a[0], a[1], b[0], b[1], tL);
+    });
+    L.forEach(function (lv, li) {
+      lv.forEach(function (p) {
+        var fk = li === dash;
+        s += ci(p[0], p[1], 7, tP, fk ? 'var(--c4)' : tI, 1.5, fk ? DASH : '');
+        if (!fk) s += ta('on', ci(p[0], p[1], 5, tA), { t: 5, dl: dls[li] });
+      });
+    });
+    return s;
+  }
+  /* -- 스프레드시트 방식 -- */
+  TS.dd = ta('sc', q(7, 6, 54, 13, tAS), { dy: 39, t: 5, x: steps(4) }) + q(6, 6, 56, 52, 'none', tI) +
+    ln(6, 19, 62, 19, tL) + ln(6, 32, 62, 32, tL) + ln(6, 45, 62, 45, tL) + ln(30, 6, 30, 58, tL) + A(66, 32, 84, 32, tM) + gear(100, 32, 10, 'var(--c1)');
+  TS.kd = (function () {
+    var s = ta('sc', q(3, 3, 80, 20, 'none', tA), { dy: 36, t: 5, x: steps(3) });
+    ['입력', '클릭', '확인'].forEach(function (w, i) {
+      var y = 4 + 18 * i;
+      s += q(6, y + 1, 34, 16, 'var(--c4-soft)', 'var(--c4)') + T(23, y + 14, w, 'vza1b-s') + ln(46, y + 9, 78, y + 9, tM, 2);
+    });
+    return s + gear(102, 31, 9, 'var(--c3)');
+  })();
+  /* -- 기반별 -- */
+  TS.bs = A(4, 32, 38, 32, tM) + q(40, 14, 40, 36, tI) + A(80, 32, 114, 32, tM) +
+    ta('mv', ci(6, 32, 3.5, tA), { dx: 30, t: 3 }) + ta('mv', ci(84, 32, 3.5, tOK), { dx: 24, t: 3, dl: 1.5 }) + T(60, 62, '내부 안 봄', 'vza1b-m');
+  TS.bw = q(14, 6, 92, 52, tP, tI) + pa('M20 32H44L58 18H100M44 32L58 46H100', tL, 2) +
+    ta('on', pa('M20 32H44L58 18H100', tA, 2.5), { t: 5 }) + ta('on2', pa('M20 32H44L58 46H100', 'var(--c2)', 2.5), { t: 5 });
+  TS.be = person(20, 14, 'var(--c3)') + ci(70, 14, 3, tL) + ci(52, 46, 3, tL) + ci(88, 22, 3, tL) +
+    ta('pop', ci(100, 42, 4, tBD), { t: 4, dl: 1 }) + ta('go', mag(56, 22), { dx: 40, dy: 16, t: 4 });
+  /* -- 정렬 O(n²): 막대 -- */
+  var SB = 'var(--c4-soft)', SS = 'var(--c4)';
+  TS.si = ln(6, 56, 114, 56, tL) + bar(16, 12, 56, SB, SS) + ta('go', bar(36, 22, 56, SB, SS), { dx: 20 }) +
+    ta('go', bar(56, 32, 56, SB, SS), { dx: 20 }) + ta('go', bar(76, 18, 56, tA), { dx: -40 });
+  TS.ss = ln(6, 56, 114, 56, tL) + ta('go', bar(14, 26, 56, SB, SS), { dx: 52 }) + bar(40, 34, 56, SB, SS) +
+    ta('go', bar(66, 10, 56, tA) + T(73, 40, '최소', 'vza1b-m'), { dx: -52 }) + bar(92, 20, 56, SB, SS);
+  TS.sb = ln(6, 56, 114, 56, tL) + q(8, 8, 52, 52, 'none', tA, DASH) + ta('go', bar(14, 30, 56, SB, SS), { dx: 26 }) +
+    ta('go', bar(40, 14, 56, SB, SS), { dx: -26 }) + bar(66, 22, 56, SB, SS) + bar(92, 40, 56, SB, SS);
+  /* -- 셸 · 기수 -- */
+  TS.sh = (function () {
+    var hs = [26, 12, 34, 18, 22, 8], s = ln(4, 50, 116, 50, tL), i;
+    for (i = 0; i < 6; i++) s += bar(8 + 18 * i, hs[i], 50, 'var(--c3)', 'none', 12);
+    for (i = 0; i < 3; i++) {
+      var x1 = 14 + 18 * i, x2 = x1 + 54, d = 'M' + x1 + ' 14Q' + ((x1 + x2) / 2) + ' -2 ' + x2 + ' 14';
+      s += pa(d, tL, 1.5) + ta('pk', pa(d, tA, 2.5), { t: 3.6, dl: i * 1.2 });
+    }
+    return s + T(60, 63, '간격 h', 'vza1b-m');
+  })();
+  TS.rx = (function () {
+    var s = '';
+    ['0', '1', '2'].forEach(function (dg, i) { var x0 = 8 + 38 * i; s += pa('M' + x0 + ' 34V58H' + (x0 + 28) + 'V34', 'var(--c2)', 2) + T(x0 + 14, 54, dg, 'vza1b-m'); });
+    s += ta('go', T(22, 16, '21', 'vza1b-s vza1b-b'), { dx: 38, dy: 24 }) + ta('go', T(60, 16, '12', 'vza1b-s vza1b-b'), { dx: 38, dy: 24, dl: .3 }) +
+      ta('go', T(98, 16, '30', 'vza1b-s vza1b-b'), { dx: -76, dy: 24, dl: .6 });
+    return s;
+  })();
+  /* -- 퀵 · 힙 · 병합 -- */
+  var QB = 'var(--c2-soft)', QS = 'var(--c2)';
+  TS.qk = ln(4, 54, 116, 54, tL) + ta('go', bar(10, 40, 54, QB, QS), { dx: 60 }) + bar(30, 12, 54, QB, QS) + bar(50, 26, 54, tA) +
+    ta('go', bar(70, 16, 54, QB, QS), { dx: -60 }) + bar(90, 34, 54, QB, QS) + T(57, 12, '피벗', 'vza1b-m') + ln(57, 16, 57, 26, tA, 1, DASH);
+  TS.hp = (function () {
+    var P = [[60, 10], [34, 30], [86, 30], [20, 52], [48, 52], [72, 52], [100, 52]], s = '';
+    [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]].forEach(function (e) { s += ln(P[e[0]][0], P[e[0]][1], P[e[1]][0], P[e[1]][1], tL); });
+    P.forEach(function (p, i) { s += ci(p[0], p[1], 6, i ? tP : tOKS, i ? tI : tOK); });
+    return s + ta('g2', ci(20, 52, 4.5, tA), { dx: 40, dy: -42, t: 5, x: '--ax:14px;--ay:-22px' });
+  })();
+  TS.mg = (function () {
+    var s = '', L = [8, 16, 20], R2 = [6, 12, 20], M2 = [6, 8, 12, 16, 20, 20];
+    L.forEach(function (h, i) { s += bar(8 + 14 * i, h, 24, 'var(--ok)', 'none', 10); });
+    R2.forEach(function (h, i) { s += bar(74 + 14 * i, h, 24, 'var(--ok)', 'none', 10); });
+    s += A(30, 27, 48, 36, tM) + A(90, 27, 72, 36, tM);
+    var b = ''; M2.forEach(function (h, i) { b += bar(20 + 14 * i, h, 60, tOKS, tOK, 10); });
+    return s + ta('on', b, { t: 5, dl: 1.5 });
+  })();
+  /* -- 정렬 1회전: 5 3 8 1 -- */
+  TS.r1s = ncell(36, 20, '3') + ncell(62, 20, '8') + ta('go', ncell(10, 20, '5', 1), { dx: 78 }) + ta('go', ncell(88, 20, '1', 1), { dx: -78 });
+  TS.r1b = ta('go', ncell(10, 20, '5'), { dx: 26 }) + ta('go', ncell(36, 20, '3'), { dx: -26 }) +
+    ta('go', ncell(62, 20, '8', 1), { dx: 26, dl: 1 }) + ta('go', ncell(88, 20, '1'), { dx: -26, dl: 1 });
+  TS.r1i = ta('go', ncell(10, 20, '5'), { dx: 26 }) + ta('go', ncell(36, 20, '3', 1), { dx: -26, dy: 0 }) + ncell(62, 20, '8') + ncell(88, 20, '1');
+  /* -- 검색 -- */
+  function cells7(ds) { var s = ''; ds.forEach(function (n, i) { s += q(4 + 16 * i, 14, 14, 20, tP, tI) + T(11 + 16 * i, 29, n, 'vza1b-s'); }); return s; }
+  TS.bin = cells7(['1', '2', '4', '5', '7', '8', '9']) + ta('pk', '<polygon points="59,38 54,46 64,46" fill="var(--accent)"/>', { t: 4.5 }) +
+    ta('pk', q(68, 40, 46, 4, 'var(--c2)'), { t: 4.5, dl: 1.5 }) + ta('pk', q(84, 14, 14, 20, tOKS, tOK) + T(91, 29, '8', 'vza1b-s vza1b-b'), { t: 4.5, dl: 3 }) +
+    T(60, 61, '중간과 비교', 'vza1b-m');
+  TS.lin = cells7(['7', '2', '9', '4', '1', '8', '5']) + ta('sc', q(3, 12, 16, 24, 'none', tA, 'stroke-width="2.5"'), { dx: 96, t: 6, x: steps(7) }) +
+    T(60, 61, '앞에서 하나씩', 'vza1b-m');
+  /* -- 해싱 함수 -- */
+  TS.hd = (function () {
+    var s = T(20, 16, '100', 'vza1b-s vza1b-b') + T(62, 16, '% 13', 'vza1b-s'), i;
+    for (i = 0; i < 13; i++) s += q(r1(5 + 8.4 * i), 30, 8.4, 14, tP, tL);
+    return s + ta('pk', q(80.6, 30, 8.4, 14, tA), { t: 4, dl: 1.4 }) + ta('mv', ci(20, 22, 3.5, tA), { dx: 64.8, dy: 15, t: 4 }) +
+      T(9.2, 60, '0', 'vza1b-m') + T(84.8, 60, '9', 'vza1b-s vza1b-b') + T(110, 60, '12', 'vza1b-m');
+  })();
+  TS.hm = T(60, 13, '123²', 'vza1b-s') + A(60, 17, 60, 27, tM) + ta('on', q(43, 28, 34, 20, tAS, tA), { t: 4 }) +
+    ['1', '5', '1', '2', '9'].map(function (dg, i) { return T(36 + 12 * i, 43, dg, 'vza1b-s vza1b-b'); }).join('') + T(60, 63, '가운데', 'vza1b-m');
+  TS.hf = ta('go', q(4, 4, 30, 20, tP, tI) + T(19, 19, '34', 'vza1b-s'), { dx: 41, t: 5 }) + q(45, 4, 30, 20, tP, tI) + T(60, 19, '56', 'vza1b-s') +
+    ta('go', q(86, 4, 30, 20, tP, tI) + T(101, 19, '78', 'vza1b-s'), { dx: -41, t: 5 }) +
+    ta('on', T(60, 50, '= 168', 'vza1b-s vza1b-b'), { t: 5, dl: .8 });
+  TS.hr = T(60, 14, '1234 (11진)', 'vza1b-s') + A(60, 18, 60, 27, tM) + ta('on', q(59, 28, 24, 20, tAS, tA), { t: 4 }) +
+    ['1', '6', '1', '0'].map(function (dg, i) { return T(45 + 11 * i, 43, dg, 'vza1b-s vza1b-b'); }).join('') + T(60, 63, '아래 두 자리', 'vza1b-m');
+  TS.ha = (function () {
+    var a = '20260147', b = '20260392', s = ta('on', q(73, 6, 35, 42, tAS, tA), { t: 4 }), i;
+    for (i = 0; i < 8; i++) s += T(18 + 12 * i, 22, a[i], 'vza1b-s' + (i < 4 ? ' vza1b-m' : '')) + T(18 + 12 * i, 42, b[i], 'vza1b-s' + (i < 4 ? ' vza1b-m' : ''));
+    return s + ta('on', ln(12, 17, 60, 17, tM, 1.5) + ln(12, 37, 60, 37, tM, 1.5), { t: 4, dl: .5 }) + T(36, 61, '같음 → 버림', 'vza1b-m');
+  })();
+  TS.hn = (function () {
+    var s = ta('sh', q(10, 16, 32, 32, tP, tI) + ci(18, 24, 2.5, tI) + ci(26, 32, 2.5, tI) + ci(34, 40, 2.5, tI), { t: 1.6 }) + A(46, 32, 62, 32, tM), i;
+    for (i = 0; i < 4; i++) s += q(66 + 12 * i, 24, 11, 16, tP, tL);
+    [2, 0, 3, 1].forEach(function (c, k) { s += ta('pk', q(66 + 12 * c, 24, 11, 16, tA), { t: 4, dl: k }); });
+    return s + T(89, 58, '주소', 'vza1b-m');
+  })();
+  TS.hc = q(46, 38, 28, 22, tP, tI) + ta('pk', q(46, 38, 28, 22, tBDS, tBD), { t: 5, dl: 1.8 }) + T(60, 54, '9', 'vza1b-s vza1b-b') +
+    ta('go', T(20, 16, '100', 'vza1b-s vza1b-b'), { dx: 40, dy: 20 }) + ta('go', T(100, 16, '113', 'vza1b-s vza1b-b'), { dx: -40, dy: 20 });
+  TS.hy = ln(32, 40, 60, 24, tL) + ln(88, 40, 60, 24, tL) + q(50, 6, 20, 18, tP, tI) + T(60, 20, '9', 'vza1b-s vza1b-b') +
+    ta('on', q(14, 40, 36, 18, tAS, tA), { t: 4 }) + T(32, 54, '100', 'vza1b-s') + ta('on', q(70, 40, 36, 18, tAS, tA), { t: 4, dl: .4 }) + T(88, 54, '113', 'vza1b-s');
+  TS.ho = pa('M36 20V58H84V20', 'var(--c4)', 2) + q(39, 41, 42, 15, 'var(--c4-soft)') + q(39, 23, 42, 15, 'var(--c4-soft)') + T(18, 40, '9번', 'vza1b-m') +
+    ta('go', ci(60, 4, 5, tBD), { dy: 10, t: 3 }) + ta('pk', nom(102, 22), { t: 3, dl: .9 });
+  /* -- 클린 코드 원칙 -- */
+  TS.c1 = (function () {
+    var s = ln(8, 6, 8, 58, tL, 1, DASH);
+    [[12, 10, 60], [22, 20, 50], [32, 30, 40], [42, 20, 56], [52, 10, 30]].forEach(function (r, i) {
+      s += ta('on', ln(r[1] + 4, r[0], r[1] + 4 + r[2], r[0], 'var(--c1)', 2.5), { t: 5, dl: i * .3 });
+    });
+    return s;
+  })();
+  TS.c2 = q(6, 14, 32, 32, tP, tI) + q(44, 14, 32, 32, tP, tI) + q(82, 14, 32, 32, tP, tI) +
+    ci(22, 30, 8, 'var(--c1)') + q(52, 22, 16, 16, 'var(--c2)') + '<polygon points="98,21 107,38 89,38" fill="var(--c3)"/>' +
+    ta('pk', q(6, 14, 32, 32, 'none', tA, 'stroke-width="2.5"'), { t: 3 }) + ta('pk', q(44, 14, 32, 32, 'none', tA, 'stroke-width="2.5"'), { t: 3, dl: 1 }) +
+    ta('pk', q(82, 14, 32, 32, 'none', tA, 'stroke-width="2.5"'), { t: 3, dl: 2 }) + T(60, 60, '하나에 한 일', 'vza1b-m');
+  TS.c3 = T(24, 13, '변경', 'vza1b-m') + ta('sh', q(6, 20, 36, 24, tBDS, tBD) + T(24, 37, 'A', 'vza1b-s vza1b-b'), { t: 2.4 }) +
+    ln(42, 32, 78, 32, tL, 1.5, 'stroke-dasharray="3 3"') + q(78, 20, 36, 24, tP, tI) + T(96, 37, 'B', 'vza1b-s vza1b-b') + okm(96, 54);
+  TS.c4 = q(6, 6, 34, 22, tP, 'var(--c1)') + ln(12, 13, 34, 13, tM, 2) + ln(12, 20, 28, 20, tM, 2) +
+    ta('off', q(6, 36, 34, 22, tP, 'var(--c1)') + ln(12, 43, 34, 43, tM, 2) + ln(12, 50, 28, 50, tM, 2) + A(42, 47, 68, 38, tM), { t: 5 }) +
+    A(42, 17, 68, 26, tM) + ta('on2', q(72, 20, 42, 24, tOKS, tOK) + T(93, 37, '함수', 'vza1b-s'), { t: 5 });
+  TS.c5 = q(38, 4, 44, 18, tAS, tA) + T(60, 18, '상위', 'vza1b-s') + ln(60, 22, 23, 38, tL) + ln(60, 22, 60, 38, tL) + ln(60, 22, 97, 38, tL) +
+    [8, 45, 82].map(function (x, i) {
+      return ta('on', q(x, 38, 30, 22, tP, tI) + ln(x + 5, 45, x + 25, 45, tM) + ln(x + 5, 50, x + 21, 50, tM) + ln(x + 5, 55, x + 23, 55, tM), { t: 5, dl: .6 + .3 * i });
+    }).join('');
+  /* -- 나쁜 코드 -- */
+  var SPG = 'M6 32C24 2 36 62 52 30S80 2 66 44S28 60 44 18S98 8 114 34';
+  TS.bsp = pa(SPG, tBDS, 4) + pa(SPG, tBD, 2, 'none', 'class="vza1b-t-fw"');
+  TS.bal = q(30, 6, 50, 52, tP, tM, DASH) + lns(36, 16, [30, 22, 36, 18], 10, tL) + pa('M62 6L56 20L64 30L58 44', tM, 1.5) +
+    ta('pop', '<text x="100" y="38" text-anchor="middle" style="font-size:24px;font-weight:700;fill:var(--bad)">?</text>', { t: 3 });
+  /* -- 고치는 방법 -- */
+  TS.fr = ta('go', q(12, 6, 18, 10, 'var(--c1)'), { dx: -4, dy: 21 }) + ta('go', q(40, 46, 18, 10, 'var(--c1)'), { dx: -10, dy: -19 }) +
+    ta('go', q(54, 12, 18, 10, 'var(--c1)'), { dx: -2, dy: 15 }) + A(78, 32, 92, 32, tM) + okm(104, 32) + T(104, 56, '유지', 'vza1b-m');
+  TS.fv = q(6, 6, 26, 12, tP, 'var(--c2)') + q(6, 32, 26, 12, tP, 'var(--c2)') + ln(19, 18, 19, 32, 'var(--c2)') +
+    q(80, 6, 34, 52, tP, tI) + lns(86, 16, [22, 16, 20, 12], 10) + A(76, 25, 38, 25, tM) + ta('mv', ci(74, 25, 3.5, tA), { dx: -32, t: 3 }) +
+    T(19, 61, '설계', 'vza1b-m');
+  TS.fe = q(4, 18, 32, 28, tL) + pa('M22 18L16 30L24 38L18 46', tM, 1.5) + gear(60, 32, 9, 'var(--c3)') + q(84, 18, 32, 28, tOKS, tOK) +
+    ta('mv', ci(38, 32, 3, tA), { dx: 8, t: 2.4 }) + ta('mv', ci(72, 32, 3, tA), { dx: 8, t: 2.4, dl: 1.2 });
+  /* -- 재사용 -- */
+  TS.ru1 = q(30, 46, 60, 12, 'var(--c1)') + q(30, 32, 28, 12, 'var(--c1)') + q(62, 32, 28, 12, 'var(--c1)') +
+    ta('go', q(44, 4, 32, 12, tAS, tA), { dy: 16, t: 4 });
+  TS.ru2 = q(6, 14, 36, 34, 'none', 'var(--c2)', 'stroke-dasharray="4 3"') + ci(24, 31, 8, 'none', 'var(--c2)') + T(24, 62, '패턴', 'vza1b-m') +
+    A(46, 31, 62, 31, tM) + ci(84, 20, 8, 'var(--c2-soft)', 'var(--c2)') + ci(84, 44, 8, 'var(--c2-soft)', 'var(--c2)') +
+    ta('mv', ci(24, 31, 8, 'var(--c2-soft)', 'var(--c2)'), { dx: 60, dy: -11, t: 4 }) + ta('mv', ci(24, 31, 8, 'var(--c2-soft)', 'var(--c2)'), { dx: 60, dy: 13, t: 4, dl: 2 });
+  /* -- 유지보수 종류 -- */
+  TS.m1 = q(20, 6, 60, 52, tP, tI) + lns(28, 16, [40, 30, 44, 26], 11) + ta('off', ci(64, 27, 5, tBD), { t: 5 }) + ta('on2', okm(100, 30), { t: 5 });
+  TS.m2 = q(40, 8, 40, 24, tAS, tA) + ln(60, 32, 60, 40, tM) +
+    ta('off', q(10, 40, 100, 18, 'var(--c2-soft)', 'var(--c2)') + T(60, 54, '환경 A', 'vza1b-s'), { t: 5 }) +
+    ta('on2', q(10, 40, 100, 18, 'var(--c4-soft)', 'var(--c4)') + T(60, 54, '환경 B', 'vza1b-s'), { t: 5 });
+  TS.m3 = q(8, 12, 80, 40, tP, tI) + q(14, 20, 20, 24, 'var(--c3)') + q(38, 20, 20, 24, 'var(--c3)') + q(62, 20, 20, 24, 'none', tL, DASH) +
+    ta('go', q(96, 20, 20, 24, tOK) + T(106, 37, '+', 'vza1b-b'), { dx: -34, t: 4 });
+  TS.m4 = (function () {
+    var s = pa('M28 30Q60 2 92 30Z', 'var(--c4)', 1.5, 'var(--c4-soft)') + ln(60, 30, 60, 40, 'var(--c4)', 2) + q(44, 40, 32, 18, tP, tI);
+    [[14, 52], [40, 14], [60, 9], [80, 14], [106, 52]].forEach(function (d, i) { s += ta('mv', ln(d[0], 0, d[0], 5, 'var(--c2)', 2), { dy: d[1], t: 1.6, dl: i * .3 }); });
+    return s;
+  })();
+  /* -- 인터페이스 데이터 · 통신 -- */
+  TS.js = T(10, 16, '{', 'vza1b-s', 's') + ta('pk', q(16, 22, 44, 18, tAS), { t: 4 }) + T(18, 36, '"속성"', 'vza1b-s', 's') + T(64, 36, ':', 'vza1b-s', 's') +
+    ta('pk', q(70, 22, 34, 18, tOKS), { t: 4, dl: 1 }) + T(72, 36, '"값"', 'vza1b-s', 's') + T(10, 56, '}', 'vza1b-s', 's');
+  TS.xm = ta('pk', q(6, 4, 50, 18, tAS), { t: 4 }) + T(10, 18, '&lt;태그&gt;', 'vza1b-s', 's') + T(24, 37, '값', 'vza1b-s', 's') +
+    ta('pk', q(6, 42, 58, 18, tAS), { t: 4, dl: 1 }) + T(10, 56, '&lt;/태그&gt;', 'vza1b-s', 's');
+  TS.aj = q(4, 4, 76, 56, tP, tI) + ln(4, 13, 80, 13, tI) + q(10, 18, 64, 12, tL) + q(10, 34, 30, 20, tL) + q(44, 34, 30, 20, tL) +
+    ta('pk', q(44, 34, 30, 20, tAS, tA), { t: 3, dl: 1.7 }) + q(98, 22, 18, 26, tP, tI) + ln(102, 30, 112, 30, tM) + ln(102, 36, 112, 36, tM) +
+    ta('mv', ci(96, 44, 3.5, tA), { dx: -30, t: 3 });
+  TS.rs = T(60, 14, '/items/1', 'vza1b-s') + [['GET', 6, 20], ['POST', 62, 20], ['PUT', 6, 42], ['DELETE', 62, 42]].map(function (m, i) {
+    var ch = function (f, s) { return q(m[1], m[2], 52, 18, f, s) + T(m[1] + 26, m[2] + 13.5, m[0], 'vza1b-s vza1b-b'); };
+    return ch(tP, 'var(--c2)') + ta('pk', ch(tAS, tA), { t: 4, dl: i });
+  }).join('');
+  /* -- 웹 서비스 -- */
+  TS.soap = q(2, 20, 20, 24, tP, tI) + q(98, 20, 20, 24, tP, tI) + ln(22, 32, 98, 32, tL) +
+    ta('go', q(26, 21, 40, 22, tP, 'var(--c3)') + pa('M26 21L46 34L66 21', 'var(--c3)'), { dx: 28, t: 4 }) + T(60, 61, 'XML 메시지', 'vza1b-m');
+  TS.wsdl = q(30, 4, 60, 56, tP, tI) + T(60, 20, '명세', 'vza1b-s vza1b-b') +
+    [30, 40, 50].map(function (y, i) { return ln(38, y, 82, y, tL, 2) + ta('pk', ln(38, y, 82 - 8 * i, y, 'var(--c3)', 2.5), { t: 3, dl: i }); }).join('');
+  TS.uddi = q(2, 9, 16, 14, tP, tI) + q(102, 41, 16, 14, tP, tI) + q(44, 8, 32, 48, tP, 'var(--c3)') + ln(44, 24, 76, 24, 'var(--c3)') + ln(44, 40, 76, 40, 'var(--c3)') +
+    ta('mv', ci(20, 16, 3.5, tA), { dx: 30, t: 3 }) + ta('mv', ci(78, 48, 3.5, tOK), { dx: 22, t: 3, dl: 1.5 }) +
+    T(20, 62, '등록', 'vza1b-m') + T(100, 34, '검색', 'vza1b-m');
+
   /* 1. 개발 표준 · 프레임워크 */
   V['개발 표준 · 프레임워크'] = vz(
     sec('소프트웨어 개발 표준', stdFig() +
@@ -610,10 +969,10 @@
       box('소스 공유', 'GitHub · GitLab', 'c3'),
       box('디자인 공유', 'Figma · Zeplin', 'c3')
     ])),
-    sec('셋 구분', row('c3', [
-      box('IDE', '개발 작업대', 'c1'),
-      box('협업 도구', '사람 사이 소통', 'c3'),
-      box('빌드 도구', 'Maven·Gradle = 빌드 자동화', 'c4')
+    tsec('셋 구분', row('c3', [
+      tb(TS.ide, 'IDE', '개발 작업대', 'c1'),
+      tb(TS.col, '협업 도구', '사람 사이 소통', 'c3'),
+      tb(TS.bld, '빌드 도구', 'Maven·Gradle = 빌드 자동화', 'c4')
     ])),
     trap('IDE · 협업 도구 · 빌드 도구를 섞어 낸다.')
   );
@@ -666,11 +1025,11 @@
     sec('배포 도구 (패키징 도구)', box('배포용 설치 파일 생성', '콘텐츠 <b>암호화·보안</b> 처리 (DRM 연계)', 'hl') +
       pills(['반영할 OS·하드웨어 환경', '내부 콘텐츠 암호화', '이기종 연동', '사용자 편의성', '알맞은 암호 알고리즘'])),
     sec('배포 자동화 (CI/CD)', flow(['빌드', '테스트', '배포']) + pills(['Jenkins', 'GitLab CI'])),
-    sec('모니터링 도구 = 운영 중 동작·성능 감시', row('c2', [
-      box('변경 관리', ['변경의 영향 분석', 'ChangeMiner'], 'c1'),
-      box('성능 관리(APM)', ['트랜잭션 수·응답 시간·자원 사용', '리소스: Nagios · Zabbix · Cacti', '엔드투엔드: VisualVM · ' + k('Jennifer, Scouter')], 'c2'),
-      box('정적 분석', ['실행 없이 코드 검사', 'PMD · Cppcheck · SonarQube · Checkstyle'], 'c3'),
-      box('동적 분석', ['실행하며 결함·메모리 누수', 'Avalanche · Valgrind'], 'c4')
+    tsec('모니터링 도구 = 운영 중 동작·성능 감시', row('c2', [
+      tb(TS.chg, '변경 관리', ['변경의 영향 분석', 'ChangeMiner'], 'c1'),
+      tb(TS.apm, '성능 관리(APM)', ['트랜잭션 수·응답 시간·자원 사용', '리소스: Nagios · Zabbix · Cacti', '엔드투엔드: VisualVM · ' + k('Jennifer, Scouter')], 'c2'),
+      tb(TS.sta, '정적 분석', ['실행 없이 코드 검사', 'PMD · Cppcheck · SonarQube · Checkstyle'], 'c3'),
+      tb(TS.dyn, '동적 분석', ['실행하며 결함·메모리 누수', 'Avalanche · Valgrind'], 'c4')
     ])),
     trap('Jennifer·Scouter = 성능 감시(APM). Avalanche·Valgrind = <b>동적</b> 분석.')
   );
@@ -696,15 +1055,15 @@
       '<div class="vz-layer"><span class="vz-lv">9126</span>' + pills([k('기능성'), k('신뢰성'), k('사용성'), k('효율성'), k('유지보수성'), k('이식성')]) + '</div>' +
       '<div class="vz-layer hl"><span class="vz-lv">25010</span><div>' + pills(['위 6개', '+ ' + k('호환성'), '+ ' + k('보안성'), '= 총 8개']) + '</div></div>' +
       '</div>'),
-    sec('특성 뜻', row('c2', [
-      box('기능성', '요구한 기능을 제공', 'c1'),
-      box('신뢰성', '오류 없이 정확하게 동작 유지', 'c1'),
-      box('사용성', '쉽게 배우고 쓸 수 있음', 'c1'),
-      box('효율성', '시간·자원 대비 성능', 'c1'),
-      box('유지보수성', '수정·개선이 쉬움', 'c1'),
-      box('이식성', '다른 환경으로 옮겨도 동작', 'c1'),
-      box('호환성', '다른 시스템과 정보 교환·공존', 'hl'),
-      box('보안성', '허가 안 된 접근 차단', 'hl')
+    tsec('특성 뜻', row('c2', [
+      tb(TS.qf, '기능성', '요구한 기능을 제공', 'c1'),
+      tb(TS.qr, '신뢰성', '오류 없이 정확하게 동작 유지', 'c1'),
+      tb(TS.qu, '사용성', '쉽게 배우고 쓸 수 있음', 'c1'),
+      tb(TS.qe, '효율성', '시간·자원 대비 성능', 'c1'),
+      tb(TS.qm, '유지보수성', '수정·개선이 쉬움', 'c1'),
+      tb(TS.qp, '이식성', '다른 환경으로 옮겨도 동작', 'c1'),
+      tb(TS.qc, '호환성', '다른 시스템과 정보 교환·공존', 'hl'),
+      tb(TS.qs, '보안성', '허가 안 된 접근 차단', 'hl')
     ])),
     sec('통합 표준', isoFig() + cap('9126 (품질 특성) + 14598 (품질 평가 절차) + 12119 (패키지 SW 품질 요구사항·테스트) → <b>25000 (SQuaRE)</b>로 통합')),
     sec('헷갈림 주의', box('ISO/IEC 12207', '소프트웨어 생명주기 프로세스 표준', 'c4')),
@@ -741,13 +1100,13 @@
 
   /* 9. 테스트 기본 원리 */
   V['테스트 기본 원리'] = vz(
-    sec('원리', row('c2', [
-      box('결함 <b>있음</b>을 밝힘', '결함 없음 증명 불가', 'c1'),
-      box('완벽한 테스트 불가능', '', 'c1'),
-      box(k('살충제 패러독스'), '같은 테스트 반복 → 새 결함 못 찾음 → 케이스 주기적 개선', 'c2'),
-      box(k('오류-부재의 궤변'), '결함 없어도 요구사항 못 맞추면 품질 낮음', 'c2'),
-      box('초기 집중', '개발 초기부터 테스트 → 결함 비용 감소', 'c3'),
-      box('정황 의존', 'SW 성격·상황에 따라 테스트 방법이 다름', 'c3')
+    tsec('원리', row('c2', [
+      tb(TS.p1, '결함 <b>있음</b>을 밝힘', '결함 없음 증명 불가', 'c1'),
+      tb(TS.p2, '완벽한 테스트 불가능', '', 'c1'),
+      tb(TS.p3, k('살충제 패러독스'), '같은 테스트 반복 → 새 결함 못 찾음 → 케이스 주기적 개선', 'c2'),
+      tb(TS.p4, k('오류-부재의 궤변'), '결함 없어도 요구사항 못 맞추면 품질 낮음', 'c2'),
+      tb(TS.p5, '초기 집중', '개발 초기부터 테스트 → 결함 비용 감소', 'c3'),
+      tb(TS.p6, '정황 의존', 'SW 성격·상황에 따라 테스트 방법이 다름', 'c3')
     ])),
     sec(k('결함 집중') + ' (파레토 법칙)', paretoFig() + cap('20% 모듈에서 80% 결함')),
     sec('검증 vs 확인', vs(
@@ -783,9 +1142,9 @@
 
   /* 11. 테스트 도구 · 오라클 */
   V['테스트 도구 · 오라클'] = vz(
-    sec('테스트 하네스 구성', row('c3', [
-      box('테스트 드라이버', '상위 모듈 대신 하위 모듈 호출 (상향식)', 'c1'), box('테스트 스텁', '하위 모듈 대신하는 가짜 (하향식)', 'c1'), box('테스트 슈트', '케이스 묶음', 'c2'),
-      box('테스트 케이스', '입력·조건·기대 결과', 'c2'), box('테스트 스크립트', '자동화 실행 절차', 'c3'), box('목 오브젝트', '미리 정한 조건대로 행동하는 가짜 객체', 'c3')
+    tsec('테스트 하네스 구성', row('c3', [
+      tb(TS.h1, '테스트 드라이버', '상위 모듈 대신 하위 모듈 호출 (상향식)', 'c1'), tb(TS.h2, '테스트 스텁', '하위 모듈 대신하는 가짜 (하향식)', 'c1'), tb(TS.h3, '테스트 슈트', '케이스 묶음', 'c2'),
+      tb(TS.h4, '테스트 케이스', '입력·조건·기대 결과', 'c2'), tb(TS.h5, '테스트 스크립트', '자동화 실행 절차', 'c3'), tb(TS.h6, '목 오브젝트', '미리 정한 조건대로 행동하는 가짜 객체', 'c3')
     ])),
     sec('테스트 케이스 구성', pills(['식별자', '테스트 항목', '입력값', '기대 결과', '환경', '절차'])),
     sec('테스트 오라클 = 기대 결과 판단 기준', orcFig() +
@@ -799,10 +1158,10 @@
     sec('V-모델 (개발 ↔ 테스트)', vmFig() + cap('요구분석↔인수 · 분석↔시스템 · 설계↔통합 · 구현↔단위<br>테스트 순서: 단위 → 통합 → 시스템 → 인수')),
     sec('인수 테스트 두 종류', abFig() +
       cap('<b>알파</b> = ' + k('개발자 장소') + '에서 사용자가 하고 개발자가 지켜봄 · <b>베타</b> = ' + k('사용자 장소') + '에서 개발자 없이')),
-    sec('통합 방식', vs(
-      box(k('하향식') + ' (위→아래)', ['필요: ' + k('스텁(Stub)'), '하위 모듈 대신 가짜 모듈', '깊이/너비 우선'], 'c3'),
-      box(k('상향식') + ' (아래→위)', ['필요: ' + k('드라이버(Driver)'), '상위 모듈 대신 호출', '하위 모듈을 클러스터로'], 'c4')) +
-      row('c2', [box('빅뱅', '한꺼번에 통합'), box('샌드위치', '하향식 + 상향식')])),
+    tsec('통합 방식', vs(
+      tb(itree([0, 1.2, 2.4], 2), k('하향식') + ' (위→아래)', ['필요: ' + k('스텁(Stub)'), '하위 모듈 대신 가짜 모듈', '깊이/너비 우선'], 'c3'),
+      tb(itree([2.4, 1.2, 0], 0), k('상향식') + ' (아래→위)', ['필요: ' + k('드라이버(Driver)'), '상위 모듈 대신 호출', '하위 모듈을 클러스터로'], 'c4')) +
+      row('c2', [tb(itree([0, 0, 0], -1), '빅뱅', '한꺼번에 통합'), tb(itree([0, 1.4, 0], -1), '샌드위치', '하향식 + 상향식')])),
     sec('', box('<b>회귀 테스트</b>', '수정 후 새 오류 없는지 반복 확인', 'hl'))
   );
 
@@ -815,8 +1174,8 @@
     sec('테스트 절차', flow(['테스트 계획', '분석·설계', '케이스·시나리오 작성', '수행', '결과 평가·리포팅'], true)),
     sec('산출물', pills(['테스트 계획서', '테스트 케이스', '테스트 시나리오', '테스트 결과서'])),
     sec('목적별 테스트', purposeTiles()),
-    sec('기반별', row('c3', [
-      box('명세 기반', '블랙박스', 'c1'), box('구조 기반', '화이트박스', 'c2'), box('<b>경험 기반</b>', ['탐색적 테스트 · 오류 예측', '탐색적 = 문서 없이 경험·직관으로 바로 탐색'], 'c3')
+    tsec('기반별', row('c3', [
+      tb(TS.bs, '명세 기반', '블랙박스', 'c1'), tb(TS.bw, '구조 기반', '화이트박스', 'c2'), tb(TS.be, '<b>경험 기반</b>', ['탐색적 테스트 · 오류 예측', '탐색적 = 문서 없이 경험·직관으로 바로 탐색'], 'c3')
     ])),
     trap('강도 = 과부하, 성능 = 속도. 병행 = 옛 시스템과 비교, 회귀 = 고친 뒤 재확인.')
   );
@@ -833,9 +1192,9 @@
     sec('테스트 자동화', vs(
       box('장점', ['반복 작업 감소', '객관적·일관된 평가', '다중 플랫폼 지원'], 'ok'),
       box('단점', ['도구 교육', '초기 비용', '상용 도구 가격'], 'bad'))),
-    sec('스프레드시트 방식', row('c2', [
-      box(k('데이터 주도'), '테스트 데이터를 읽어서 실행', 'c1'),
-      box(k('키워드 주도'), '데이터 + <b>동작 키워드</b>로 실행', 'c3')
+    tsec('스프레드시트 방식', row('c2', [
+      tb(TS.dd, k('데이터 주도'), '테스트 데이터를 읽어서 실행', 'c1'),
+      tb(TS.kd, k('키워드 주도'), '데이터 + <b>동작 키워드</b>로 실행', 'c3')
     ])),
     sec('도구 유형', pills(['정적 분석', '테스트 실행', '성능 테스트', '테스트 통제', '테스트 하네스'])),
     trap('심각도(얼마나 나쁜가) ≠ 우선순위(얼마나 빨리 고칠까). Mantis·Trac·Redmine = 결함 관리 도구.')
@@ -843,45 +1202,45 @@
 
   /* 15. 정렬 · 검색 */
   V['정렬 · 검색'] = vz(
-    sec('평균·최악 모두 O(n²)', row('c3', [
-      box('삽입', ['정렬된 부분에 끼워 넣기'], 'c4'),
-      box('선택', ['최솟값 골라 앞으로'], 'c4'),
-      box('버블', ['인접 두 값 교환'], 'c4')
+    tsec('평균·최악 모두 O(n²)', row('c3', [
+      tb(TS.si, '삽입', ['정렬된 부분에 끼워 넣기'], 'c4'),
+      tb(TS.ss, '선택', ['최솟값 골라 앞으로'], 'c4'),
+      tb(TS.sb, '버블', ['인접 두 값 교환'], 'c4')
     ])),
-    sec('따로 외우기: 셸 · 기수', row('c2', [
-      box('셸', ['평균 O(n<sup>1.5</sup>) · 최악 O(n²)', '간격(h)을 두고 삽입정렬'], 'c3'),
-      box('기수(Radix)', ['평균·최악 O(dn)', '자릿수별 버킷'], 'c2')
+    tsec('따로 외우기: 셸 · 기수', row('c2', [
+      tb(TS.sh, '셸', ['평균 O(n<sup>1.5</sup>) · 최악 O(n²)', '간격(h)을 두고 삽입정렬'], 'c3'),
+      tb(TS.rx, '기수(Radix)', ['평균·최악 O(dn)', '자릿수별 버킷'], 'c2')
     ])),
-    sec('평균 O(n log n)', row('c3', [
-      box(k('퀵'), ['최악 <b>O(n²)</b>', '피벗 기준 분할 정복'], 'bad'),
-      box('힙', ['최악 O(n log n)', '완전 이진 트리'], 'ok'),
-      box('2-Way 병합', ['최악 O(n log n)', '나눠서 합치기'], 'ok')
+    tsec('평균 O(n log n)', row('c3', [
+      tb(TS.qk, k('퀵'), ['최악 <b>O(n²)</b>', '피벗 기준 분할 정복'], 'bad'),
+      tb(TS.hp, '힙', ['최악 O(n log n)', '완전 이진 트리'], 'ok'),
+      tb(TS.mg, '2-Way 병합', ['최악 O(n log n)', '나눠서 합치기'], 'ok')
     ])),
     sec('최선 복잡도', row('c3', [
       box('삽입 ' + k('O(n)'), '이미 정렬됨', 'c1'),
       box('버블 개선형 O(n)', '교환 없으면 멈춤', 'c1'),
       box('퀵 O(n log n)', '', 'c1')
     ])),
-    sec('정렬 1회전', row('c3', [
-      box('선택', '최솟값 ↔ 첫 자리 교환', 'c2'),
-      box('버블', '가장 큰 값이 맨 뒤로', 'c2'),
-      box('삽입', '2번째 값을 앞에 끼움', 'c2')
+    tsec('정렬 1회전', row('c3', [
+      tb(TS.r1s, '선택', '최솟값 ↔ 첫 자리 교환', 'c2'),
+      tb(TS.r1b, '버블', '가장 큰 값이 맨 뒤로', 'c2'),
+      tb(TS.r1i, '삽입', '2번째 값을 앞에 끼움', 'c2')
     ]) + cap('예) 삽입 정렬 1회전: 2번째 값 3을 앞에 끼움') + '<div class="vz-flow">' + pills(['5', '3', '8', '1']) + arr() + pills(['<b>3</b>', '<b>5</b>', '8', '1']) + '</div>'),
-    sec('검색', row('c2', [
-      box('<b>이진 검색</b>', [k('정렬된') + ' 자료에서 중간값 비교', 'O(log n)', '중간 = (low+high)/2'], 'hl'),
-      box('<b>선형 검색</b>', '평균 비교 ' + k('(n+1)/2') + '회', 'c3')
+    tsec('검색', row('c2', [
+      tb(TS.bin, '<b>이진 검색</b>', [k('정렬된') + ' 자료에서 중간값 비교', 'O(log n)', '중간 = (low+high)/2'], 'hl'),
+      tb(TS.lin, '<b>선형 검색</b>', '평균 비교 ' + k('(n+1)/2') + '회', 'c3')
     ])),
-    sec('해싱 함수', row('c2', [
-      box('제산법', '키 ÷ 소수, 나머지를 주소로<span class="vz-ex">예) <code>100 % 13</code> → 나머지 <b>9</b> = 9번 주소</span>', 'c1'),
-      box('제곱법', '키를 제곱한 값의 중간 자리<span class="vz-ex">예) 123² = 15129 → 가운데 <b>512</b></span>', 'c1'),
-      box('폴딩법', '키를 여러 조각으로 나눠 더하거나 XOR<span class="vz-ex">예) 345678 → 34 + 56 + 78 = <b>168</b></span>', 'c1'),
-      box('기수 변환법', '키를 다른 진법 수로 <b>간주</b>해 10진으로 바꾼 뒤 넘친 자리 버림<span class="vz-ex">예) 1234 를 11진으로 보면 1×11³+2×11²+3×11+4 = 1610 → 아래 두 자리 <b>10</b></span>', 'c1'),
-      box('숫자 분석법', '키 자릿수 중 고르게 퍼진 자리만 골라 씀<span class="vz-ex">예) <code>20260147</code> <code>20260392</code> → 다 같은 앞 2026 은 버림</span>', 'c1'),
-      box('무작위법', '난수로 주소 생성<span class="vz-ex">예) 키를 씨앗으로 난수 생성 → 나온 수가 주소</span>', 'c1')
+    tsec('해싱 함수', row('c2', [
+      tb(TS.hd, '제산법', '키 ÷ 소수, 나머지를 주소로<span class="vz-ex">예) <code>100 % 13</code> → 나머지 <b>9</b> = 9번 주소</span>', 'c1'),
+      tb(TS.hm, '제곱법', '키를 제곱한 값의 중간 자리<span class="vz-ex">예) 123² = 15129 → 가운데 <b>512</b></span>', 'c1'),
+      tb(TS.hf, '폴딩법', '키를 여러 조각으로 나눠 더하거나 XOR<span class="vz-ex">예) 345678 → 34 + 56 + 78 = <b>168</b></span>', 'c1'),
+      tb(TS.hr, '기수 변환법', '키를 다른 진법 수로 <b>간주</b>해 10진으로 바꾼 뒤 넘친 자리 버림<span class="vz-ex">예) 1234 를 11진으로 보면 1×11³+2×11²+3×11+4 = 1610 → 아래 두 자리 <b>10</b></span>', 'c1'),
+      tb(TS.ha, '숫자 분석법', '키 자릿수 중 고르게 퍼진 자리만 골라 씀<span class="vz-ex">예) <code>20260147</code> <code>20260392</code> → 다 같은 앞 2026 은 버림</span>', 'c1'),
+      tb(TS.hn, '무작위법', '난수로 주소 생성<span class="vz-ex">예) 키를 씨앗으로 난수 생성 → 나온 수가 주소</span>', 'c1')
     ]) + row('c3', [
-      box('충돌', '다른 키가 같은 주소로<span class="vz-ex">예) 100, 113 → <code>% 13</code> 둘 다 9</span>', 'bad'),
-      box('동의어', '같은 주소로 충돌한 키들<span class="vz-ex">예) 100 과 113</span>', 'c4'),
-      box('오버플로', '버킷이 꽉 차 저장 불가<span class="vz-ex">예) 9번 버킷 2칸에 세 번째 키</span>', 'c4')
+      tb(TS.hc, '충돌', '다른 키가 같은 주소로<span class="vz-ex">예) 100, 113 → <code>% 13</code> 둘 다 9</span>', 'bad'),
+      tb(TS.hy, '동의어', '같은 주소로 충돌한 키들<span class="vz-ex">예) 100 과 113</span>', 'c4'),
+      tb(TS.ho, '오버플로', '버킷이 꽉 차 저장 불가<span class="vz-ex">예) 9번 버킷 2칸에 세 번째 키</span>', 'c4')
     ]) +
       '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기 (13칸 표)</div><div class="vz-d">키 100 → <code>100 % 13 = 9</code>, 키 113 → <code>113 % 13 = 9</code>. 다른 키가 9번에 겹침 = <b>충돌</b>, 100·113 은 <b>동의어</b>.</div></div>' +
       trap('<b>제곱법</b> = 곱해서 <b>가운데</b> 자리, <b>폴딩법</b> = 잘라서 <b>더함</b>. 제산법은 나머지.')),
@@ -925,28 +1284,28 @@
 
   /* 18. 클린 코드 · 리팩토링 */
   V['클린 코드 · 리팩토링'] = vz(
-    sec('클린 코드 원칙', row('c2', [
-      box(k('가독성'), '누구나 쉽게 읽게 (이름·들여쓰기)', 'c1'),
-      box(k('단순성'), '한 번에 한 가지 일', 'c1'),
-      box(k('의존성 배제'), '다른 모듈에 주는 영향 최소', 'c1'),
-      box(k('중복성 최소화'), '중복 코드 제거', 'c1'),
-      box(k('추상화'), '상위는 간략히, 자세한 건 하위에', 'c1')
+    tsec('클린 코드 원칙', row('c2', [
+      tb(TS.c1, k('가독성'), '누구나 쉽게 읽게 (이름·들여쓰기)', 'c1'),
+      tb(TS.c2, k('단순성'), '한 번에 한 가지 일', 'c1'),
+      tb(TS.c3, k('의존성 배제'), '다른 모듈에 주는 영향 최소', 'c1'),
+      tb(TS.c4, k('중복성 최소화'), '중복 코드 제거', 'c1'),
+      tb(TS.c5, k('추상화'), '상위는 간략히, 자세한 건 하위에', 'c1')
     ])),
-    sec('나쁜 코드', row('c2', [
-      box('스파게티 코드', '복잡하게 얽힘', 'bad'),
-      box('외계인 코드', '오래되어 유지보수 어려움', 'bad')
+    tsec('나쁜 코드', row('c2', [
+      tb(TS.bsp, '스파게티 코드', '복잡하게 얽힘', 'bad'),
+      tb(TS.bal, '외계인 코드', '오래되어 유지보수 어려움', 'bad')
     ])),
-    sec('고치는 방법', row('c3', [
-      box('<b>리팩토링</b>', '기능 유지, 내부 구조 개선', 'c1'),
-      box('<b>역공학</b>', '기존 코드 → 설계·명세 추출', 'c2'),
-      box('<b>재공학</b>', '유지보수성 향상', 'c3')
+    tsec('고치는 방법', row('c3', [
+      tb(TS.fr, '<b>리팩토링</b>', '기능 유지, 내부 구조 개선', 'c1'),
+      tb(TS.fv, '<b>역공학</b>', '기존 코드 → 설계·명세 추출', 'c2'),
+      tb(TS.fe, '<b>재공학</b>', '유지보수성 향상', 'c3')
     ]) + flow(['분석', '재구성', '역공학', '이식'], true)),
-    sec('재사용', vs(box('합성 중심', '블록 조립', 'c1'), box('생성 중심', '패턴 구성', 'c2'))),
-    sec('유지보수 종류', row('c2', [
-      box('수정', 'Corrective · 발견된 오류 수정', 'c1'),
-      box('적응', 'Adaptive · 환경 변화', 'c2'),
-      box('완전화', 'Perfective · 기능 추가·개선', 'c3'),
-      box('예방', 'Preventive · 앞으로 생길 문제 미리 대비', 'c4')
+    tsec('재사용', vs(tb(TS.ru1, '합성 중심', '블록 조립', 'c1'), tb(TS.ru2, '생성 중심', '패턴 구성', 'c2'))),
+    tsec('유지보수 종류', row('c2', [
+      tb(TS.m1, '수정', 'Corrective · 발견된 오류 수정', 'c1'),
+      tb(TS.m2, '적응', 'Adaptive · 환경 변화', 'c2'),
+      tb(TS.m3, '완전화', 'Perfective · 기능 추가·개선', 'c3'),
+      tb(TS.m4, '예방', 'Preventive · 앞으로 생길 문제 미리 대비', 'c4')
     ]))
   );
 
@@ -972,17 +1331,17 @@
 
   /* 20. 인터페이스 구현 기술 */
   V['인터페이스 구현 기술'] = vz(
-    sec('데이터 · 통신 방식', row('c2', [
-      box(k('JSON'), '속성-값 쌍, 경량 데이터 교환', 'c1'),
-      box(k('XML'), '태그 기반, HTML 단점 보완', 'c1'),
-      box(k('AJAX'), '비동기로 웹 페이지 일부만 갱신', 'c2'),
-      box(k('REST'), ['HTTP URI + 메서드로 자원 처리', 'GET · POST · PUT · DELETE'], 'c2')
+    tsec('데이터 · 통신 방식', row('c2', [
+      tb(TS.js, k('JSON'), '속성-값 쌍, 경량 데이터 교환', 'c1'),
+      tb(TS.xm, k('XML'), '태그 기반, HTML 단점 보완', 'c1'),
+      tb(TS.aj, k('AJAX'), '비동기로 웹 페이지 일부만 갱신', 'c2'),
+      tb(TS.rs, k('REST'), ['HTTP URI + 메서드로 자원 처리', 'GET · POST · PUT · DELETE'], 'c2')
     ])),
     sec(k('AJAX') + ': 페이지 일부만 갱신', ajFig() + cap('비동기로 웹 페이지 <b>일부만</b> 갱신, 나머지는 그대로')),
-    sec('웹 서비스', row('c3', [
-      box(k('SOAP'), 'XML 기반 메시지 프로토콜', 'c3'),
-      box('<b>WSDL</b>', '웹 서비스 명세', 'c3'),
-      box('<b>UDDI</b>', '웹 서비스 등록·검색', 'c3')
+    tsec('웹 서비스', row('c3', [
+      tb(TS.soap, k('SOAP'), 'XML 기반 메시지 프로토콜', 'c3'),
+      tb(TS.wsdl, '<b>WSDL</b>', '웹 서비스 명세', 'c3'),
+      tb(TS.uddi, '<b>UDDI</b>', '웹 서비스 등록·검색', 'c3')
     ])),
     sec('인터페이스 검증 도구', row('c2', [
       box('xUnit', 'Java(JUnit)·C++ 등 단위 테스트 프레임워크', 'c1'),

@@ -125,6 +125,306 @@
       '<ellipse cx="' + cx + '" cy="' + cy + '" rx="16" ry="5" class="vza2-bx2"/>';
   };
 
+  // ---- 칸 미니 그림 (ANIMVIS_TILES) — 칸 글자는 그대로, 위에 160×70 장면. 접두사 vza2-t- ----
+  var TK = [
+    'svg.vz-svg.vza2-anim.vza2-t{max-width:240px !important;margin:0 auto 2px}',
+    '.vza2-t-bxb{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2}',
+    '.vza2-t-bx4{fill:var(--c4-soft);stroke:var(--c4);stroke-width:2}',
+    '.vza2-t-e1{fill:var(--paper);stroke:var(--c1);stroke-width:2}',
+    '.vza2-t-l4{fill:none;stroke:var(--c4);stroke-width:2.5}',
+    '.vza2-t-lk{fill:none;stroke:var(--accent);stroke-width:1.5}',
+    '.vza2-t-cut{fill:var(--paper);stroke:none}',
+    '.vza2-t-pad{fill:var(--line)}',
+    '.vza2-anim .vza2-t-c4{fill:var(--c4)}',
+    '@keyframes vza2-t-a{0%,15%{opacity:0}22%,92%{opacity:1}100%{opacity:0}}',
+    '@keyframes vza2-t-b{0%,40%{opacity:0}47%,92%{opacity:1}100%{opacity:0}}',
+    '@keyframes vza2-t-c{0%,65%{opacity:0}72%,92%{opacity:1}100%{opacity:0}}',
+    '@keyframes vza2-t-p1{0%,8%{opacity:0}14%,44%{opacity:1}50%,100%{opacity:0}}',
+    '@keyframes vza2-t-p2{0%,50%{opacity:0}56%,92%{opacity:1}100%{opacity:0}}',
+    '@keyframes vza2-t-fo{0%,40%{opacity:1}48%,92%{opacity:.18}100%{opacity:1}}',
+    '@keyframes vza2-t-f2{0%,62%{opacity:1}70%,92%{opacity:.18}100%{opacity:1}}',
+    '@keyframes vza2-t-o{0%,40%{opacity:1}47%,92%{opacity:0}100%{opacity:1}}',
+    '@keyframes vza2-t-ff{0%,15%{opacity:0}22%,50%{opacity:1}58%,100%{opacity:0}}',
+    '@keyframes vza2-t-mv{0%{opacity:0;transform:translate(var(--dx),var(--dy))}8%,14%{opacity:1;transform:translate(var(--dx),var(--dy))}42%,94%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,0)}}',
+    '@keyframes vza2-t-m2{0%,46%{opacity:0;transform:translate(var(--dx),var(--dy))}52%{opacity:1;transform:translate(var(--dx),var(--dy))}80%,94%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,0)}}',
+    '@keyframes vza2-t-m3{0%{opacity:0;transform:translate(var(--dx),var(--dy))}6%,40%{opacity:1;transform:translate(var(--dx),var(--dy))}70%,94%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,0)}}',
+    '@keyframes vza2-t-fl{0%,30%,100%{opacity:.25}6%,22%{opacity:1}}',
+    '@keyframes vza2-t-rt{to{transform:rotate(360deg)}}',
+    '@keyframes vza2-t-gx{0%,10%{transform:scaleX(0)}45%,100%{transform:scaleX(1)}}',
+    '@keyframes vza2-t-g2{0%,40%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}',
+    '@keyframes vza2-t-pv{0%,25%{transform:rotate(0)}45%,92%{transform:rotate(90deg)}100%{transform:rotate(0)}}'
+  ];
+  var TAN = function (n, extra) { return AN(n, extra, '6s'); };
+  TK.push(TAN('vza2-t-a') + TAN('vza2-t-b') + TAN('vza2-t-c') + TAN('vza2-t-p1') + TAN('vza2-t-p2') +
+    TAN('vza2-t-fo', 'opacity:.18') + TAN('vza2-t-f2', 'opacity:.18') + TAN('vza2-t-o', 'opacity:0') + TAN('vza2-t-ff', 'opacity:0') +
+    TAN('vza2-t-mv') + TAN('vza2-t-m2') + TAN('vza2-t-m3') + TAN('vza2-t-fl') +
+    TAN('vza2-t-gx', 'transform-box:fill-box;transform-origin:left center') + TAN('vza2-t-g2', 'transform-box:fill-box;transform-origin:left center') +
+    TAN('vza2-t-pv', 'transform-box:view-box') + '.vza2-anim .vza2-t-rt{animation:vza2-t-rt 6s linear infinite;transform-box:view-box}');
+  TK.push('@media (max-width:560px){ .vz-row.c4:has(.vza2-t) > *{flex-basis:calc(50% - 8px)} }');
+  TK.push('@media (prefers-reduced-motion:reduce){ .vza2-anim, .vza2-anim * { animation:none !important } }');
+  var TSTY = '<style>' + A2 + TK.join('') + '</style>';
+  var tsec = function (cap, inner) { return sec(cap, TSTY + inner); };
+  var MS = function (label, inner) { return '<svg class="vz-svg vza2-anim vza2-t" viewBox="0 0 160 70" role="img" aria-label="' + label + '">' + inner + '</svg>'; };
+  var MB = function (svg, bx) { return bx.replace('<div class="vz-h">', svg + '<div class="vz-h">'); };
+  var GA = function (cls, inner, st) { return '<g class="' + cls + '"' + (st ? ' style="' + st + '"' : '') + '>' + inner + '</g>'; };
+  var MVG = function (cls, dx, dy, inner, extra) { return GA(cls, inner, '--dx:' + dx + 'px;--dy:' + dy + 'px' + (extra ? ';' + extra : '')); };
+  var XX = function (x, y, cls) { return P2('M' + (x - 5) + ' ' + (y - 5) + ' L' + (x + 5) + ' ' + (y + 5) + ' M' + (x + 5) + ' ' + (y - 5) + ' L' + (x - 5) + ' ' + (y + 5), 'vza2-lb' + (cls ? ' ' + cls : '')); };
+  var CK = function (x, y, cls) { return P2('M' + (x - 6) + ' ' + y + ' L' + (x - 2) + ' ' + (y + 5) + ' L' + (x + 7) + ' ' + (y - 6), 'vza2-ro' + (cls ? ' ' + cls : '')); };
+  var CEL = function (x, y, w, t, cls, h) { h = h || 16; return R2(x, y, w, h, cls || 'vza2-bx', 3) + (t ? T2(x + w / 2, y + Math.round(h / 2 + 4.5), t, 'vza2-s') : ''); };
+  var RY = [6, 26, 46];
+  var COL = function (x, w, vals, cls) { return vals.map(function (v, i) { return v == null ? '' : CEL(x, RY[i], w, v, cls); }).join(''); };
+  var LKN = function (x1, y1, x2, y2, cls) { return P2('M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, cls); };
+  var MT = function (x, y, c, r, cw, rh, body) { var t = ''; for (var i = 0; i < r; i++) for (var j = 0; j < c; j++) t += R2(x + cw * j, y + rh * i, cw, rh, i === 0 ? 'vza2-bxa' : (body || 'vza2-bx'), 0); return t; };
+  var AR = function (x1, x2, y, cls, hc) { return P2('M' + x1 + ' ' + y + ' H' + (x2 - 8), cls || 'vza2-lm') + AH(x2, y, 'r', hc || 'vza2-mu'); };
+  // 두 표 잇기 (조인): A 칸 x 8..44, B 칸 x 112..152
+  var JL = function (ia, ib, cls) { return LKN(44, RY[ia] + 8, 112, RY[ib] + 8, cls); };
+  var JA = function (v) { return COL(8, 36, v); };
+  var JB = function (v) { return COL(112, 40, v); };
+  // 벤 다이어그램: u 합, ua 합(겹친 곳 두 번), i 교, d 차
+  var VN = function (mode, la, lb) {
+    var A = '<circle cx="64" cy="35" r="26" class="', B = '<circle cx="96" cy="35" r="26" class="';
+    var lens = '<path d="M80 14.5 A26 26 0 0 1 80 55.5 A26 26 0 0 1 80 14.5 Z" class="';
+    var s = '';
+    if (mode === 'u' || mode === 'ua') s += GA('vza2-t-a', A + 'vza2-bxa"/>' + B + 'vza2-bxa"/>');
+    if (mode === 'ua') s += lens + 'vza2-bx2 vza2-t-b"/>';
+    if (mode === 'i') s += lens + 'vza2-bxa vza2-t-b"/>';
+    if (mode === 'd') s += A + 'vza2-bxa vza2-t-a"/>' + lens + 'vza2-t-cut vza2-t-b"/>';
+    s += A + 'vza2-lm"/>' + B + 'vza2-lm"/>';
+    return s + T2(50, 40, la, 'vza2-s vza2-b') + T2(110, 40, lb, 'vza2-s vza2-b');
+  };
+  // 값 넣기 시도 두 번 (p1 → p2): 왼쪽 칩 → 통과면 체크 + 화살표로 열에 들어감 / 거부면 X
+  // tries: [칩 글자, 통과?, 새 칸에 들어갈 글자, 맞는 기존 칸 번호]
+  var TRY = function (head, cells, tries, slot) {
+    var s = R2(98, 2, 58, 16, 'vza2-bxa', 0) + T2(127, 15, head, 'vza2-s vza2-b');
+    cells.forEach(function (c, i) { s += R2(98, 18 + 16 * i, 58, 16, 'vza2-bx', 0) + T2(127, 31 + 16 * i, c, 'vza2-s'); });
+    var sy = 18 + 16 * cells.length;
+    if (slot) s += R2(98, sy, 58, 16, 'vza2-bx vza2-dash', 0);
+    tries.forEach(function (t, i) {
+      var y = 6 + 34 * i, g = R2(4, y, 46, 22, t[0] ? 'vza2-bx2' : 'vza2-bx vza2-dash', 4) + (t[0] ? T2(27, y + 16, t[0], 'vza2-s vza2-b') : '');
+      g += t[1] ? CK(62, y + 11) + AR(72, 95, y + 11, 'vza2-la', 'vza2-ac') : XX(62, y + 11);
+      if (t[2]) g += R2(98, sy, 58, 16, 'vza2-bxo', 0) + T2(127, sy + 13, t[2], 'vza2-s vza2-b');
+      if (t[3] != null) g += R2(98, 18 + 16 * t[3], 58, 16, 'vza2-bxo', 0) + T2(127, 31 + 16 * t[3], cells[t[3]], 'vza2-s vza2-b');
+      s += GA('vza2-t-p' + (i + 1), g);
+    });
+    return s;
+  };
+  var LK = function (x, y) { return R2(x - 4, y, 8, 7, 'vza2-bxa', 1.5) + P2('M' + (x - 2.5) + ' ' + y + ' V' + (y - 2) + ' A2.5 2.5 0 0 1 ' + (x + 2.5) + ' ' + (y - 2) + ' V' + y, 'vza2-t-lk'); };
+  var CY2 = function (cx, cy, cls) {
+    cls = cls || 'vza2-bx2';
+    return '<path d="M' + (cx - 12) + ' ' + cy + ' V' + (cy + 18) + ' A12 4 0 0 0 ' + (cx + 12) + ' ' + (cy + 18) + ' V' + cy + '" class="' + cls + '"/>' +
+      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="12" ry="4" class="' + cls + '"/>';
+  };
+  var USR = C2(16, 24, 7, 'vza2-bx') + '<path d="M4 48 Q16 30 28 48 Z" class="vza2-bx"/>';
+  var SRV = function (x, y, cls) { return R2(x, y, 28, 28, cls || 'vza2-bx', 3) + P2('M' + (x + 6) + ' ' + (y + 9) + ' H' + (x + 22) + ' M' + (x + 6) + ' ' + (y + 18) + ' H' + (x + 22), 'vza2-lm'); };
+  var TL = {};
+
+  // 절차형 SQL 네 종류
+  TL.proc = MS('CALL 로 부르면 여러 작업을 차례로 처리', R2(2, 24, 46, 24, 'vza2-bx2', 5) + T2(25, 41, 'CALL', 'vza2-s vza2-b') + AR(50, 72, 36) +
+    [0, 1, 2].map(function (i) { return R2(76, 5 + 21 * i, 80, 18, 'vza2-bx', 3) + R2(76, 5 + 21 * i, 80, 18, 'vza2-bxa vza2-t-' + 'abc'.charAt(i), 3) + T2(116, 19 + 21 * i, '작업 ' + (i + 1), 'vza2-s'); }).join(''));
+  TL.func = MS('값을 넣으면 값 하나를 돌려줌', CEL(2, 24, 40, '가격', 'vza2-bx', 22) + AR(44, 62, 35) + R2(63, 16, 40, 38, 'vza2-bxa', 8) + T2(83, 40, '함수', 'vza2-s vza2-b') +
+    AR(105, 120, 35) + GA('vza2-t-b', R2(121, 24, 36, 22, 'vza2-bxo', 4) + T2(139, 40, '값', 'vza2-s vza2-b') + T2(139, 64, '하나', 'vza2-s vza2-b vza2-okf')));
+  TL.trig = MS('INSERT 이벤트가 일어나면 트리거가 자동으로 실행되어 다른 표를 고침', R2(2, 8, 54, 22, 'vza2-bx2', 4) + T2(29, 24, 'INSERT', 'vza2-s vza2-b') + T2(29, 50, '이벤트', 'vza2-s vza2-mu') + AR(58, 71, 19) +
+    R2(73, 6, 48, 26, 'vza2-bx', 3) + R2(73, 6, 48, 26, 'vza2-bxa vza2-t-a', 3) + T2(97, 24, '주문', 'vza2-s') +
+    GA('vza2-t-b', '<polygon points="140,4 130,22 138,22 133,36 150,15 142,15 147,4" class="vza2-ac"/>' + T2(140, 54, '자동', 'vza2-s vza2-b vza2-ac') + P2('M97 34 V38', 'vza2-la') + AH(97, 45, 'd', 'vza2-ac')) +
+    R2(73, 46, 48, 22, 'vza2-bx', 3) + R2(73, 46, 48, 22, 'vza2-bxa vza2-t-c', 3) + T2(97, 62, '재고', 'vza2-s'));
+  TL.evt = MS('시계가 돌며 정해진 주기마다 자동 실행', C2(24, 32, 20, 'vza2-bx') + '<path d="M24 32 V17" class="vza2-la vza2-t-rt" style="transform-origin:24px 32px"/>' + C2(24, 32, 3, 'vza2-ac') +
+    T2(104, 20, 'EVERY 1 DAY', 'vza2-s vza2-b vza2-ac') + P2('M54 40 H156', 'vza2-lm') +
+    [0, 1, 2, 3].map(function (d) { var x = 66 + 28 * d; return C2(x, 40, 5, 'vza2-ac vza2-t-fl').replace('/>', ' style="animation-delay:' + (1.5 * d) + 's"/>') + T2(x, 62, (d + 1) + '일', 'vza2-s vza2-mu'); }).join(''));
+  TL.plsql = MS('오류가 나면 EXCEPTION 부분으로 넘어가 처리', R2(4, 2, 108, 66, 'vza2-bx', 5) + P2('M12 13 H86 M12 25 H76', 'vza2-lm') + P2('M12 37 H82', 'vza2-lb') + C2(91, 37, 5, 'vza2-bd vza2-t-a') +
+    R2(9, 45, 98, 19, 'vza2-bx2', 4) + R2(9, 45, 98, 19, 'vza2-bxa vza2-t-b', 4) + T2(58, 59, 'EXCEPTION', 'vza2-s vza2-b') +
+    GA('vza2-t-b', P2('M97 37 Q150 42 116 55', 'vza2-la') + AH(110, 55, 'l', 'vza2-ac')));
+  TL.mysql = MS('오류가 나면 HANDLER 가 처리: CONTINUE 는 다음 줄로 계속, EXIT 는 블록 끝', P2('M8 10 H58 M8 34 H58 M8 46 H58', 'vza2-lm') + P2('M8 22 H58', 'vza2-lb') + AR(62, 83, 22, 'vza2-lb', 'vza2-bd') +
+    R2(85, 12, 72, 20, 'vza2-bxa', 4) + T2(121, 27, 'HANDLER', 'vza2-s vza2-b') +
+    GA('vza2-t-p1', P2('M100 32 Q92 42 68 35', 'vza2-la') + AH(60, 34, 'l', 'vza2-ac') + T2(36, 64, 'CONTINUE', 'vza2-s vza2-b vza2-ac')) +
+    GA('vza2-t-p2', P2('M140 32 V44', 'vza2-l2') + AH(140, 51, 'd', 'vza2-c2') + T2(140, 65, 'EXIT', 'vza2-s vza2-b vza2-c2')));
+
+  // SQL 분류
+  TL.ddl = MS('표의 틀을 만들고 열을 더함', GA('vza2-t-a', R2(20, 4, 88, 16, 'vza2-bxa', 0) + R2(20, 20, 88, 44, 'vza2-bx', 0) + P2('M64 4 V64', 'vza2-lm')) +
+    GA('vza2-t-b', R2(110, 4, 34, 60, 'vza2-bx2 vza2-dash', 0) + T2(127, 40, '+', 'vza2-b vza2-c2')));
+  var DMR = function (y, cls) { return R2(14, y, 132, 15, cls, 0) + P2('M58 ' + y + ' V' + (y + 15) + ' M102 ' + y + ' V' + (y + 15), 'vza2-lm'); };
+  TL.dml = MS('행의 값을 바꾸고, 지우고, 새 행을 넣음', DMR(2, 'vza2-bxa') + DMR(17, 'vza2-bx') + R2(58, 17, 44, 15, 'vza2-bxo vza2-t-a', 0) +
+    GA('vza2-t-fo', DMR(32, 'vza2-t-bxb')) + MVG('vza2-t-m3', -150, 0, DMR(47, 'vza2-bx2')));
+  TL.dcl = MS('DB 가 사용자에게 권한 열쇠를 줌', cyl(24, 20) + C2(136, 18, 9, 'vza2-bx') + '<path d="M120 52 Q136 26 152 52 Z" class="vza2-bx"/>' +
+    MVG('vza2-t-mv', -80, 0, C2(100, 40, 6, 'vza2-la') + P2('M106 40 H118 M114 40 V46 M118 40 V46', 'vza2-la')) + T2(70, 65, 'GRANT', 'vza2-s vza2-b vza2-ac'));
+  var DRA = T2(36, 14, 'DROP', 'vza2-s vza2-b vza2-bd'), DRB = R2(96, 18, 56, 32, 'vza2-bx', 4) + T2(124, 39, 'B', 'vza2-b') + P2('M94 34 H74', 'vza2-lm') + AH(66, 34, 'l', 'vza2-mu') + T2(80, 28, '참조', 'vza2-s vza2-mu');
+  TL.cas = MS('A 를 지우면 A 를 참조하는 B 까지 삭제', DRA + GA('vza2-t-fo', R2(8, 18, 56, 32, 'vza2-bx', 4) + T2(36, 39, 'A', 'vza2-b')) + GA('vza2-t-f2', DRB) + T2(80, 65, '둘 다 삭제', 'vza2-s vza2-b vza2-bd vza2-t-c'));
+  TL.res = MS('A 를 참조하는 B 가 있어 A 삭제를 거부', DRA + R2(8, 18, 56, 32, 'vza2-bx', 4) + T2(36, 39, 'A', 'vza2-b') + DRB + P2('M22 20 L50 48 M50 20 L22 48', 'vza2-lb vza2-t-b') + T2(36, 65, '거부', 'vza2-s vza2-b vza2-bd vza2-t-b'));
+  TL.alter = MS('표에 열이 하나 더 생김: 구조 변경', MT(20, 4, 3, 4, 30, 15) + GA('vza2-t-b', R2(112, 4, 30, 15, 'vza2-bx2', 0) + R2(112, 19, 30, 45, 'vza2-bx2 vza2-dash', 0) + T2(127, 46, '+', 'vza2-b vza2-c2')));
+  TL.upd = MS('칸 하나의 값이 1 에서 2 로 바뀜: 값 변경', MT(14, 4, 3, 4, 44, 15) + R2(58, 34, 44, 15, 'vza2-bxo vza2-t-b', 0) + T2(80, 46, '1', 'vza2-s vza2-b vza2-t-o') + T2(80, 46, '2', 'vza2-s vza2-b vza2-okf vza2-t-b'));
+
+  // SELECT 조건 · 집계 · 정렬
+  TL.agg = MS('여러 행의 값이 집계 함수로 하나가 됨', COL(10, 30, ['2', '3', '5']) + AR(44, 104, 34) + T2(72, 26, 'SUM', 'vza2-s vza2-b vza2-c2') + GA('vza2-t-b', R2(108, 23, 46, 22, 'vza2-bx2', 4) + T2(131, 39, '10', 'vza2-s vza2-b')));
+  TL.like = MS("LIKE '김%' 는 김으로 시작하는 행만 고름", R2(4, 24, 58, 22, 'vza2-bxa', 4) + T2(33, 40, "'김%'", 'vza2-s vza2-b') + COL(96, 56, ['김민', '이준', '김서']) +
+    GA('vza2-t-a', LKN(62, 35, 94, 14, 'vza2-la') + R2(96, 6, 56, 16, 'vza2-bxo', 3) + T2(124, 18, '김민', 'vza2-s vza2-b')) +
+    GA('vza2-t-b', LKN(62, 35, 94, 54, 'vza2-la') + R2(96, 46, 56, 16, 'vza2-bxo', 3) + T2(124, 58, '김서', 'vza2-s vza2-b')));
+  TL.ord = MS('막대가 작은 것부터 큰 순서로 자리를 바꿈: 오름차순', P2('M10 62 H150', 'vza2-lm') + T2(10, 14, 'ASC', 'vza2-s vza2-b vza2-ac', 'start') +
+    MVG('vza2-t-mv', 80, 0, R2(30, 48, 26, 14, 'vza2-bxa', 2)) + MVG('vza2-t-mv', -40, 0, R2(70, 34, 26, 28, 'vza2-bxa', 2)) + MVG('vza2-t-mv', -40, 0, R2(110, 18, 26, 44, 'vza2-bxa', 2)));
+  TL.set = MS('두 집합을 합치거나 겹친 부분만 고름', GA('vza2-t-p1', '<circle cx="64" cy="35" r="26" class="vza2-bxa"/><circle cx="96" cy="35" r="26" class="vza2-bxa"/>') +
+    '<path d="M80 14.5 A26 26 0 0 1 80 55.5 A26 26 0 0 1 80 14.5 Z" class="vza2-bx2 vza2-t-p2"/>' + '<circle cx="64" cy="35" r="26" class="vza2-lm"/><circle cx="96" cy="35" r="26" class="vza2-lm"/>');
+  TL.jEq = MS('두 표에서 값이 같은 행끼리 이음', JA(['1', '2', '3']) + JB(['2', '3', '4']) + JL(1, 0, 'vza2-la vza2-t-a') + JL(2, 1, 'vza2-la vza2-t-b') + T2(78, 18, '=', 'vza2-b vza2-ac'));
+
+  // 윈도우 함수
+  var L4 = function (x, w) { return [5, 20, 35, 50].map(function (y, i) { return R2(x, y, w, 13, i < 2 ? 'vza2-bxa' : 'vza2-bx2', 2); }).join(''); };
+  TL.grp = MS('네 행이 그룹마다 한 행으로 줄어듦', L4(6, 48) + AR(60, 82, 34) + GA('vza2-t-b', R2(90, 12, 62, 15, 'vza2-bxa', 2) + R2(90, 42, 62, 15, 'vza2-bx2', 2)));
+  TL.win = MS('네 행이 그대로 남고 행마다 순위가 붙음', L4(6, 48) + AR(60, 82, 34) + L4(88, 40) +
+    [5, 20, 35, 50].map(function (y, i) { return GA('vza2-i' + (20 + 10 * i), R2(132, y, 22, 13, 'vza2-bxo', 2) + T2(143, y + 11, String(i % 2 + 1), 'vza2-s vza2-b')); }).join(''));
+  TL.cum = MS('계단처럼 값이 쌓이는 누적 합계', P2('M12 62 H150', 'vza2-lm') +
+    [0, 1, 2, 3].map(function (i) { return GA('vza2-i' + (20 + 10 * i), R2(22 + 32 * i, 62 - 12 * (i + 1), 24, 12 * (i + 1), 'vza2-bxa', 2)); }).join(''));
+  TL.lag = MS('현재 행에서 LAG 는 앞 행, LEAD 는 뒤 행 값을 가져옴', [2, 15, 28, 41, 54].map(function (y) { return R2(50, y, 60, 12, 'vza2-bx', 2); }).join('') + R2(50, 28, 60, 12, 'vza2-bxa', 2) +
+    GA('vza2-t-p1', P2('M48 34 Q32 28 46 21', 'vza2-la') + AH(50, 21, 'r', 'vza2-ac') + T2(20, 30, 'LAG', 'vza2-s vza2-b vza2-ac')) +
+    GA('vza2-t-p2', P2('M112 34 Q128 40 114 47', 'vza2-l2') + AH(110, 47, 'l', 'vza2-c2') + T2(138, 65, 'LEAD', 'vza2-s vza2-b vza2-c2')));
+  TL.ntile = MS('여덟 행을 NTILE(4) 로 네 구간에 나눔', [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return R2(8 + 18 * i, 16, 16, 22, 'vza2-bx', 2) + GA('vza2-t-b', R2(8 + 18 * i, 16, 16, 22, ['vza2-bxa', 'vza2-bx2', 'vza2-bxo', 'vza2-t-bx4'][Math.floor(i / 2)], 2)); }).join('') +
+    GA('vza2-t-a', P2('M43 10 V44 M79 10 V44 M115 10 V44', 'vza2-lb vza2-dash')) + T2(80, 62, 'NTILE(4)', 'vza2-s vza2-b vza2-ac'));
+
+  // 제약조건
+  TL.pk = MS('기본키 열에 이미 있는 값 2 나 NULL 을 넣으면 거부', TRY('PK', ['1', '2'], [['2', 0], ['NULL', 0]], false));
+  TL.uq = MS('UNIQUE 열에 중복 값 2 는 거부, NULL 은 들어감', TRY('UNIQUE', ['1', '2'], [['2', 0], ['NULL', 1, 'NULL']], true));
+  TL.nn = MS('빈 값은 거부, 값을 안 주면 기본값이 들어감', TRY('열', ['10'], [['빈 값', 0], ['', 1, '기본값']], true));
+  TL.ck = MS('0~100 범위 조건: 80 은 들어가고 150 은 거부', TRY('0~100', ['50', '90'], [['80', 1, '80'], ['150', 0]], true));
+  TL.fk = MS('외래키 값 1 은 부모 키에 있어 통과, 9 는 없어서 거부', TRY('부모 키', ['1', '2'], [['1', 1, '', 0], ['9', 0]], false));
+  TL.chr = MS('고정 길이: 여덟 칸 중 남는 자리는 공백', [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return R2(8 + 18 * i, 12, 16, 24, 'vza2-bx', 2); }).join('') +
+    ['A', '0', '1'].map(function (c, i) { return T2(16 + 18 * i, 29, c, 'vza2-s vza2-b vza2-t-' + 'abc'.charAt(i)); }).join('') +
+    GA('vza2-t-c', [3, 4, 5, 6, 7].map(function (i) { return R2(10 + 18 * i, 14, 12, 20, 'vza2-t-pad', 2); }).join('') + T2(106, 56, '공백', 'vza2-s vza2-mu')));
+  TL.vch = MS('가변 길이: 글자 수만큼만 칸을 씀', R2(6, 10, 58, 28, 'vza2-ra vza2-t-gx', 4) +
+    ['홍', '길', '동'].map(function (c, i) { return GA('vza2-t-' + 'abc'.charAt(i), R2(8 + 18 * i, 12, 16, 24, 'vza2-bx2', 2) + T2(16 + 18 * i, 29, c, 'vza2-s vza2-b')); }).join(''));
+
+  // ACID
+  TL.atom = MS('세 단계가 모두 되면 Commit, 중간에 실패하면 모두 되돌려 Rollback', [0, 1, 2].map(function (i) { var x = 4 + 24 * i; return R2(x, 6, 22, 20, 'vza2-bx', 3) + R2(x, 6, 22, 20, 'vza2-bxo vza2-t-' + 'abc'.charAt(i), 3) + R2(x, 40, 22, 20, 'vza2-bx', 3) + (i < 2 ? R2(x, 40, 22, 20, 'vza2-bxo vza2-t-ff', 3) : XX(x + 11, 50, 'vza2-t-b')); }).join('') +
+    CK(84, 16, 'vza2-t-c') + T2(96, 21, 'Commit', 'vza2-s vza2-okf', 'start') + XX(84, 50, 'vza2-t-b') + T2(96, 55, 'Rollback', 'vza2-s vza2-bd', 'start'));
+  TL.cons = MS('A 에서 B 로 50 을 옮겨도 합계 100 은 그대로', R2(6, 6, 54, 34, 'vza2-bx', 4) + R2(100, 6, 54, 34, 'vza2-bx', 4) + T2(14, 18, 'A', 'vza2-s vza2-mu', 'start') + T2(108, 18, 'B', 'vza2-s vza2-mu', 'start') +
+    T2(36, 34, '100', 'vza2-b vza2-t-o') + T2(36, 34, '50', 'vza2-b vza2-t-b') + T2(130, 34, '0', 'vza2-b vza2-t-o') + T2(130, 34, '50', 'vza2-b vza2-t-b') +
+    AR(62, 98, 23, 'vza2-la', 'vza2-ac') + T2(80, 62, '합 100 그대로', 'vza2-s vza2-b vza2-okf'));
+  TL.iso = MS('T1 실행 중에는 T2 가 끼어들지 못함', R2(30, 6, 124, 22, 'vza2-bxa', 4) + T2(14, 22, 'T1', 'vza2-s vza2-b') + R2(30, 44, 124, 22, 'vza2-bx2', 4) + T2(14, 60, 'T2', 'vza2-s vza2-b') +
+    P2('M30 36 H154', 'vza2-lb') + MVG('vza2-t-mv', 0, 14, C2(92, 41, 4, 'vza2-c2')) + XX(108, 41, 'vza2-t-b'));
+  TL.dur = MS('Commit 된 결과는 저장되어 장애가 나도 남음', R2(2, 24, 54, 22, 'vza2-bxo', 4) + T2(29, 40, 'Commit', 'vza2-s') + AR(58, 104, 35) + MVG('vza2-t-mv', -56, 0, C2(118, 35, 4, 'vza2-okf')) +
+    cyl(128, 22) + GA('vza2-t-b', XX(80, 18) + T2(80, 64, '장애', 'vza2-s vza2-b vza2-bd')) + CK(146, 62, 'vza2-t-c'));
+
+  // 로킹 단위 · 회복
+  var G6 = function () { var t = ''; for (var r = 0; r < 2; r++) for (var c = 0; c < 3; c++) t += R2(24 + 30 * c, 18 + 22 * r, 28, 20, 'vza2-bx', 2); return t; };
+  TL.lkBig = MS('큰 단위: 표 전체에 잠금 하나, 다른 트랜잭션은 기다림', G6() + R2(20, 14, 96, 50, 'vza2-ra', 6) + LK(68, 4) + MVG('vza2-t-mv', -12, 0, C2(38, 28, 5, 'vza2-ac')) +
+    C2(138, 40, 5, 'vza2-c2') + P2('M131 40 H120', 'vza2-lm vza2-dash') + T2(138, 62, '대기', 'vza2-s vza2-b vza2-bd vza2-t-b'));
+  TL.lkSmall = MS('작은 단위: 칸마다 잠금, 두 트랜잭션이 다른 칸을 동시에', G6() + GA('vza2-t-a', [0, 1, 2, 3, 4, 5].map(function (i) { return LK(46 + 30 * (i % 3), 21 + 22 * Math.floor(i / 3)); }).join('')) +
+    MVG('vza2-t-mv', -16, 0, C2(36, 30, 5, 'vza2-ac')) + MVG('vza2-t-mv', 40, 0, C2(96, 52, 5, 'vza2-c2')));
+  TL.cp = MS('장애가 나면 검사점 이후만 회복', P2('M6 40 H154', 'vza2-lm') + R2(62, 34, 78, 12, 'vza2-bxa vza2-t-g2', 2) + P2('M60 40 V10', 'vza2-t-l4') + '<polygon points="60,10 76,15 60,20" class="vza2-t-c4"/>' +
+    T2(60, 60, '검사점', 'vza2-s vza2-b vza2-t-c4') + GA('vza2-t-a', XX(142, 40) + T2(142, 60, '장애', 'vza2-s vza2-b vza2-bd')) + T2(104, 26, '이후만', 'vza2-s vza2-b vza2-ac vza2-t-c'));
+  TL.shd = MS('현재 페이지 테이블이 장애로 망가지면 그림자 페이지 테이블로 복구', T2(39, 12, '현재', 'vza2-s vza2-b') + T2(121, 12, '그림자', 'vza2-s vza2-b vza2-c2') +
+    [0, 1, 2].map(function (i) { return R2(8, 14 + 14 * i, 62, 14, 'vza2-bx', 0) + R2(90, 14 + 14 * i, 62, 14, 'vza2-bx2', 0); }).join('') + R2(8, 28, 62, 14, 'vza2-t-bxb vza2-t-a', 0) +
+    XX(39, 63, 'vza2-t-b') + GA('vza2-t-c', R2(88, 12, 66, 46, 'vza2-ro', 4) + P2('M86 64 H58', 'vza2-la') + AH(50, 64, 'l', 'vza2-ac')));
+
+  // 조인 종류
+  TL.jNat = MS('이름 같은 열끼리 잇고 같은 열은 한 번만 남김', COL(8, 24, ['', '', ''], 'vza2-bx2') + COL(32, 26, ['1', '2', '3'], 'vza2-bxa') +
+    LKN(58, 34, 102, 14, 'vza2-la vza2-t-a') + LKN(58, 54, 102, 34, 'vza2-la vza2-t-a') + GA('vza2-t-f2', COL(102, 26, ['2', '3', '4'], 'vza2-bxa')) + COL(128, 24, ['', '', ''], 'vza2-bx2'));
+  TL.jTh = MS('같음이 아닌 비교 조건 (A 가 B 보다 작음) 으로 이음', JA(['1', '2', '3']) + JB(['2', '3', null]) + JL(0, 0, 'vza2-l2 vza2-t-a') + JL(0, 1, 'vza2-l2 vza2-t-b') + JL(1, 1, 'vza2-l2 vza2-t-c') + T2(78, 60, '&lt;', 'vza2-b vza2-c2'));
+  TL.jOut = MS('짝 없는 행 1 도 남기고 빈 쪽은 NULL', JA(['1', '2', '3']) + JB([null, '2', '3']) + JL(1, 1, 'vza2-la vza2-t-a') + JL(2, 2, 'vza2-la vza2-t-a') +
+    GA('vza2-t-b', LKN(44, 14, 112, 14, 'vza2-lb vza2-dash') + R2(112, 6, 40, 16, 'vza2-t-bxb', 3) + T2(132, 18, 'NULL', 'vza2-s vza2-bd')));
+  TL.jCr = MS('조건 없이 모든 짝: 2 행 × 3 행 = 6 줄', CEL(8, 14, 36, '1') + CEL(8, 38, 36, '2') + JB(['a', 'b', 'c']) +
+    GA('vza2-t-a', LKN(44, 22, 112, 14, 'vza2-la') + LKN(44, 22, 112, 34, 'vza2-la')) + GA('vza2-t-b', LKN(44, 22, 112, 54, 'vza2-la') + LKN(44, 46, 112, 14, 'vza2-la')) +
+    GA('vza2-t-c', LKN(44, 46, 112, 34, 'vza2-la') + LKN(44, 46, 112, 54, 'vza2-la')));
+  TL.jSelf = MS('같은 사원 표를 별칭 두 개로 놓고 사원을 관리자와 이음', JA(['민', '준', '서']) + GA('vza2-t-a', COL(112, 40, ['민', '준', '서'], 'vza2-bx vza2-dash')) +
+    JL(1, 0, 'vza2-l2 vza2-t-b') + JL(2, 0, 'vza2-l2 vza2-t-c'));
+  // 서브쿼리
+  var SQO = function (op) { return R2(6, 22, 40, 26, 'vza2-bxa', 4) + T2(26, 40, op, 'vza2-s vza2-b') + R2(104, 4, 52, 62, 'vza2-bx2 vza2-dash', 6); };
+  TL.sq1 = MS('서브쿼리 결과 한 행이 = 비교로 들어감', SQO('=') + MVG('vza2-t-mv', 56, 0, R2(54, 25, 40, 20, 'vza2-bx2', 4) + T2(74, 40, '80', 'vza2-s vza2-b')));
+  TL.sqN = MS('서브쿼리 결과 여러 행이 IN 으로 들어감', SQO('IN') + ['70', '80', '90'].map(function (v, i) { return MVG('vza2-t-mv', 56, 0, R2(54, 8 + 20 * i, 40, 16, 'vza2-bx2', 4) + T2(74, 21 + 20 * i, v, 'vza2-s vza2-b'), 'animation-delay:' + (0.3 * i).toFixed(1) + 's'); }).join(''));
+  var NL3 = function (rx, lx, lab) { return R2(rx, 29, 152 - rx, 14, 'vza2-bxa vza2-t-gx', 3) + P2('M8 36 H152', 'vza2-lm') + C2(40, 36, 5, 'vza2-c2') + C2(72, 36, 5, 'vza2-c2') + C2(104, 36, 5, 'vza2-c2') + T2(lx, 60, lab, 'vza2-s vza2-b vza2-ac') + P2('M' + lx + ' 43 V48', 'vza2-la'); };
+  TL.gtAll = MS('세 값 중 최댓값보다 큰 쪽', NL3(108, 104, '최댓값'));
+  TL.gtAny = MS('세 값 중 최솟값보다 큰 쪽', NL3(44, 40, '최솟값'));
+  TL.exi = MS('서브쿼리 결과가 한 행이라도 있으면 참', R2(14, 8, 84, 54, 'vza2-bx2 vza2-dash', 5) + R2(22, 18, 68, 14, 'vza2-bx vza2-t-a', 2) + CK(124, 32, 'vza2-t-b') + T2(124, 58, '참', 'vza2-s vza2-b vza2-okf vza2-t-b'));
+
+  // 관계대수
+  TL.sig = MS('조건에 맞는 행만 고름', MT(20, 4, 3, 4, 40, 15) + GA('vza2-t-a', R2(20, 19, 120, 15, 'vza2-bxo', 0) + R2(20, 49, 120, 15, 'vza2-bxo', 0)) + P2('M144 26 H154 M144 56 H154', 'vza2-ro vza2-t-a'));
+  TL.pi = MS('필요한 열만 고름', MT(20, 4, 3, 4, 40, 15) + R2(60, 4, 40, 60, 'vza2-bx2 vza2-t-a', 0) + P2('M80 66 V69', 'vza2-l2'));
+  TL.njoin = MS('공통 속성 열을 맞대어 두 표를 붙임', COL(34, 30, ['', '', ''], 'vza2-bx') + COL(64, 30, ['', '', ''], 'vza2-bxa') +
+    MVG('vza2-t-mv', 44, 0, COL(64, 30, ['', '', ''], 'vza2-bxa') + COL(94, 30, ['', '', ''], 'vza2-bx2')));
+  TL.div = MS('국어와 수학을 둘 다 가진 학번 1, 3 만 남음', [['1', ['국', '수'], 1], ['2', ['국'], 0], ['3', ['국', '수', '영'], 1]].map(function (r, i) {
+    var y = 6 + 22 * i;
+    return T2(10, y + 14, r[0], 'vza2-s vza2-b') + r[1].map(function (c, j) { return R2(22 + 20 * j, y, 18, 18, 'vza2-bx2', 3) + T2(31 + 20 * j, y + 14, c, 'vza2-s'); }).join('') +
+      (r[2] ? CK(96, y + 9, 'vza2-t-b') : XX(96, y + 9, 'vza2-t-b'));
+  }).join('') + T2(116, 41, '÷', 'vza2-b vza2-ac') + R2(126, 20, 30, 32, 'vza2-bxa', 4) + T2(141, 34, '국', 'vza2-s') + T2(141, 48, '수', 'vza2-s'));
+  var PPL = [24, 60, 96, 132].map(function (x) { return C2(x, 28, 11, 'vza2-bx'); }).join('');
+  TL.forall = MS('네 명 모두가 조건을 만족', PPL + [24, 60, 96, 132].map(function (x, i) { return CK(x, 28, 'vza2-i' + (20 + 10 * i)); }).join('') + T2(80, 62, '모두', 'vza2-s vza2-b vza2-ac vza2-i50'));
+  TL.exist = MS('한 명이라도 조건을 만족하면 됨', PPL + C2(96, 28, 11, 'vza2-bxo vza2-t-a') + CK(96, 28, 'vza2-t-a') + T2(80, 62, '하나라도', 'vza2-s vza2-b vza2-c2 vza2-t-b'));
+
+  // DB 설계 단계
+  TL.dCon = MS('개체 사각형과 관계 마름모로 그린 E-R', R2(6, 22, 40, 26, 'vza2-t-e1', 0) + P2('M46 35 H58', 'vza2-lm') + '<path d="M80 18 L102 35 L80 52 L58 35 Z" class="vza2-bxa vza2-t-a"/>' +
+    GA('vza2-t-b', P2('M102 35 H114', 'vza2-lm') + R2(114, 22, 40, 26, 'vza2-t-e1', 0)));
+  TL.dLog = MS('정규화: 표 하나를 둘로 나누고 외래키로 이음', MT(8, 10, 2, 3, 32, 14) + MVG('vza2-t-m3', -16, 0, MT(88, 10, 2, 3, 32, 14)) +
+    GA('vza2-t-c', P2('M40 54 V62 H112 V60', 'vza2-la') + AH(112, 53, 'u', 'vza2-ac')));
+  TL.dPhy = MS('인덱스를 따라 디스크의 저장 위치로 바로 감', C2(30, 14, 6, 'vza2-bxa') + C2(14, 40, 5, 'vza2-bx') + C2(46, 40, 5, 'vza2-bxa') + P2('M26 19 L16 35 M34 19 L44 35', 'vza2-lm') +
+    P2('M52 40 H100', 'vza2-la vza2-dash') + cyl(124, 22) + MVG('vza2-t-mv', -64, 0, C2(116, 40, 4, 'vza2-ac')) + T2(30, 64, '인덱스', 'vza2-s vza2-mu'));
+  // E-R → 관계형
+  TL.eT = MS('개체 하나가 테이블 하나가 됨', R2(8, 20, 48, 30, 'vza2-t-e1', 0) + T2(32, 40, '개체', 'vza2-s') + AR(60, 90, 35) + GA('vza2-t-b', MT(96, 12, 3, 3, 20, 15)));
+  TL.e1N = MS('1:N 이면 N 쪽 표에 외래키 열이 생겨 1 쪽을 가리킴', MT(8, 12, 2, 3, 22, 15) + MT(92, 12, 2, 3, 22, 15) + GA('vza2-t-b', R2(136, 12, 22, 45, 'vza2-bx2', 0)) +
+    GA('vza2-t-c', P2('M147 10 V5 H30 V6', 'vza2-l2') + AH(30, 12, 'd', 'vza2-c2')) + T2(30, 66, '1', 'vza2-b vza2-ac') + T2(114, 66, 'N', 'vza2-b vza2-ac'));
+  TL.eNM = MS('N:M 이면 가운데 교차 테이블이 양쪽 키를 가짐', R2(4, 18, 36, 34, 'vza2-bx', 3) + R2(120, 18, 36, 34, 'vza2-bx', 3) + T2(22, 64, 'N', 'vza2-b vza2-ac') + T2(138, 64, 'M', 'vza2-b vza2-ac') +
+    GA('vza2-t-b', R2(60, 18, 20, 34, 'vza2-bxa', 0) + R2(80, 18, 20, 34, 'vza2-bxa', 0)) +
+    GA('vza2-t-c', P2('M58 35 H50', 'vza2-la') + AH(42, 35, 'l', 'vza2-ac') + P2('M102 35 H110', 'vza2-la') + AH(118, 35, 'r', 'vza2-ac')));
+  // 함수적 종속
+  var FKB = CEL(6, 8, 36, 'A', 'vza2-bxa', 22) + CEL(6, 40, 36, 'B', 'vza2-bxa', 22);
+  TL.fdFull = MS('키 A 와 B 둘 다 있어야 C 가 정해짐', FKB + CEL(116, 24, 38, 'C', 'vza2-bxo', 22) + LKN(42, 19, 108, 33, 'vza2-la vza2-t-a') + LKN(42, 51, 108, 37, 'vza2-la vza2-t-b') + AH(116, 35, 'r', 'vza2-ac'));
+  TL.fdPart = MS('키 일부 A 만으로 D 가 정해짐', FKB + CEL(116, 24, 38, 'D', 'vza2-t-bxb', 22) + LKN(42, 19, 108, 33, 'vza2-lb vza2-t-a') + AH(116, 35, 'r', 'vza2-bd'));
+  TL.fdTr = MS('X 가 Y 를, Y 가 Z 를 정하면 X 가 Z 를 정함', CEL(4, 30, 34, 'X', 'vza2-bxa', 22) + CEL(63, 30, 34, 'Y', 'vza2-bx', 22) + CEL(122, 30, 34, 'Z', 'vza2-bx', 22) +
+    GA('vza2-t-a', AR(40, 61, 41, 'vza2-la', 'vza2-ac')) + GA('vza2-t-b', AR(99, 120, 41, 'vza2-la', 'vza2-ac')) +
+    GA('vza2-t-c', P2('M21 28 Q80 0 136 26', 'vza2-t-l4 vza2-dash') + AH(139, 29, 'd', 'vza2-t-c4')));
+
+  // 분산 DB 투명성
+  var SYS = R2(64, 6, 92, 58, 'vza2-lm vza2-dash', 8) + CY2(84, 24) + CY2(110, 24) + CY2(136, 24);
+  var UA = USR + AR(32, 60, 34, 'vza2-la', 'vza2-ac');
+  TL.tLoc = MS('이름만으로 요청하면 어느 사이트인지 몰라도 찾아감', UA + SYS + MVG('vza2-t-mv', -70, -2, C2(136, 36, 5, 'vza2-ac')));
+  TL.tRep = MS('같은 데이터가 세 곳에 복제돼도 하나처럼', UA + SYS + [84, 110, 136].map(function (x, i) { return R2(x - 6, 30, 12, 8, 'vza2-bxa vza2-t-' + 'abc'.charAt(i), 1); }).join(''));
+  TL.tCon = MS('두 트랜잭션이 동시에 들어와도 결과는 일관', USR + AR(32, 60, 28, 'vza2-la', 'vza2-ac') + AR(32, 60, 42, 'vza2-l2', 'vza2-c2') + SYS +
+    MVG('vza2-t-mv', -44, 0, C2(100, 28, 4, 'vza2-ac')) + MVG('vza2-t-mv', -44, 0, C2(100, 42, 4, 'vza2-c2'), 'animation-delay:.3s') + CK(110, 56, 'vza2-t-c'));
+  TL.tFail = MS('한 사이트가 고장 나도 다른 사이트로 처리', UA + SYS + XX(84, 34, 'vza2-t-a') + MVG('vza2-t-m2', -40, 0, C2(110, 36, 5, 'vza2-ac')) + CK(110, 56, 'vza2-t-c'));
+  TL.tFrag = MS('한 테이블이 세 조각으로 나뉘어 각 사이트에 저장', UA + SYS + [['vza2-bxa', 76, 10], ['vza2-bx2', 102, 0], ['vza2-bxo', 128, -10]].map(function (p) { return MVG('vza2-t-mv', p[2], -18, R2(p[1], 30, 16, 8, p[0], 1)); }).join(''));
+  TL.tMig = MS('데이터가 다른 사이트로 옮겨져도 응용은 그대로', UA + SYS + MVG('vza2-t-m3', -52, 0, R2(130, 30, 12, 8, 'vza2-bxa', 1)) + CK(46, 48));
+  // OLAP
+  var SB = [[14, 18], [28, 26], [42, 14], [56, 22]];
+  TL.rollup = MS('작은 막대 넷이 큰 막대 하나로 요약', P2('M8 62 H152', 'vza2-lm') + GA('vza2-t-fo', SB.map(function (b) { return R2(b[0], 62 - b[1], 12, b[1], 'vza2-bxa', 1); }).join('')) +
+    AR(76, 98, 40) + R2(104, 12, 40, 50, 'vza2-bxa vza2-t-b', 2));
+  TL.drill = MS('큰 막대 하나가 작은 막대 넷으로 상세화', P2('M8 62 H152', 'vza2-lm') + R2(14, 12, 40, 50, 'vza2-bx2 vza2-t-fo', 2) + AR(62, 84, 40) +
+    SB.map(function (b, i) { return R2(b[0] + 82, 62 - b[1], 12, b[1], 'vza2-bx2 vza2-t-' + 'abcc'.charAt(i), 1); }).join(''));
+  TL.slice = MS('데이터 큐브에서 한 조각을 잘라 냄', '<path d="M60 24 L76 12 L116 12 L100 24 Z" class="vza2-bx"/><path d="M100 24 L116 12 L116 48 L100 60 Z" class="vza2-bx"/>' + R2(60, 24, 40, 36, 'vza2-bx', 0) +
+    P2('M73 24 V60 M87 24 V60', 'vza2-lm') + R2(60, 24, 13, 36, 'vza2-lm vza2-dash', 0) + MVG('vza2-t-m3', 46, 0, R2(14, 24, 13, 36, 'vza2-bx2', 0) + '<path d="M14 24 L30 12 L43 12 L27 24 Z" class="vza2-bx2"/>'));
+  TL.pivot = MS('행 축과 열 축을 돌려 바꿈', '<g class="vza2-t-pv" style="transform-origin:72px 35px">' + R2(44, 7, 56, 14, 'vza2-bxa', 0) + R2(44, 21, 14, 42, 'vza2-bx2', 0) + R2(58, 21, 42, 42, 'vza2-bx', 0) + P2('M72 21 V63 M86 21 V63 M58 35 H100 M58 49 H100', 'vza2-lm') + '</g>' +
+    P2('M118 14 Q142 35 120 56', 'vza2-la') + AH(114, 56, 'l', 'vza2-ac'));
+
+  // 이중화 · 백업
+  var SRA = SRV(100, 4) + SRV(100, 38) + P2('M34 34 L96 18 M34 34 L96 52', 'vza2-lm') + USR;
+  TL.actStb = MS('평소엔 한 서버만 서비스, 장애 시 대기 서버가 이어받음', SRA + R2(100, 4, 28, 28, 'vza2-ro', 3) + T2(146, 22, '활동', 'vza2-s vza2-b') + T2(146, 56, '대기', 'vza2-s vza2-mu') +
+    GA('vza2-t-p1', MVG('vza2-t-mv', -52, 15, C2(90, 20, 4, 'vza2-ac'))) +
+    GA('vza2-t-p2', XX(114, 18) + MVG('vza2-t-m2', -52, -15, C2(90, 50, 4, 'vza2-ac')) + R2(100, 38, 28, 28, 'vza2-ro', 3)));
+  TL.actAct = MS('두 서버가 함께 서비스', SRA + R2(100, 4, 28, 28, 'vza2-ro', 3) + R2(100, 38, 28, 28, 'vza2-ro', 3) + T2(146, 22, '활동', 'vza2-s vza2-b') + T2(146, 56, '활동', 'vza2-s vza2-b') +
+    MVG('vza2-t-mv', -52, 15, C2(90, 20, 4, 'vza2-ac')) + MVG('vza2-t-mv', -52, -15, C2(90, 50, 4, 'vza2-c2'), 'animation-delay:.4s'));
+  var BKT = R2(120, 22, 36, 26, 'vza2-t-bx4', 4) + AR(98, 118, 35, 'vza2-l2', 'vza2-c2') + MVG('vza2-t-m3', -18, 0, R2(124, 31, 12, 8, 'vza2-bx2', 1));
+  TL.hot = MS('사용자가 쓰는 중에도 백업 사본을 만듦', USR + AR(32, 62, 34, 'vza2-la', 'vza2-ac') + [0, 1].map(function (i) { return C2(40 + 12 * i, 34, 3, 'vza2-ac vza2-t-fl').replace('/>', ' style="animation-delay:' + (0.75 * i) + 's"/>'); }).join('') + cyl(80, 20) + BKT);
+  TL.cold = MS('DB 를 멈춘 뒤 백업 사본을 만듦', USR + P2('M32 34 H62', 'vza2-lm vza2-dash') + XX(47, 34) + cyl(80, 20) + R2(74, 28, 4, 12, 'vza2-bxa', 1) + R2(82, 28, 4, 12, 'vza2-bxa', 1) + BKT);
+
+  // 무결성
+  TL.iEnt = MS('기본키에 NULL 이나 있는 값 P01 을 넣으면 거부', TRY('PK', ['P01'], [['NULL', 0], ['P01', 0]], false));
+  TL.iRef = MS('외래키 P01 은 상품 표에 있어 통과, P99 는 없어 거부', TRY('상품', ['P01', 'P02'], [['P01', 1, '', 0], ['P99', 0]], false));
+  TL.iDom = MS('1~5 범위: 5 는 통과, 6 은 거부', TRY('1~5', ['3'], [['5', 1, '5'], ['6', 0]], true));
+  TL.iUsr = MS('업무 규칙 수량 재고 이하: 재고 3 에 2 는 통과, 5 는 거부', TRY('재고', ['3'], [['2', 1], ['5', 0]], false));
+  TL.iNul = MS('이름에 값은 통과, 빈 값은 거부', TRY('이름', ['홍'], [['김', 1, '김'], ['빈 값', 0]], true));
+  TL.iUnq = MS('이메일 a@x 가 이미 있어 거부, b@x 는 통과', TRY('이메일', ['a@x'], [['a@x', 0], ['b@x', 1, 'b@x']], true));
+  TL.iKey = MS('표에는 행을 구별하는 키 열이 꼭 있음', MT(46, 12, 3, 4, 36, 14) + R2(46, 12, 36, 56, 'vza2-ra vza2-t-a', 0) +
+    GA('vza2-t-a', C2(14, 34, 6, 'vza2-la') + P2('M20 34 H38 M32 34 V40 M37 34 V40', 'vza2-la')));
+
+  // 반정규화 기법
+  var T23 = function (x, cls) { return MT(x, 12, 2, 3, 18, 14, cls); };
+  TL.dMerge = MS('두 테이블을 하나로 합침', T23(40) + MVG('vza2-t-mv', 30, 0, T23(76, 'vza2-bx2')));
+  TL.dAdd = MS('원래 테이블 옆에 통계 테이블을 더함', MT(8, 10, 3, 4, 18, 13) + GA('vza2-t-a', AR(66, 92, 36)) +
+    GA('vza2-t-b', R2(98, 10, 56, 16, 'vza2-bx2', 0) + T2(126, 23, '통계', 'vza2-s vza2-b') + R2(98, 26, 56, 26, 'vza2-bx', 0)));
+  TL.dCol = MS('다른 테이블의 칼럼을 복사해 넣어 조인을 줄임', T23(10) + R2(46, 12, 18, 42, 'vza2-bx vza2-dash', 0) + T23(106, 'vza2-bx2') + R2(124, 26, 18, 28, 'vza2-t-bx4', 0) +
+    MVG('vza2-t-m3', 78, 0, R2(46, 26, 18, 28, 'vza2-t-bx4', 0)));
+  TL.dRel = MS('A 와 C 사이에 바로 가는 관계를 더함', CEL(4, 38, 34, 'A', 'vza2-bx', 22) + CEL(63, 38, 34, 'B', 'vza2-bx', 22) + CEL(122, 38, 34, 'C', 'vza2-bx', 22) +
+    P2('M38 49 H63 M97 49 H122', 'vza2-lm') + GA('vza2-t-b', P2('M21 36 Q80 2 139 36', 'vza2-la')));
+
+  // 옵티마이저
+  TL.rbo = MS('정해진 우선순위 1 번 규칙으로 실행 계획을 고름', [0, 1, 2].map(function (i) { return R2(8, RY[i], 82, 16, 'vza2-bx', 3) + T2(18, RY[i] + 13, String(i + 1), 'vza2-s vza2-b') + P2('M30 ' + (RY[i] + 8) + ' H82', 'vza2-lm'); }).join('') +
+    R2(8, 6, 82, 16, 'vza2-ra vza2-t-a', 3) + GA('vza2-t-b', AR(92, 108, 14, 'vza2-la', 'vza2-ac')) + R2(112, 4, 44, 22, 'vza2-bxa', 4) + T2(134, 20, '계획', 'vza2-s vza2-b'));
+  TL.cbo = MS('비용 막대 중 가장 짧은 실행 계획을 고름', [70, 40, 56].map(function (w, i) { return R2(8, RY[i], w, 16, i === 1 ? 'vza2-bxo vza2-t-gx' : 'vza2-bx2 vza2-t-gx', 3); }).join('') +
+    GA('vza2-t-b', R2(6, 24, 44, 20, 'vza2-ro', 4) + AR(54, 108, 34, 'vza2-la', 'vza2-ac')) + R2(112, 23, 44, 22, 'vza2-bxa', 4) + T2(134, 39, '계획', 'vza2-s vza2-b'));
+
   // ---- 1. 절차형 SQL ----
   // 커서: 단계 강조가 DECLARE → OPEN → FETCH → CLOSE 로 이동, FETCH 동안 화살표가 결과 행을 한 행씩 내려감
   var curCss =
@@ -150,11 +450,11 @@
   })();
   V['절차형 SQL (프로시저 · 트리거 · 함수)'] = vz([
     sec('절차형 SQL = SQL + 절차 기능, DBMS 안에서 실행', pills(['<b>+</b> 변수·조건·반복', 'Oracle PL/SQL', 'SQL Server T-SQL', '서버 안 실행 → 네트워크 왕복 ↓'])),
-    sec('네 종류: 어떻게 실행되나', row(2, [
-      box(k('프로시저'), '<b>CALL / EXECUTE</b> 로 호출<br>일련의 작업 처리<br>반환값 없어도 됨<br>OUT 매개변수 → 여러 값', 'c1'),
-      box(k('사용자 정의 함수'), 'SQL 문 안에서 호출<br><code>SELECT 세금(가격)</code><br><b>RETURN 값 하나 반환</b><br>조회·계산용 (DML 변경 X)', 'c2'),
-      box(k('트리거'), 'INSERT·UPDATE·DELETE<br><b>이벤트 → 자동 실행</b><br>BEFORE / AFTER<br>행 단위 FOR EACH ROW (NEW·OLD) / 문장 단위<br>무결성 유지·로그 기록', 'c3'),
-      box(k('이벤트'), '<b>정해진 시각·주기</b> 자동 (스케줄러)<br><code>CREATE EVENT … ON SCHEDULE EVERY 1 DAY</code> (MySQL)', 'c4')
+    tsec('네 종류: 어떻게 실행되나', row(2, [
+      MB(TL.proc, box(k('프로시저'), '<b>CALL / EXECUTE</b> 로 호출<br>일련의 작업 처리<br>반환값 없어도 됨<br>OUT 매개변수 → 여러 값', 'c1')),
+      MB(TL.func, box(k('사용자 정의 함수'), 'SQL 문 안에서 호출<br><code>SELECT 세금(가격)</code><br><b>RETURN 값 하나 반환</b><br>조회·계산용 (DML 변경 X)', 'c2')),
+      MB(TL.trig, box(k('트리거'), 'INSERT·UPDATE·DELETE<br><b>이벤트 → 자동 실행</b><br>BEFORE / AFTER<br>행 단위 FOR EACH ROW (NEW·OLD) / 문장 단위<br>무결성 유지·로그 기록', 'c3')),
+      MB(TL.evt, box(k('이벤트'), '<b>정해진 시각·주기</b> 자동 (스케줄러)<br><code>CREATE EVENT … ON SCHEDULE EVERY 1 DAY</code> (MySQL)', 'c4'))
     ])),
     sec('블록 구성', aflow([
       box(k('DECLARE'), '선언부: 이름·변수·커서', 'c1', '1'),
@@ -163,9 +463,9 @@
     ])),
     sec('커서: 여러 행 결과를 한 행씩', fig(curCss, curSvg,
       k('DECLARE') + ' → ' + k('OPEN') + ' → ' + k('FETCH') + ' (한 행씩 반복) → ' + k('CLOSE') + ' · 여러 행 결과를 <b>한 행씩</b> 처리')),
-    sec('오류 처리', row(2, [
-      box('PL/SQL', '<code>EXCEPTION WHEN 오류 THEN …</code>', 'c1'),
-      box('MySQL', '<code>DECLARE CONTINUE|EXIT HANDLER FOR SQLEXCEPTION</code><br>CONTINUE = 처리 후 계속<br>EXIT = 블록 종료', 'c2')
+    tsec('오류 처리', row(2, [
+      MB(TL.plsql, box('PL/SQL', '<code>EXCEPTION WHEN 오류 THEN …</code>', 'c1')),
+      MB(TL.mysql, box('MySQL', '<code>DECLARE CONTINUE|EXIT HANDLER FOR SQLEXCEPTION</code><br>CONTINUE = 처리 후 계속<br>EXIT = 블록 종료', 'c2'))
     ]) + pills(['직접 오류 발생: <b>RAISE</b> / <b>SIGNAL</b>', '처리 안 한 오류 → 블록 중단'])),
     sec('트리거 예: 주문 넣으면 재고 자동 감소', code('CREATE TRIGGER 주문_후 AFTER INSERT ON 주문\nFOR EACH ROW\nBEGIN\n  UPDATE 재고 SET 수량 = 수량 - NEW.수량 WHERE 상품 = NEW.상품;\nEND;') +
       flow([box('주문 INSERT'), box('트리거 자동'), box('재고 수량 − NEW.수량')])),
@@ -174,14 +474,14 @@
 
   // ---- 2. SQL 분류 ----
   V['SQL 분류'] = vz([
-    sec('세 가지 묶음', row(3, [
-      box('DDL 정의', 'CREATE · ALTER · DROP · TRUNCATE', 'c1'),
-      box('DML 조작', 'SELECT · INSERT · UPDATE · DELETE', 'c2'),
-      box('DCL 제어', 'GRANT · REVOKE · COMMIT · ROLLBACK · SAVEPOINT', 'c3')
+    tsec('세 가지 묶음', row(3, [
+      MB(TL.ddl, box('DDL 정의', 'CREATE · ALTER · DROP · TRUNCATE', 'c1')),
+      MB(TL.dml, box('DML 조작', 'SELECT · INSERT · UPDATE · DELETE', 'c2')),
+      MB(TL.dcl, box('DCL 제어', 'GRANT · REVOKE · COMMIT · ROLLBACK · SAVEPOINT', 'c3'))
     ])),
     sec('예문', code("INSERT INTO 학생(학번, 이름) VALUES (1, '홍길동');\nUPDATE 학생 SET 학년 = 2 WHERE 학번 = 1;\nDELETE FROM 학생 WHERE 학번 = 1;\nALTER TABLE 학생 ADD 주소 VARCHAR(50);\nDROP TABLE 학생 CASCADE;\nDROP TABLE 학생 RESTRICT;\nGRANT SELECT ON 학생 TO 김철수 WITH GRANT OPTION;\nREVOKE SELECT ON 학생 FROM 김철수 CASCADE;")),
-    sec('DROP 옵션', vs(box('CASCADE', '참조하는 것까지 삭제', 'ok'), box('RESTRICT', '참조되면 삭제 거부', 'bad'))),
-    sec('헷갈리는 짝', vs(box('ALTER (DDL)', '테이블 <b>구조</b> 변경', 'c1'), box('UPDATE (DML)', '<b>값</b> 변경', 'c2')) +
+    tsec('DROP 옵션', vs(MB(TL.cas, box('CASCADE', '참조하는 것까지 삭제', 'ok')), MB(TL.res, box('RESTRICT', '참조되면 삭제 거부', 'bad')))),
+    tsec('헷갈리는 짝', vs(MB(TL.alter, box('ALTER (DDL)', '테이블 <b>구조</b> 변경', 'c1')), MB(TL.upd, box('UPDATE (DML)', '<b>값</b> 변경', 'c2'))) +
       vs(box('DELETE', 'DML', 'c2'), box('DROP', 'DDL', 'c1'))),
     trap('구조 변경 = ALTER(DDL), 값 변경 = UPDATE(DML). DELETE 는 DML, DROP 은 DDL')
   ]);
@@ -204,16 +504,16 @@
   })();
   V['SELECT 문'] = vz([
     sec('문법', code('SELECT [DISTINCT] 열, 집계함수\nFROM 테이블\nWHERE 조건\nGROUP BY 열\nHAVING 그룹 조건\nORDER BY 열 [ASC | DESC];')),
-    sec('실행 순서 (쓰는 순서와 다름)', flow([
+    sec('실행 순서 (쓰는 순서와 다름)', aflow([
       box(k('FROM'), '', 'c1', '1'), box(k('WHERE'), '', 'c1', '2'), box(k('GROUP BY'), '', 'c2', '3'),
       box(k('HAVING'), '', 'c2', '4'), box(k('SELECT'), '', 'c3', '5'), box(k('ORDER BY'), '', 'c4', '6')
     ])),
-    sec('조건 · 집계 · 정렬', row(2, [
-      box('집계 함수', 'COUNT SUM AVG MAX MIN<br>집계 조건은 <b>HAVING</b> 에', 'c2'),
-      box('조건 연산', "<code>LIKE '김%'</code>: % 여러 글자, _ 한 글자<br>BETWEEN a AND b · IN (…) · IS NULL", 'c1'),
-      box('ORDER BY', '기본값 = <b>ASC</b> (오름차순)', 'c4'),
-      box('집합', 'UNION (중복 제거) · UNION ALL · INTERSECT · EXCEPT/MINUS', 'c3'),
-      box('조인', 'INNER · LEFT/RIGHT/FULL OUTER · CROSS · SELF', 'c1')
+    tsec('조건 · 집계 · 정렬', row(2, [
+      MB(TL.agg, box('집계 함수', 'COUNT SUM AVG MAX MIN<br>집계 조건은 <b>HAVING</b> 에', 'c2')),
+      MB(TL.like, box('조건 연산', "<code>LIKE '김%'</code>: % 여러 글자, _ 한 글자<br>BETWEEN a AND b · IN (…) · IS NULL", 'c1')),
+      MB(TL.ord, box('ORDER BY', '기본값 = <b>ASC</b> (오름차순)', 'c4')),
+      MB(TL.set, box('집합', 'UNION (중복 제거) · UNION ALL · INTERSECT · EXCEPT/MINUS', 'c3')),
+      MB(TL.jEq, box('조인', 'INNER · LEFT/RIGHT/FULL OUTER · CROSS · SELF', 'c1'))
     ])),
     sec('COUNT 차이', fig(cntCss, cntSvg, 'COUNT(*): NULL 포함 <b>행 수</b> / COUNT(열): 그 열이 <b>NULL 인 행 제외</b>')),
     sec('LEFT OUTER JOIN 행 수', flow([
@@ -245,19 +545,19 @@
     return SV(360, 214, 'ROLLUP(A,B)는 (A,B), (A), 총계 세 묶음이고 (B) 소계는 CUBE 에만 있음', s);
   })();
   V['윈도우 함수 · 그룹 함수'] = vz([
-    sec('행 수가 줄어드나?', vs(
-      box('GROUP BY', '그룹당 <b>1행</b>으로 줄어듦', 'c2'),
-      box('윈도우 함수 (OLAP)', '<b>행마다</b> 순위·누계를 붙임<br>원래 행 수 그대로', 'c1')) +
+    tsec('행 수가 줄어드나?', vs(
+      MB(TL.grp, box('GROUP BY', '그룹당 <b>1행</b>으로 줄어듦', 'c2')),
+      MB(TL.win, box('윈도우 함수 (OLAP)', '<b>행마다</b> 순위·누계를 붙임<br>원래 행 수 그대로', 'c1'))) +
       pills(['<code>함수() OVER (PARTITION BY 묶을 열 ORDER BY 정렬 열)</code>'])),
     sec('순위 함수: 공동 3등 다음은?', row(3, [
       box(k('RANK'), '<span class="vz2-seq">1,2,3,3,<b>5</b></span><br>공동 순위 뒤 건너뜀', 'c1'),
       box(k('DENSE_RANK'), '<span class="vz2-seq">1,2,3,3,<b>4</b></span><br>안 건너뜀', 'c2'),
       box(k('ROW_NUMBER'), '<span class="vz2-seq">1,2,3,4,5</span><br>고유 번호', 'c3')
     ])),
-    sec('그 밖의 윈도우 함수', row(3, [
-      box('집계', 'SUM · AVG · COUNT · MAX · MIN <code>OVER(…)</code> → 누적 합계 등', 'c4'),
-      box('행 순서', 'LAG (앞 행 값) · LEAD (뒤 행 값) · FIRST_VALUE · LAST_VALUE', 'c1'),
-      box('비율', 'PERCENT_RANK · CUME_DIST · NTILE(n) (n개 구간) · RATIO_TO_REPORT', 'c2')
+    tsec('그 밖의 윈도우 함수', row(3, [
+      MB(TL.cum, box('집계', 'SUM · AVG · COUNT · MAX · MIN <code>OVER(…)</code> → 누적 합계 등', 'c4')),
+      MB(TL.lag, box('행 순서', 'LAG (앞 행 값) · LEAD (뒤 행 값) · FIRST_VALUE · LAST_VALUE', 'c1')),
+      MB(TL.ntile, box('비율', 'PERCENT_RANK · CUME_DIST · NTILE(n) (n개 구간) · RATIO_TO_REPORT', 'c2'))
     ])),
     sec('그룹 함수: GROUP BY 확장, 소계·총계 행 추가', fig(rcCss, rcSvg,
       k('ROLLUP(A, B)') + ': (A,B) → (A) → () 총계 · 오른쪽부터 하나씩 뺌 · <b>n+1</b> 개 그룹 · 열 순서가 결과를 바꿈 · (B) 만의 소계 <b>없음</b><br>' +
@@ -291,16 +591,16 @@
   })();
   V['테이블 생성 · 칼럼 속성'] = vz([
     sec('CREATE TABLE 예', code('CREATE TABLE 수강 (\n  학번  CHAR(8)     NOT NULL,\n  과목  VARCHAR(20) NOT NULL,\n  점수  INT DEFAULT 0 CHECK (점수 BETWEEN 0 AND 100),\n  PRIMARY KEY (학번, 과목),\n  FOREIGN KEY (학번) REFERENCES 학생(학번) ON DELETE CASCADE\n);')),
-    sec('제약조건', row(2, [
-      box(k('PRIMARY KEY'), '= UNIQUE + NOT NULL<br>테이블당 하나', 'c1'),
-      box(k('UNIQUE'), '중복 불가<br><b>NULL 은 허용</b>', 'c2'),
-      box('NOT NULL / DEFAULT', '빈 값 금지 / 값 안 주면 기본값', 'c4'),
-      box(k('CHECK'), '조건 만족해야 입력<br>(도메인 무결성)', 'c3'),
-      box(k('FOREIGN KEY'), '다른 테이블 기본키 참조<br>(참조 무결성)', 'c1')
+    tsec('제약조건', row(2, [
+      MB(TL.pk, box(k('PRIMARY KEY'), '= UNIQUE + NOT NULL<br>테이블당 하나', 'c1')),
+      MB(TL.uq, box(k('UNIQUE'), '중복 불가<br><b>NULL 은 허용</b>', 'c2')),
+      MB(TL.nn, box('NOT NULL / DEFAULT', '빈 값 금지 / 값 안 주면 기본값', 'c4')),
+      MB(TL.ck, box(k('CHECK'), '조건 만족해야 입력<br>(도메인 무결성)', 'c3')),
+      MB(TL.fk, box(k('FOREIGN KEY'), '다른 테이블 기본키 참조<br>(참조 무결성)', 'c1'))
     ])),
-    sec('칼럼 속성 정하기', pills(['데이터 타입·길이', 'NULL 허용 여부', '기본값', '제약조건']) +
-      vs(box(k('CHAR(n)'), '<b>고정</b> 길이, 남는 자리 공백<br>코드·주민번호 (길이 일정)', 'c1'),
-         box(k('VARCHAR(n)'), '<b>가변</b> 길이<br>이름·주소', 'c2')) +
+    tsec('칼럼 속성 정하기', pills(['데이터 타입·길이', 'NULL 허용 여부', '기본값', '제약조건']) +
+      vs(MB(TL.chr, box(k('CHAR(n)'), '<b>고정</b> 길이, 남는 자리 공백<br>코드·주민번호 (길이 일정)', 'c1')),
+         MB(TL.vch, box(k('VARCHAR(n)'), '<b>가변</b> 길이<br>이름·주소', 'c2'))) +
       row(2, [
         box('숫자 · 날짜', 'INT · DECIMAL(p,s): 전체 p자리, 소수 s자리<br>DATE · TIMESTAMP', 'c4'),
         box('같은 뜻 = 같은 타입', '테이블 달라도 <b>타입·길이 같게</b><br>(조인·비교 시 형변환 방지)', 'c3'),
@@ -330,11 +630,11 @@
     return SV(360, 300, '갱신 분실: T2 갱신이 T1 갱신을 덮음. 비완료 의존성: T2 가 커밋 전 값을 읽고 T1 이 롤백되면 T2 도 연쇄 롤백', s);
   })();
   V['트랜잭션 ACID'] = vz([
-    sec('ACID', row(2, [
-      box('A ' + k('원자성'), 'Atomicity · All or Nothing<br>Commit / Rollback', 'c1'),
-      box('C ' + k('일관성'), 'Consistency · 실행 후에도 일관된 상태', 'c2'),
-      box('I ' + k('독립성'), 'Isolation · 실행 중에 다른 트랜잭션이 못 끼어듦', 'c3'),
-      box('D ' + k('영속성'), 'Durability · 완료 결과는 영구 반영', 'c4')
+    tsec('ACID', row(2, [
+      MB(TL.atom, box('A ' + k('원자성'), 'Atomicity · All or Nothing<br>Commit / Rollback', 'c1')),
+      MB(TL.cons, box('C ' + k('일관성'), 'Consistency · 실행 후에도 일관된 상태', 'c2')),
+      MB(TL.iso, box('I ' + k('독립성'), 'Isolation · 실행 중에 다른 트랜잭션이 못 끼어듦', 'c3')),
+      MB(TL.dur, box('D ' + k('영속성'), 'Durability · 완료 결과는 영구 반영', 'c4'))
     ])),
     sec('트랜잭션 상태', flow([box('활동'), box('부분 완료'), box('완료', 'Commit', 'ok')]) +
       flow([box('실패', '', 'bad'), box('철회', 'Abort', 'bad')])),
@@ -383,9 +683,9 @@
     return SV(360, 222, '즉시 갱신은 쓰기마다 DB 에 반영돼 장애 시 UNDO 필요, 지연 갱신은 부분 완료까지 미반영이라 UNDO 불필요', s);
   })();
   V['병행 제어 · 회복'] = vz([
-    sec(k('로킹') + ' 단위 크기에 따라', vs(
-      box('단위 <b>크면</b>', '병행성 ↓ · 오버헤드 ↓', 'c1'),
-      box('단위 <b>작으면</b>', '병행성 ↑ · 오버헤드 ↑', 'c2'))),
+    tsec(k('로킹') + ' 단위 크기에 따라', vs(
+      MB(TL.lkBig, box('단위 <b>크면</b>', '병행성 ↓ · 오버헤드 ↓', 'c1')),
+      MB(TL.lkSmall, box('단위 <b>작으면</b>', '병행성 ↑ · 오버헤드 ↑', 'c2')))),
     sec('2단계 로킹 (2PL)', flow([box('확장 단계', 'Lock 만', 'c1'), box('축소 단계', 'Unlock 만', 'c2')]) +
       pills(['직렬성 보장', '교착상태 <b>가능</b>'])),
     sec('그 밖의 병행 제어', fig(ccCss, ccSvg,
@@ -395,9 +695,9 @@
     sec('회복 기법', pills(['<b>REDO</b> 재실행', '<b>UNDO</b> 취소']) +
       fig('', recSvg, k('즉시 갱신') + ': 쓰는 즉시 DB 반영 · 로그 + <b>REDO / UNDO 둘 다</b><br>' +
         k('지연 갱신') + ': <b>부분 완료까지 미반영</b> → <b>UNDO 불필요</b>, REDO 만') +
-      row(2, [
-        box('검사점 (Checkpoint)', '일정 시점 기록, 그 이후만 회복', 'c4'),
-        box('그림자 페이징', '그림자 페이지 테이블로 복구, <b>로그 불필요</b>', 'c2')
+      TSTY + row(2, [
+        MB(TL.cp, box('검사점 (Checkpoint)', '일정 시점 기록, 그 이후만 회복', 'c4')),
+        MB(TL.shd, box('그림자 페이징', '그림자 페이지 테이블로 복구, <b>로그 불필요</b>', 'c2'))
       ]))
   ]);
 
@@ -420,32 +720,32 @@
 
   // ---- 9. 조인 · 서브쿼리 ----
   V['조인 · 서브쿼리'] = vz([
-    sec('조인 종류', row(3, [
-      box(k('동등 조인') + ' Equi', '<code>=</code> 조건 내부 조인', 'c1'),
-      box(k('자연 조인') + ' Natural', '이름 같은 열끼리 자동 동등 조인, 같은 열 <b>한 번만</b>', 'c1'),
-      box('세타 조인 Non-Equi', '<code>&lt; &gt; BETWEEN</code> 등 = 아닌 조건', 'c2'),
-      box(k('외부 조인'), 'LEFT / RIGHT / FULL<br>짝 없는 행도 남김, 빈 쪽 <b>NULL</b>', 'c3'),
-      box('교차 조인 CROSS', '조건 없는 카티션 곱<br>행 수 = <b>m × n</b>', 'c4'),
-      box('셀프 조인', '같은 테이블, 별칭 두 개<br>(사원 ↔ 관리자)', 'c2')
+    tsec('조인 종류', row(3, [
+      MB(TL.jEq, box(k('동등 조인') + ' Equi', '<code>=</code> 조건 내부 조인', 'c1')),
+      MB(TL.jNat, box(k('자연 조인') + ' Natural', '이름 같은 열끼리 자동 동등 조인, 같은 열 <b>한 번만</b>', 'c1')),
+      MB(TL.jTh, box('세타 조인 Non-Equi', '<code>&lt; &gt; BETWEEN</code> 등 = 아닌 조건', 'c2')),
+      MB(TL.jOut, box(k('외부 조인'), 'LEFT / RIGHT / FULL<br>짝 없는 행도 남김, 빈 쪽 <b>NULL</b>', 'c3')),
+      MB(TL.jCr, box('교차 조인 CROSS', '조건 없는 카티션 곱<br>행 수 = <b>m × n</b>', 'c4')),
+      MB(TL.jSelf, box('셀프 조인', '같은 테이블, 별칭 두 개<br>(사원 ↔ 관리자)', 'c2'))
     ])),
-    sec('서브쿼리: 쿼리 안의 쿼리', pills(['괄호로 감쌈', '안쪽이 먼저 실행 (상관 서브쿼리 제외)']) +
-      vs(box('단일 행', '결과 1행 → <code>= &lt; &gt;</code>', 'c1'),
-         box('다중 행', '여러 행 → <code>IN</code> · <code>ANY(SOME)</code> · <code>ALL</code> · <code>EXISTS</code>', 'c2')) +
+    tsec('서브쿼리: 쿼리 안의 쿼리', pills(['괄호로 감쌈', '안쪽이 먼저 실행 (상관 서브쿼리 제외)']) +
+      vs(MB(TL.sq1, box('단일 행', '결과 1행 → <code>= &lt; &gt;</code>', 'c1')),
+         MB(TL.sqN, box('다중 행', '여러 행 → <code>IN</code> · <code>ANY(SOME)</code> · <code>ALL</code> · <code>EXISTS</code>', 'c2'))) +
       row(3, [
-        box('<code>&gt; ALL(…)</code>', '<b>최댓값</b>보다 큼', 'c3'),
-        box('<code>&gt; ANY(…)</code>', '<b>최솟값</b>보다 큼', 'c4'),
-        box('<code>EXISTS</code>', '결과 1행이라도 있으면 참', 'c1')
+        MB(TL.gtAll, box('<code>&gt; ALL(…)</code>', '<b>최댓값</b>보다 큼', 'c3')),
+        MB(TL.gtAny, box('<code>&gt; ANY(…)</code>', '<b>최솟값</b>보다 큼', 'c4')),
+        MB(TL.exi, box('<code>EXISTS</code>', '결과 1행이라도 있으면 참', 'c1'))
       ])),
     sec('어디에 넣나', stack([
       ['SELECT', k('스칼라 서브쿼리') + ' (값 하나)'],
       ['FROM', k('인라인 뷰')],
       ['WHERE', '중첩 서브쿼리']
     ]) + box(k('상관 서브쿼리'), '바깥 쿼리 열 참조 → 바깥 행마다 다시 실행', 'hl')),
-    sec('집합 연산자 — 예) 축구부 {민, 준, 서} · 농구부 {서, 윤}', row(2, [
-      box('UNION', '중복 제거 합집합' + ex('민 · 준 · 서 · 윤 → <b>4행</b>'), 'c1'),
-      box('UNION ALL', '중복 포함' + ex('민 · 준 · 서 · 서 · 윤 → <b>5행</b>'), 'c2'),
-      box('INTERSECT', '교집합 (둘 다)' + ex('서 → <b>1행</b>'), 'c3'),
-      box('EXCEPT (MINUS)', '차집합 (앞에만)' + ex('축구부 EXCEPT 농구부 → 민 · 준'), 'c4')
+    tsec('집합 연산자 — 예) 축구부 {민, 준, 서} · 농구부 {서, 윤}', row(2, [
+      MB(MS('축구부와 농구부를 합치고 겹친 서는 한 번만', VN('u', '축구', '농구')), box('UNION', '중복 제거 합집합' + ex('민 · 준 · 서 · 윤 → <b>4행</b>'), 'c1')),
+      MB(MS('합치되 겹친 부분을 두 번 셈', VN('ua', '축구', '농구')), box('UNION ALL', '중복 포함' + ex('민 · 준 · 서 · 서 · 윤 → <b>5행</b>'), 'c2')),
+      MB(MS('둘 다에 있는 겹친 부분만', VN('i', '축구', '농구')), box('INTERSECT', '교집합 (둘 다)' + ex('서 → <b>1행</b>'), 'c3')),
+      MB(MS('축구부에서 겹친 부분을 뺀 나머지', VN('d', '축구', '농구')), box('EXCEPT (MINUS)', '차집합 (앞에만)' + ex('축구부 EXCEPT 농구부 → 민 · 준'), 'c4'))
     ]) +
       '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d"><code>SELECT 이름 FROM 축구부 UNION SELECT 이름 FROM 농구부</code> → 두 동아리 회원을 겹치는 서는 한 번만 넣어 <b>4명</b>.</div></div>' +
       pills(['두 SELECT <b>열 개수·타입 같게</b>', 'ORDER BY 는 맨 끝 한 번']) +
@@ -492,11 +792,11 @@
     sec('두 언어', vs(
       box('관계대수', k('절차적') + '<br><b>어떻게</b> 구하는지', 'c1'),
       box('관계해석', k('비절차적') + '<br><b>무엇</b>을 원하는지<br>프레디킷 해석 기반 · Codd 제안', 'c2'))),
-    sec('순수 관계 연산자', row(4, [
-      box('<span class="vz2-sym">' + k('σ') + '</span> Select', '행 (조건) 선택' + ex('<code>σ 학과=\'컴공\'(학생)</code> → 하나·세찬 <b>2행</b>'), 'c1'),
-      box('<span class="vz2-sym">' + k('π') + '</span> Project', '열 (속성) 선택' + ex('<code>π 이름(학생)</code> → 이름 <b>열만</b> 3개'), 'c2'),
-      box('<span class="vz2-sym">' + k('⋈') + '</span> Join', '공통 속성으로 결합' + ex('<code>학생 ⋈ 수강</code> 학번이 같은 행끼리 붙임 → 6행'), 'c3'),
-      box('<span class="vz2-sym">' + k('÷') + '</span> Division', '모두 포함하는 것' + ex('<code>수강 ÷ 과목{국어,수학}</code> → 둘 다 들은 학번 1, 3'), 'c4')
+    tsec('순수 관계 연산자', row(4, [
+      MB(TL.sig, box('<span class="vz2-sym">' + k('σ') + '</span> Select', '행 (조건) 선택' + ex('<code>σ 학과=\'컴공\'(학생)</code> → 하나·세찬 <b>2행</b>'), 'c1')),
+      MB(TL.pi, box('<span class="vz2-sym">' + k('π') + '</span> Project', '열 (속성) 선택' + ex('<code>π 이름(학생)</code> → 이름 <b>열만</b> 3개'), 'c2')),
+      MB(TL.njoin, box('<span class="vz2-sym">' + k('⋈') + '</span> Join', '공통 속성으로 결합' + ex('<code>학생 ⋈ 수강</code> 학번이 같은 행끼리 붙임 → 6행'), 'c3')),
+      MB(TL.div, box('<span class="vz2-sym">' + k('÷') + '</span> Division', '모두 포함하는 것' + ex('<code>수강 ÷ 과목{국어,수학}</code> → 둘 다 들은 학번 1, 3'), 'c4'))
     ])),
     sec('예시 표로 읽기 (위 예의 재료)',
       '<div class="vz2-tbw">' +
@@ -505,15 +805,15 @@
       '</div>' +
       '<div class="vz-d">초록 행 = <code>σ 학과=\'컴공\'</code> 결과. ÷ 는 국어·수학을 <b>둘 다</b> 가진 학번만: 1(국어·수학), 3(국어·수학·영어). 2는 수학이 없어 빠짐.</div>' +
       trap('σ 는 <b>행</b>(가로)을 고르고, π 는 <b>열</b>(세로)을 고른다. 시그마 = 조건, 파이 = 속성 이름.')),
-    sec('일반 집합 연산자 — 예) R = {사과, 배, 감}, S = {배, 귤}', row(4, [
-      box('<span class="vz2-sym">∪</span>', '합집합' + ex('R ∪ S = {사과, 배, 감, 귤}')),
-      box('<span class="vz2-sym">∩</span>', '교집합' + ex('R ∩ S = {배}')),
-      box('<span class="vz2-sym">−</span>', '차집합' + ex('R − S = {사과, 감}')),
-      box('<span class="vz2-sym">×</span>', '교차곱<br>차수 <b>더함</b>, 카디널리티 <b>곱함</b>' + ex('2열·3행 × 4열·5행 → <b>6열 · 15행</b>'), 'hl')
+    tsec('일반 집합 연산자 — 예) R = {사과, 배, 감}, S = {배, 귤}', row(4, [
+      MB(MS('R 과 S 를 모두 합침', VN('u', 'R', 'S')), box('<span class="vz2-sym">∪</span>', '합집합' + ex('R ∪ S = {사과, 배, 감, 귤}'))),
+      MB(MS('R 과 S 에 둘 다 있는 부분', VN('i', 'R', 'S')), box('<span class="vz2-sym">∩</span>', '교집합' + ex('R ∩ S = {배}'))),
+      MB(MS('R 에서 S 와 겹친 부분을 뺌', VN('d', 'R', 'S')), box('<span class="vz2-sym">−</span>', '차집합' + ex('R − S = {사과, 감}'))),
+      MB(TL.jCr, box('<span class="vz2-sym">×</span>', '교차곱<br>차수 <b>더함</b>, 카디널리티 <b>곱함</b>' + ex('2열·3행 × 4열·5행 → <b>6열 · 15행</b>'), 'hl'))
     ]) + trap('× 는 열(차수)은 <b>더하고</b> 행(카디널리티)은 <b>곱한다</b>. 2+4 = 6열, 3×5 = 15행.')),
-    sec('관계해석 기호', row(2, [
-      box('<span class="vz2-sym">∀</span> 전칭 정량자', '모든 것' + ex('<code>∀x</code> &quot;<b>모든</b> 학생이 …&quot;'), 'c1'),
-      box('<span class="vz2-sym">∃</span> 존재 정량자', '하나라도' + ex('<code>∃x</code> &quot;<b>적어도 한</b> 학생이 …&quot;'), 'c2')
+    tsec('관계해석 기호', row(2, [
+      MB(TL.forall, box('<span class="vz2-sym">∀</span> 전칭 정량자', '모든 것' + ex('<code>∀x</code> &quot;<b>모든</b> 학생이 …&quot;'), 'c1')),
+      MB(TL.exist, box('<span class="vz2-sym">∃</span> 존재 정량자', '하나라도' + ex('<code>∃x</code> &quot;<b>적어도 한</b> 학생이 …&quot;'), 'c2'))
     ]))
   ]);
 
@@ -548,11 +848,11 @@
     '<text x="295" y="172" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:700">선 = 연결</text>' +
     '</svg>';
   V['DB 설계 순서'] = vz([
-    sec('설계 순서', flow([box('요구 분석', '', '', '1'), box('개념적 설계', '', 'c1', '2'), box('논리적 설계', '', 'c2', '3'), box('물리적 설계', '', 'c3', '4'), box('구현', '', '', '5')])),
-    sec('단계별 할 일', row(3, [
-      box('개념적', k('E-R 다이어그램') + '<br>DBMS 독립적<br>트랜잭션 모델링', 'c1'),
-      box('논리적', '특정 DBMS 모델(관계형)로 변환<br>' + k('정규화') + '<br>테이블 스키마 설계', 'c2'),
-      box('물리적', '저장 구조·' + k('인덱스') + '·접근 경로<br>응답시간·저장공간·트랜잭션 처리량', 'c3')
+    sec('설계 순서', aflow([box('요구 분석', '', '', '1'), box('개념적 설계', '', 'c1', '2'), box('논리적 설계', '', 'c2', '3'), box('물리적 설계', '', 'c3', '4'), box('구현', '', '', '5')])),
+    tsec('단계별 할 일', row(3, [
+      MB(TL.dCon, box('개념적', k('E-R 다이어그램') + '<br>DBMS 독립적<br>트랜잭션 모델링', 'c1')),
+      MB(TL.dLog, box('논리적', '특정 DBMS 모델(관계형)로 변환<br>' + k('정규화') + '<br>테이블 스키마 설계', 'c2')),
+      MB(TL.dPhy, box('물리적', '저장 구조·' + k('인덱스') + '·접근 경로<br>응답시간·저장공간·트랜잭션 처리량', 'c3'))
     ])),
     sec('E-R 기호', erSvg),
     sec('E-R 예시 한 장으로 읽기',
@@ -608,10 +908,10 @@
       ih(icoTree, k('계층형'), '트리 · 부모-자식 1:N<br><b>N:M 직접 표현 불가</b>', 'bad'),
       ih(icoNet, k('네트워크형'), '망형 · CODASYL<br>그래프 · 오너-멤버 · N:M', 'c3')
     ])),
-    sec('E-R → 관계형 변환', row(3, [
-      box('개체', '→ 테이블', 'c1'),
-      box('1:N', '→ N 쪽에 외래키', 'c2'),
-      box(k('N:M → 별도 교차 테이블'), '양쪽 기본키를 외래키로', 'hl')
+    tsec('E-R → 관계형 변환', row(3, [
+      MB(TL.eT, box('개체', '→ 테이블', 'c1')),
+      MB(TL.e1N, box('1:N', '→ N 쪽에 외래키', 'c2')),
+      MB(TL.eNM, box(k('N:M → 별도 교차 테이블'), '양쪽 기본키를 외래키로', 'hl'))
     ])),
     sec('식별 vs 비식별', vs(
       ih(lineSolid, '식별 관계 (실선)', '부모 키 = 자식 <b>기본키의 일부</b>', 'c1'),
@@ -630,10 +930,10 @@
   V['함수적 종속'] = vz([
     sec('X → Y : X 값이 Y 값을 결정', flow([box('X', '결정자', 'c1'), box('Y', '종속자', 'c2')]) +
       link('예) <code>회원ID → 이름</code> 회원ID 를 알면 이름이 <b>하나로</b> 정해진다 (반대로 이름 → 회원ID 는 아님: 동명이인)')),
-    sec('종속 세 가지', row(3, [
-      box('완전 함수 종속', '기본키 <b>전체</b>에 종속' + ex('<code>(주문번호, 상품코드) → 수량</code> 둘 다 알아야 수량이 정해짐'), 'ok'),
-      box('부분 함수 종속', '기본키 <b>일부</b>에만 종속<br>(복합키일 때 생김)' + ex('<code>상품코드 → 상품명</code> 주문번호 없이도 정해짐'), 'bad'),
-      box('이행 함수 종속', 'X → Y, Y → Z 이면 X → Z' + ex('<code>도서번호 → 출판사코드 → 출판사명</code>'), 'c4')
+    tsec('종속 세 가지', row(3, [
+      MB(TL.fdFull, box('완전 함수 종속', '기본키 <b>전체</b>에 종속' + ex('<code>(주문번호, 상품코드) → 수량</code> 둘 다 알아야 수량이 정해짐'), 'ok')),
+      MB(TL.fdPart, box('부분 함수 종속', '기본키 <b>일부</b>에만 종속<br>(복합키일 때 생김)' + ex('<code>상품코드 → 상품명</code> 주문번호 없이도 정해짐'), 'bad')),
+      MB(TL.fdTr, box('이행 함수 종속', 'X → Y, Y → Z 이면 X → Z' + ex('<code>도서번호 → 출판사코드 → 출판사명</code>'), 'c4'))
     ]) + flow([box('X'), box('Y'), box('Z')]) + link('그래서 X → Z (이행)')),
     sec('Armstrong 공리', pills(['<b>반사</b>', '<b>증가</b>', '<b>이행</b>', '+ 결합', '+ 분해', '+ 의사이행']))
   ]);
@@ -696,18 +996,18 @@
     return SV(360, 244, '연관 규칙, 순차 패턴, 분류(정해진 범주), 군집(범주 없이 비슷한 것끼리)', s);
   })();
   V['분산 DB · 기타'] = vz([
-    sec('분산 DB 투명성: 여러 곳에 흩어져도 하나처럼', row(2, [
-      box(k('위치'), '어느 사이트에 있는지 몰라도 <b>논리 이름</b>으로 접근', 'c1'),
-      box(k('중복(복제)'), '여러 곳에 복제돼 있어도 <b>하나처럼</b> 사용', 'c2'),
-      box(k('병행'), '여러 트랜잭션이 동시에 돌아도 결과 일관', 'c3'),
-      box(k('장애'), '일부 사이트·통신 장애에도 트랜잭션 정확히 처리', 'c4'),
-      box('분할', '한 테이블이 여러 조각으로 나뉘어 저장돼도 모름', 'c1'),
-      box('이주', '데이터가 다른 곳으로 옮겨져도 응용 영향 없음', 'c2')
+    tsec('분산 DB 투명성: 여러 곳에 흩어져도 하나처럼', row(2, [
+      MB(TL.tLoc, box(k('위치'), '어느 사이트에 있는지 몰라도 <b>논리 이름</b>으로 접근', 'c1')),
+      MB(TL.tRep, box(k('중복(복제)'), '여러 곳에 복제돼 있어도 <b>하나처럼</b> 사용', 'c2')),
+      MB(TL.tCon, box(k('병행'), '여러 트랜잭션이 동시에 돌아도 결과 일관', 'c3')),
+      MB(TL.tFail, box(k('장애'), '일부 사이트·통신 장애에도 트랜잭션 정확히 처리', 'c4')),
+      MB(TL.tFrag, box('분할', '한 테이블이 여러 조각으로 나뉘어 저장돼도 모름', 'c1')),
+      MB(TL.tMig, box('이주', '데이터가 다른 곳으로 옮겨져도 응용 영향 없음', 'c2'))
     ])),
     sec('파티셔닝', pills(['범위 Range', '해시 Hash', '리스트 List', '조합 Composite'])),
-    sec('OLAP 연산', row(4, [
-      box('Roll-up', '요약', 'c1'), box('Drill-down', '상세', 'c2'),
-      box('Slice &amp; Dice', '자르기', 'c3'), box('Pivot', '축 회전', 'c4')
+    tsec('OLAP 연산', row(4, [
+      MB(TL.rollup, box('Roll-up', '요약', 'c1')), MB(TL.drill, box('Drill-down', '상세', 'c2')),
+      MB(TL.slice, box('Slice &amp; Dice', '자르기', 'c3')), MB(TL.pivot, box('Pivot', '축 회전', 'c4'))
     ])),
     sec('데이터 마이닝: 대량 데이터에서 숨은 규칙 찾기', fig(minCss, minSvg,
       k('연관 규칙') + ': 함께 일어나는 항목 (빵 사면 우유도 삼) · ' + k('순차 패턴') + ': 연관 + <b>시간 순서</b> (노트북 산 뒤 가방 삼)<br>' +
@@ -755,9 +1055,9 @@
     sec('DB 이중화 (Replication): 같은 DB 여러 곳', pills(['장애 나도 서비스 계속', '부하 분산'])),
     sec('언제 반영?', fig(repCss, repSvg,
       k('Eager') + ': 트랜잭션 실행 <b>즉시</b> 모든 복제 DB 반영 / ' + k('Lazy') + ': 트랜잭션 끝난 뒤 따로 전달 · 빠르지만 잠깐 불일치')),
-    sec('몇 대가 서비스?', vs(
-      box(k('활동-대기'), 'Active-Standby<br>한 DB 만 서비스, 장애 시 대기 DB 이어받음<br>구성 단순', 'c2'),
-      box(k('활동-활동'), 'Active-Active<br>둘 다 서비스, 처리율 높음<br>구성·동기화 복잡', 'c3')) +
+    tsec('몇 대가 서비스?', vs(
+      MB(TL.actStb, box(k('활동-대기'), 'Active-Standby<br>한 DB 만 서비스, 장애 시 대기 DB 이어받음<br>구성 단순', 'c2')),
+      MB(TL.actAct, box(k('활동-활동'), 'Active-Active<br>둘 다 서비스, 처리율 높음<br>구성·동기화 복잡', 'c3'))) +
       box('DB 클러스터링 (서버)', '여러 서버를 하나처럼 · 고가용성 (장애 대비) / 병렬 처리 (성능)', 'c1')),
     sec('DB 암호화: 어디서 암호화하나', stack([
       ['응용', k('API 방식') + ' · 응용에서 모듈 호출 · DB 서버 부하 X · <b>응용 수정 필요</b>'],
@@ -827,7 +1127,7 @@
       k('시간') + ' 지역성: 최근 쓴 것을 곧 또 (반복문 변수, 카운터) · ' + k('공간') + ' 지역성: 쓴 주소 근처를 곧 (배열 순회) · ' +
       k('순차') + ' 지역성: 순서대로 이어서 (분기 없는 명령 실행)') + link('이용: 클러스터링 · 파티셔닝 · 캐시 · 분산 DB 지역 배치')),
     sec('DB 백업', pills(['전체 · 차등 · 증분 (\'저장 · 가용성 · 백업\' 차시)', '+ <b>트랜잭션 로그 백업</b>']) +
-      vs(box(k('핫(온라인) 백업'), '운영 중', 'c4'), box(k('콜드(오프라인) 백업'), 'DB 멈추고', 'c1')))
+      TSTY + vs(MB(TL.hot, box(k('핫(온라인) 백업'), '운영 중', 'c4')), MB(TL.cold, box(k('콜드(오프라인) 백업'), 'DB 멈추고', 'c1'))))
   ]);
 
   // ---- 20. 무결성 제약 조건 ----
@@ -850,15 +1150,15 @@
     return SV(360, 206, '부모 행 삭제 시 CASCADE 는 자식도 삭제, SET NULL 은 NULL, SET DEFAULT 는 기본값, RESTRICT 는 삭제 거부', s);
   })();
   V['무결성 제약 조건'] = vz([
-    sec('핵심 세 가지', row(3, [
-      box(k('개체 무결성'), '기본키 NULL·중복 불가' + ex('상품코드에 <code>NULL</code>, 또는 있는 <code>P01</code> 을 또 넣기 → 거부'), 'c1'),
-      box(k('참조 무결성'), '외래키 = NULL 이거나 참조 릴레이션 기본키 값' + ex('주문.상품코드 = <code>P99</code> (상품 표에 없음) → 거부'), 'c2'),
-      box(k('도메인 무결성'), '속성 값은 정의된 도메인 범위 안' + ex('별점 = <code>6</code> (1~5만 허용) → 거부'), 'c3')
+    tsec('핵심 세 가지', row(3, [
+      MB(TL.iEnt, box(k('개체 무결성'), '기본키 NULL·중복 불가' + ex('상품코드에 <code>NULL</code>, 또는 있는 <code>P01</code> 을 또 넣기 → 거부'), 'c1')),
+      MB(TL.iRef, box(k('참조 무결성'), '외래키 = NULL 이거나 참조 릴레이션 기본키 값' + ex('주문.상품코드 = <code>P99</code> (상품 표에 없음) → 거부'), 'c2')),
+      MB(TL.iDom, box(k('도메인 무결성'), '속성 값은 정의된 도메인 범위 안' + ex('별점 = <code>6</code> (1~5만 허용) → 거부'), 'c3'))
     ]) + row(2, [
-      box('사용자 정의 무결성', '사용자가 정한 <b>업무 규칙</b>을 만족' + ex('주문 수량은 재고 이하'), 'c4'),
-      box('NULL 무결성', '정해진 속성은 <b>NULL 불가</b>' + ex('<code>이름 NOT NULL</code> 에 빈 값 → 거부'), 'c4'),
-      box('고유 무결성', '정해진 속성 값은 <b>서로 달라야</b> (UNIQUE)' + ex('<code>이메일 UNIQUE</code> 에 같은 주소 두 번 → 거부'), 'c4'),
-      box('키 무결성', '릴레이션에 <b>키가 하나 이상</b> 있어야' + ex('상품 표엔 상품코드 같은 키가 꼭 있음'), 'c4')
+      MB(TL.iUsr, box('사용자 정의 무결성', '사용자가 정한 <b>업무 규칙</b>을 만족' + ex('주문 수량은 재고 이하'), 'c4')),
+      MB(TL.iNul, box('NULL 무결성', '정해진 속성은 <b>NULL 불가</b>' + ex('<code>이름 NOT NULL</code> 에 빈 값 → 거부'), 'c4')),
+      MB(TL.iUnq, box('고유 무결성', '정해진 속성 값은 <b>서로 달라야</b> (UNIQUE)' + ex('<code>이메일 UNIQUE</code> 에 같은 주소 두 번 → 거부'), 'c4')),
+      MB(TL.iKey, box('키 무결성', '릴레이션에 <b>키가 하나 이상</b> 있어야' + ex('상품 표엔 상품코드 같은 키가 꼭 있음'), 'c4'))
     ]) +
       '<div class="vz-box hl"><div class="vz-h">예시 한 줄로 읽기</div><div class="vz-d">상품(<u>상품코드</u>) · 주문(번호, 상품코드 FK, 별점 1~5) 에 주문 <code>(P01, 별점 5)</code> → 통과, <code>(P99, 별점 3)</code> → <b>참조</b> 위반, <code>(P01, 별점 6)</code> → <b>도메인</b> 위반.</div></div>' +
       trap('외래키에 <b>NULL</b> 은 허용(아직 안 정함), <b>없는 값</b>만 거부. 기본키에 NULL 이면 <b>개체</b> 무결성 위반.')),
@@ -898,11 +1198,11 @@
     sec('반정규화 (Denormalization, 역정규화)', vs(
       box('얻는 것', '<b>조회 성능·편의</b><br>정규화 모델을 의도적으로 통합·중복·분리', 'ok'),
       box('대가', '<b>일관성·무결성 저하</b><br>저장 공간 ↑ · 입력·수정 복잡', 'bad'))),
-    sec('기법 분류', row(2, [
-      box('테이블 병합', '1:1 관계 · 1:N 관계 · 슈퍼/서브타입 통합', 'c1'),
-      box('테이블 추가', '<b>중복</b> · <b>통계</b>(집계) · <b>이력</b> · <b>부분</b>(자주 쓰는 열만) · 진행 테이블', 'c3'),
-      box('칼럼 반정규화', '<b>중복 칼럼</b> (조인 ↓) · <b>파생 칼럼</b> (계산값 저장) · 이력 칼럼 · PK 에 의한 칼럼 · 오작동 대비 칼럼', 'c4'),
-      box('관계 반정규화', '<b>중복 관계</b> 추가 (조인 경로 단축)', 'c1')
+    tsec('기법 분류', row(2, [
+      MB(TL.dMerge, box('테이블 병합', '1:1 관계 · 1:N 관계 · 슈퍼/서브타입 통합', 'c1')),
+      MB(TL.dAdd, box('테이블 추가', '<b>중복</b> · <b>통계</b>(집계) · <b>이력</b> · <b>부분</b>(자주 쓰는 열만) · 진행 테이블', 'c3')),
+      MB(TL.dCol, box('칼럼 반정규화', '<b>중복 칼럼</b> (조인 ↓) · <b>파생 칼럼</b> (계산값 저장) · 이력 칼럼 · PK 에 의한 칼럼 · 오작동 대비 칼럼', 'c4')),
+      MB(TL.dRel, box('관계 반정규화', '<b>중복 관계</b> 추가 (조인 경로 단축)', 'c1'))
     ])),
     sec('테이블 분할: 어느 방향으로 자르나', fig(splCss, splSvg,
       k('수평 분할') + ': 행 단위 (예: 연도별) · ' + k('수직 분할') + ': 열 단위 (자주 쓰는 열과 아닌 열 분리)')),
@@ -971,9 +1271,9 @@
       pills(['테이블마다 <b>C 하나 이상</b>?', 'R 있나?', '아무도 안 쓰는 테이블?', '테이블 안 쓰는 프로세스?']) +
       '<div class="vz-trap"><span>위 표의 <b>상품</b>은 C 가 없음 → 누락 (만드는 프로세스 없음)</span></div>' +
       link('트랜잭션 분석 · 인덱스 설계의 근거')),
-    sec('SQL 성능 튜닝: 옵티마이저', vs(
-      box(k('규칙 기반'), 'RBO · 정해진 우선순위', 'c1'),
-      box(k('비용 기반'), 'CBO · 통계로 비용 가장 적은 실행 계획', 'c2')) +
+    tsec('SQL 성능 튜닝: 옵티마이저', vs(
+      MB(TL.rbo, box(k('규칙 기반'), 'RBO · 정해진 우선순위', 'c1')),
+      MB(TL.cbo, box(k('비용 기반'), 'CBO · 통계로 비용 가장 적은 실행 계획', 'c2'))) +
       pills(['실행 계획 확인 <code>EXPLAIN</code>', '힌트로 유도'])),
     sec('인덱스를 못 쓰는 조건 (피하기)', row(3, [
       box('열에 함수·연산', '<code>SUBSTR(이름,1,1)</code>', 'bad'),
@@ -1011,7 +1311,7 @@
     sec('초기 데이터 구축: 운영 전 코드·기준 정보·기존 업무 데이터 적재', aflow([
       box('범위 정의', '', '', '1'), box('원천 분석', '', '', '2'), box('매핑', '', '', '3'), box('전환', '', '', '4'), box('검증', '', '', '5')
     ])),
-    sec(k('ETL') + ' — DW 구축의 핵심', flow([
+    sec(k('ETL') + ' — DW 구축의 핵심', aflow([
       box('E 추출', 'Extraction · 원천에서 꺼냄', 'c1'),
       box('T 변환', 'Transformation · 정제·코드 변환·형식 통일·중복 제거·통합', 'c2'),
       box('L 적재', 'Loading · 목표 DB·DW 에 넣음', 'c3')

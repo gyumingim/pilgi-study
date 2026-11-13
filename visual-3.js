@@ -369,6 +369,176 @@
   var mIgmp = PC(20, 36, 'S', { f: 'c4-soft', k: 'c4' }) + '<ellipse cx="118" cy="36" rx="38" ry="32" fill="none" stroke="var(--c4)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
     [[110, 14], [132, 36], [110, 58]].map(function (p) { return AR(34, 36, p[0] - 9, p[1], 'c4', { flow: 1, sw: 1.5 }) + CI(p[0], p[1], 7, { f: 'c4-soft', k: 'c4' }); }).join('') + TX(146, 72, '그룹', { s: 13, c: 'c4', w: 1, a: 'e' });
 
+  /* ===== 글자 칸 → 미니 장면 (vza3-t-) ===== */
+  // TRIP: 점(inner, pts[0] 에 그림)이 꺾은선 pts 를 따라 이동. 구간 시간 = 길이에 비례. 움직임 멈춤 = 출발점.
+  var TN = 0;
+  function TRIP(pts, dur, inner) {
+    var n = 'vza3-t-p' + (++TN), L = [0], t = 0, i, kf, x0 = pts[0][0], y0 = pts[0][1];
+    for (i = 1; i < pts.length; i++) { t += Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2)); L.push(t); }
+    function at(p, q, op) { return r1(p) + '%{transform:translate(' + r1(q[0] - x0) + 'px,' + r1(q[1] - y0) + 'px);opacity:' + op + '}'; }
+    kf = at(0, pts[0], 0) + at(4, pts[0], 1);
+    for (i = 1; i < pts.length; i++) kf += at(4 + L[i] / t * 80, pts[i], 1);
+    kf += at(94, pts[pts.length - 1], 1) + at(100, pts[pts.length - 1], 0);
+    return '<style>.' + n + '{animation:' + n + ' ' + dur + 's linear infinite}@keyframes ' + n + '{' + kf + '}</style>' + G(n, inner);
+  }
+  function DOT(p, k) { return CI(p[0], p[1], 4, { f: k || 'accent', k: k || 'accent' }); }
+
+  /* 1: Spring · 라이브러리 vs 프레임워크 */
+  var tDi = RC(6, 8, 64, 56, { rx: 6, f: 'none', k: 'c1', dash: '4 3' }) + TX(38, 24, '컨테이너', { s: 13, w: 1, c: 'c1' }) +
+    RC(92, 8, 62, 56, { rx: 6, k: 'c2', f: 'surface', sw: 2 }) + TX(123, 24, 'A', { m: 1, w: 1, s: 14 }) + RC(106, 32, 34, 24, { rx: 3, f: 'paper', k: 'line', dash: '3 3' }) +
+    G('vza3-mv', RC(106, 32, 34, 24, { rx: 3, f: 'accent-soft', k: 'accent', sw: 2 }) + TX(123, 49, 'B', { m: 1, w: 1, s: 14 }), '--dx:-85px') + AR(72, 44, 90, 44, 'accent', { cls: 'vza3-late' });
+  var tAop = [60, 92, 124].map(function (x) { return RC(x, 6, 28, 58, { rx: 3, k: 'muted', f: 'surface' }); }).join('') +
+    G('vza3-a3-2', RC(8, 16, 146, 16, { rx: 3, f: 'accent-soft', k: 'accent' }) + TX(12, 29, '로깅', { a: 's', s: 13, w: 1, c: 'accent' })) +
+    G('vza3-a3-3', RC(8, 40, 146, 16, { rx: 3, f: 'c4-soft', k: 'c4' }) + TX(12, 53, '보안', { a: 's', s: 13, w: 1, c: 'c4' })) + TX(106, 77, '핵심 로직', { s: 13, c: 'muted' });
+  function CALL(top, bot, up, k) {
+    var a = up ? [[80, 52], [80, 30]] : [[80, 30], [80, 52]];
+    return RC(30, 4, 100, 26, { rx: 5, k: up ? 'accent' : 'c1', f: 'surface', sw: 2 }) + TX(80, 22, top, { s: 13, w: 1 }) +
+      RC(30, 54, 100, 26, { rx: 5, k: up ? 'c1' : 'accent', f: 'surface', sw: 2 }) + TX(80, 72, bot, { s: 13, w: 1 }) +
+      AR(a[0][0], a[0][1], a[1][0], a[1][1], k) + TX(90, 46, '호출', { a: 's', s: 13, w: 1, c: k }) + TRIP(a, 4, DOT(a[0], k));
+  }
+  var tLib = CALL('내 코드', '라이브러리', 0, 'c1'), tFw = CALL('내 코드', '프레임워크', 1, 'accent');
+
+  /* 2: DAO · DTO · VO */
+  var tDao = RC(8, 20, 52, 30, { rx: 5, k: 'c1', f: 'surface', sw: 2 }) + TX(34, 40, 'DAO', { m: 1, w: 1, s: 13 }) + DBC(112, 18, 36, 30, 'c1') + TX(130, 64, 'DB', { s: 13, c: 'muted' }) +
+    AR(62, 28, 108, 28, 'c1', { flow: 1 }) + AR(108, 44, 62, 44, 'c1', { flow: 1 });
+  function ENV(x, y) { return RC(x, y, 24, 16, { rx: 2, f: 'c2-soft', k: 'c2', sw: 2 }) + '<path d="M' + x + ' ' + y + 'l12 9l12-9" fill="none" stroke="var(--c2)" stroke-width="1.5"/>'; }
+  var tDto = RC(4, 14, 40, 40, { rx: 5, k: 'muted', f: 'surface' }) + TX(24, 39, '계층', { s: 13 }) + RC(116, 14, 40, 40, { rx: 5, k: 'muted', f: 'surface' }) + TX(136, 39, '계층', { s: 13 }) +
+    LN(46, 34, 114, 34, 'line', { dash: '3 3' }) + TRIP([[50, 26], [86, 26]], 4, ENV(50, 26)) + TX(80, 68, 'DTO 에 담아 전달', { s: 13, c: 'muted' });
+  var tVo = RC(30, 12, 50, 34, { rx: 5, k: 'c3', f: 'surface', sw: 2 }) + TX(55, 35, '7', { m: 1, w: 1, s: 16 }) +
+    RC(88, 26, 16, 14, { rx: 2, f: 'c3', k: 'c3' }) + '<path d="M91 26v-5a5 5 0 0 1 10 0v5" fill="none" stroke="var(--c3)" stroke-width="2"/>' +
+    TX(140, 34, '= 9', { m: 1, w: 1, s: 13, c: 'bad' }) + AR(124, 30, 108, 30, 'bad', { dash: '3 3' }) + G('vza3-late', XM(116, 46)) + TX(70, 66, '읽기만', { s: 13, c: 'muted' });
+
+  /* 3: 증감 */
+  function VBOX(x, nm) { return RC(x, 16, 40, 30, { rx: 4, f: 'surface', k: 'muted' }) + TX(x + 20, 64, nm, { m: 1, s: 13, c: 'muted' }); }
+  var tPost = VBOX(16, 'x') + VBOX(104, 'y') + TX(36, 37, '5', { m: 1, w: 1, s: 16, cls: 'vza3-out' }) + TX(36, 37, '6', { m: 1, w: 1, s: 16, c: 'c1', cls: 'vza3-in2' }) + TX(36, 11, '+1', { m: 1, s: 13, w: 1, c: 'c1', cls: 'vza3-in2' }) +
+    G('vza3-a4-2', AR(58, 31, 102, 31, 'c1') + TX(80, 24, '먼저 씀', { s: 13, c: 'c1' }) + TX(124, 37, '5', { m: 1, w: 1, s: 16, c: 'c1' }));
+  var tPre = VBOX(16, 'x') + VBOX(104, 'z') + TX(36, 37, '6', { m: 1, w: 1, s: 16, cls: 'vza3-out' }) + TX(36, 37, '7', { m: 1, w: 1, s: 16, c: 'c2', cls: 'vza3-in2' }) + TX(36, 11, '+1', { m: 1, s: 13, w: 1, c: 'c2', cls: 'vza3-in2' }) +
+    G('vza3-late', AR(58, 31, 102, 31, 'c2') + TX(80, 24, '그다음 씀', { s: 13, c: 'c2' }) + TX(124, 37, '7', { m: 1, w: 1, s: 16, c: 'c2' }));
+
+  /* 10: 컴파일러 vs 인터프리터 */
+  function SRC() { return DOC(6, 6, 38, 52, 'muted') + [18, 28, 38, 48].map(function (y) { return LN(12, y, 38, y, 'muted', { sw: 2 }); }).join(''); }
+  var tComp = SRC() + G('vza3-a3-1', RC(2, 2, 46, 60, { rx: 4, f: 'none', k: 'accent', sw: 2.5 })) + G('vza3-a3-2', AR(48, 32, 60, 32, 'c1') + RC(62, 18, 56, 28, { rx: 4, k: 'c1', f: 'accent-soft', sw: 2 }) + TX(90, 37, '목적 코드', { s: 13, w: 1 })) +
+    G('vza3-a3-3', AR(120, 32, 132, 32, 'c1') + TX(147, 37, '실행', { s: 13, w: 1, c: 'c1' }));
+  var tInt = SRC() + [18, 28, 38, 48].map(function (y, i) { return LN(12, y, 38, y, 'accent', { sw: 4, cls: 'vza3-hl vza3-h4-' + (i + 1) }) + G('vza3-a4-' + (i + 1), LN(124, y, 152, y, 'c2', { sw: 2.5 })); }).join('') +
+    AR(48, 32, 62, 32, 'c2') + RC(64, 18, 44, 28, { rx: 14, k: 'c2', f: 'c2-soft', sw: 2 }) + TX(86, 37, '해석', { s: 13, w: 1 }) + AR(110, 32, 122, 32, 'c2');
+
+  /* 13: Python 자료형 */
+  function PCELL(x, y, v, o) { o = o || {}; return RC(x, y, 28, 26, { rx: 0, f: o.f || 'surface', k: o.k || 'line', sw: o.sw }) + TX(x + 14, y + 18, v, { m: 1, w: 1, s: 14, c: o.c }); }
+  var tList = PCELL(14, 26, '1') + PCELL(42, 26, '2') + PCELL(70, 26, '3') + G('vza3-late', PCELL(98, 26, '4', { f: 'c2-soft', k: 'c1', sw: 2 }) + TX(112, 16, 'append', { m: 1, s: 13, c: 'c1' })) + [0, 1, 2, 3].map(function (i) { return TX(28 + i * 28, 70, i, { m: 1, s: 13, c: 'muted' }); }).join('');
+  var tTup = PCELL(14, 30, '1') + PCELL(42, 30, '2') + PCELL(70, 30, '3') + TX(56, 14, '9', { m: 1, w: 1, s: 14, c: 'bad' }) + AR(56, 17, 56, 29, 'bad', { dash: '3 3' }) + G('vza3-late', XM(70, 20)) +
+    RC(118, 36, 18, 16, { rx: 2, f: 'bad', k: 'bad' }) + '<path d="M121 36v-6a6 6 0 0 1 12 0v6" fill="none" stroke="var(--bad)" stroke-width="2"/>';
+  var tDict = [['a', '1', 14], ['b', '2', 44]].map(function (r, i) {
+    var g = RC(24, r[2], 34, 24, { rx: 4, k: 'c3', f: 'surface', sw: 2 }) + TX(41, r[2] + 17, "'" + r[0] + "'", { m: 1, w: 1, s: 13 }) + RC(102, r[2], 34, 24, { rx: 4, k: 'line', f: 'surface' }) + TX(119, r[2] + 17, r[1], { m: 1, w: 1, s: 14 });
+    return g + (i ? G('vza3-a3-2', AR(60, r[2] + 12, 100, r[2] + 12, 'c3')) + RC(100, r[2] - 2, 38, 28, { rx: 5, f: 'none', k: 'accent', sw: 2.5, cls: 'vza3-a3-3' }) + RC(22, r[2] - 2, 38, 28, { rx: 5, f: 'none', k: 'accent', sw: 2.5, cls: 'vza3-a3-1' }) : LN(60, r[2] + 12, 100, r[2] + 12, 'muted', { dash: '3 3' }));
+  }).join('');
+  var tSet = '<ellipse cx="62" cy="38" rx="52" ry="30" fill="var(--paper)" stroke="var(--c4)" stroke-width="2"/>' + TX(36, 30, '3', { m: 1, w: 1, s: 15 }) + TX(80, 26, '1', { m: 1, w: 1, s: 15 }) + TX(62, 56, '2', { m: 1, w: 1, s: 15 }) +
+    TX(144, 30, '2', { m: 1, w: 1, s: 15, c: 'c4' }) + AR(136, 34, 116, 40, 'c4', { dash: '3 3' }) + G('vza3-late', XM(144, 50) + TX(144, 72, '중복', { s: 13, w: 1, c: 'bad' }));
+
+  /* 17: PCB · 문맥 교환 · 스레드 */
+  var tPcb = DOC(36, 4, 88, 66, 'c3') + ['상태', '번호', '우선순위', '레지스터'].map(function (t, i) { var y = 8 + i * 15; return RC(40, y, 78, 14, { rx: 2, f: 'accent-soft', k: 'accent', cls: 'vza3-hl vza3-h4-' + (i + 1) }) + TX(80, y + 12, t, { s: 13 }); }).join('');
+  var tCtx = RC(60, 20, 40, 30, { rx: 4, k: 'c3', f: 'surface', sw: 2 }) + TX(80, 40, 'CPU', { m: 1, s: 13, w: 1 }) + PC(18, 35, 'P1') + PC(142, 35, 'P2', { f: 'c4-soft', k: 'c4' }) +
+    G('vza3-a3-1', AR(58, 30, 33, 30, 'c3') + TX(40, 14, '저장', { s: 13, w: 1, c: 'c3' })) + G('vza3-a3-2', AR(127, 40, 102, 40, 'c4') + TX(118, 64, '복원', { s: 13, w: 1, c: 'c4' }));
+  var tThr = RC(4, 4, 152, 62, { rx: 8, k: 'c3', f: 'surface', sw: 2 }) + RC(14, 12, 132, 18, { rx: 3, f: 'c4-soft', k: 'c4' }) + TX(80, 26, '공유 자원', { s: 13, w: 1 }) +
+    [44, 80, 116].map(function (x) { return '<path d="M' + x + ' 34q6 7 0 14t0 14" fill="none" stroke="var(--accent)" stroke-width="2.5" class="vza3-dash"/>'; }).join('');
+
+  /* 18: 기억장치 — 사용 중 = 회색 칸, 빈 공간 = 점선 칸, 프로세스 = 주황 칸 */
+  var MH = [[20, 30, '20K'], [64, 18, '12K'], [96, 45, '30K']];
+  function MBAR(y) { return [[6, 14], [50, 14], [82, 14], [141, 13]].map(function (u) { return RC(u[0], y, u[1], 20, { rx: 0, f: 'surface', k: 'muted' }); }).join(''); }
+  function FIT(t, k) {
+    var o = TX(4, 15, '10K 요청', { a: 's', s: 13, w: 1, c: 'accent' }) + MBAR(26), hx = MH[t][0] + 1;
+    MH.forEach(function (h, i) { o += RC(h[0], 26, h[1], 20, { rx: 0, f: 'paper', k: i === t ? k : 'line', sw: i === t ? 2.5 : 1.5, dash: i === t ? '' : '3 3' }) + TX(h[0] + h[1] / 2, 64, h[2], { s: 13, w: i === t ? 1 : 0, c: i === t ? k : 'muted' }); });
+    return o + G('vza3-mv', RC(hx, 28, 15, 16, { rx: 2, f: 'accent-soft', k: 'accent', sw: 2 }), '--dx:' + (72 - hx) + 'px;--dy:-24px');
+  }
+  var fIn = TX(80, 12, '할당 공간', { s: 13, c: 'muted' }) + RC(14, 20, 132, 26, { rx: 0, f: 'paper', k: 'muted', sw: 2 }) + RC(14, 20, 88, 26, { rx: 0, f: 'accent-soft', k: 'accent' }) + TX(58, 38, '프로세스', { s: 13 }) +
+    RC(102, 20, 44, 26, { rx: 0, f: 'bad-soft', k: 'bad', cls: 'vza3-pulse' }) + TX(124, 64, '남음', { s: 13, w: 1, c: 'bad' });
+  var fEx = RC(65, 4, 30, 18, { rx: 2, f: 'accent-soft', k: 'accent', sw: 2 }) + TX(80, 18, '12K', { s: 13, w: 1 }) +
+    RC(6, 36, 148, 18, { rx: 0, f: 'surface', k: 'muted' }) + RC(36, 36, 20, 18, { rx: 0, f: 'paper', k: 'c4', dash: '3 3' }) + RC(104, 36, 15, 18, { rx: 0, f: 'paper', k: 'c4', dash: '3 3' }) +
+    TX(46, 70, '8K', { s: 13, c: 'c4', w: 1 }) + TX(112, 70, '6K', { s: 13, c: 'c4', w: 1 }) + AR(80, 24, 80, 34, 'bad', { dash: '3 3' }) + G('vza3-late', XM(80, 45));
+  var fMerge = RC(6, 26, 148, 20, { rx: 0, f: 'surface', k: 'muted' }) + RC(40, 26, 80, 20, { rx: 0, f: 'paper', k: 'ok', sw: 2, dash: '3 3' }) + LN(80, 26, 80, 46, 'muted', { sw: 2, cls: 'vza3-out' }) +
+    AR(44, 14, 72, 14, 'ok') + AR(116, 14, 88, 14, 'ok') + G('vza3-out', TX(60, 64, '4K', { s: 13, c: 'muted' }) + TX(100, 64, '4K', { s: 13, c: 'muted' })) + TX(80, 64, '8K', { s: 13, w: 1, c: 'ok', cls: 'vza3-in2' });
+  var fComp = RC(6, 26, 148, 20, { rx: 0, f: 'paper', k: 'line', dash: '3 3' }) + [[6, 0], [36, 20], [66, 50]].map(function (b) { return G('vza3-mv', RC(b[0], 26, 30, 20, { rx: 0, f: 'surface', k: 'muted' }), '--dx:' + b[1] + 'px'); }).join('') +
+    RC(96, 26, 58, 20, { rx: 0, f: 'none', k: 'ok', sw: 2.5, cls: 'vza3-late' }) + TX(125, 64, '빈 공간', { s: 13, w: 1, c: 'ok' }) + AR(76, 14, 30, 14, 'ok', { flow: 1 });
+  var fBud = G('vza3-a3-1', RC(20, 4, 120, 18, { rx: 0, f: 'paper', k: 'ok' }) + TX(80, 18, '64', { s: 13, m: 1, w: 1 })) +
+    G('vza3-a3-2', RC(20, 27, 60, 18, { rx: 0, f: 'paper', k: 'ok' }) + TX(50, 41, '32', { s: 13, m: 1, w: 1 }) + RC(80, 27, 60, 18, { rx: 0, f: 'paper', k: 'ok' }) + TX(110, 41, '32', { s: 13, m: 1, w: 1 })) +
+    G('vza3-a3-3', RC(20, 50, 30, 18, { rx: 0, f: 'accent-soft', k: 'accent', sw: 2 }) + TX(35, 64, '16', { s: 13, m: 1, w: 1 }) + RC(50, 50, 30, 18, { rx: 0, f: 'paper', k: 'ok' }) + TX(65, 64, '16', { s: 13, m: 1, w: 1 }) + RC(80, 50, 60, 18, { rx: 0, f: 'paper', k: 'ok' }) + TX(110, 64, '32', { s: 13, m: 1, w: 1 }));
+  var vPg = (function () {
+    var top = [8, 42, 76, 110], bot = [76, 8, 110, 42], o = RC(6, 40, 148, 18, { rx: 0, f: 'surface', k: 'muted' });
+    top.forEach(function (x) { o += RC(x, 6, 30, 18, { rx: 0, f: 'paper', k: 'c2', dash: '3 3' }); });
+    top.forEach(function (x, i) {
+      var b = bot[i], g = i < 3 ? RC(b, 40, 30, 18, { rx: 0, f: 'c2-soft', k: 'c2' }) : RC(b, 40, 30, 18, { rx: 0, f: 'paper', k: 'c2' }) + RC(b, 40, 18, 18, { rx: 0, f: 'c2-soft', k: 'c2' }) + RC(b + 18, 40, 12, 18, { rx: 0, f: 'bad-soft', k: 'bad', cls: 'vza3-pulse' });
+      o += G('vza3-mv', g + TX(b + 15, 54, 'P' + i, { s: 13, m: 1, w: 1 }), '--dx:' + (x - b) + 'px;--dy:-34px');
+    });
+    return o + TX(57, 74, '남음', { s: 13, w: 1, c: 'bad' });
+  })();
+  var vSg = (function () {
+    var S = [['코드', 44, 8, 48], ['데이터', 52, 54, 100], ['스택', 34, 108, 6]], o = RC(6, 40, 148, 18, { rx: 0, f: 'surface', k: 'muted' });
+    S.forEach(function (s) { o += RC(s[2], 6, s[1], 18, { rx: 0, f: 'paper', k: 'c3', dash: '3 3' }); });
+    S.forEach(function (s) { o += G('vza3-mv', RC(s[3], 40, s[1], 18, { rx: 0, f: 'surface', k: 'c3', sw: 2 }) + TX(s[3] + s[1] / 2, 54, s[0], { s: 13, w: 1 }), '--dx:' + (s[2] - s[3]) + 'px;--dy:-34px'); });
+    return o + RC(40, 40, 8, 18, { rx: 0, f: 'bad-soft', k: 'bad', cls: 'vza3-pulse' }) + RC(92, 40, 8, 18, { rx: 0, f: 'bad-soft', k: 'bad', cls: 'vza3-pulse' }) + TX(44, 74, '틈', { s: 13, w: 1, c: 'bad' }) + TX(96, 74, '틈', { s: 13, w: 1, c: 'bad' });
+  })();
+
+  /* 19: 페이지 교체 — 프레임 3칸, 새 페이지 4 가 들어오며 빨간 칸이 나감. 아래 줄 = 고르는 기준 */
+  function PRF(pages, vic, row, head, ex) {
+    var o = RC(128, 14, 28, 28, { rx: 3, f: 'accent-soft', k: 'accent', sw: 2 }) + TX(142, 33, '4', { m: 1, w: 1, s: 15, c: 'accent' }) + AR(124, 28, 104, 28, 'accent', { flow: 1 });
+    pages.forEach(function (p, i) {
+      var x = 6 + i * 32, v = i === vic;
+      o += RC(x, 14, 28, 28, { rx: 3, f: 'surface', k: v ? 'bad' : 'line', sw: v ? 2.5 : 1.5 }) +
+        (v ? TX(x + 14, 33, p, { m: 1, w: 1, s: 15, cls: 'vza3-out' }) + TX(x + 14, 33, '4', { m: 1, w: 1, s: 15, c: 'accent', cls: 'vza3-in2' }) : TX(x + 14, 33, p, { m: 1, w: 1, s: 15 }));
+      if (row) o += typeof row[i] === 'function' ? row[i](x + 14) : TX(x + 14, 60, row[i], { s: 13, w: v ? 1 : 0, c: v ? 'bad' : 'muted' });
+    });
+    return o + (head ? TX(6, 76, head, { a: 's', s: 13, c: 'muted' }) : '') + (ex || '');
+  }
+  var P3 = ['1', '2', '3'];
+  var rFifo = PRF(P3, 0, ['1번', '2번', '3번'], '들어온 순서'),
+    rOpt = PRF(P3, 2, null, '3 = 가장 늦게 다시 씀', TX(6, 60, '다음 참조 2 1 2 <tspan fill="var(--bad)" font-weight="700">3</tspan>', { a: 's', s: 13, m: 1 })),
+    rLru = PRF(P3, 0, ['9분', '1분', '3분'], '마지막 사용 (몇 분 전)'),
+    rLfu = PRF(P3, 2, ['2회', '4회', '1회'], '사용 횟수'),
+    rNur = PRF(P3, 1, ['11', '00', '10'], '참조 · 변형 비트'),
+    rScr = PRF(P3, 1, [function (cx) { return TX(cx, 60, '1', { s: 13, m: 1, c: 'muted', cls: 'vza3-out' }) + TX(cx, 60, '0', { s: 13, m: 1, w: 1, c: 'ok', cls: 'vza3-in2' }); }, '0', '1'], '참조 비트 · 왼쪽이 먼저 옴');
+
+  /* 21: 교착 해결 */
+  var ARC_T = '<path d="M42 28Q80 0 118 28" fill="none" stroke="var(--bad)" stroke-width="2" class="vza3-dash"/><polygon points="120,30 109,27 114,21" fill="var(--bad)"/>',
+    ARC_B = '<path d="M118 44Q80 72 42 44" fill="none" stroke="var(--bad)" stroke-width="2"/><polygon points="40,42 51,45 46,51" fill="var(--bad)"/>';
+  var dPrev = PC(30, 36, 'P1') + PC(130, 36, 'P2') + ARC_T + G('vza3-out', ARC_B) + G('vza3-in2', XM(80, 58, 'ok') + TX(80, 40, '끊음', { s: 13, w: 1, c: 'ok' }));
+  var dAvoid = PC(20, 30, 'P') + G('vza3-a3-1', AR(34, 30, 52, 30, 'muted')) + '<polygon points="80,12 106,30 80,48 54,30" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>' + TX(80, 35, '안전?', { s: 13, w: 1 }) +
+    G('vza3-a3-2', '<path d="M74 54l5 5l9-10" fill="none" stroke="var(--ok)" stroke-width="2.5"/>' + AR(107, 30, 124, 30, 'ok')) + G('vza3-a3-3', RS(140, 30, 'R', 'ok')) + TX(80, 74, '안전할 때만 할당', { s: 13, c: 'muted' });
+  var dDet = PC(24, 18, 'P1') + RS(136, 18, 'R1') + PC(136, 56, 'P2') + RS(24, 56, 'R2') +
+    AR(38, 18, 121, 18, 'bad') + AR(136, 32, 136, 42, 'bad') + AR(122, 56, 39, 56, 'bad') + AR(24, 42, 24, 33, 'bad') +
+    G('vza3-sweep', CI(52, 37, 8, { f: 'none', k: 'accent', sw: 2.5 }) + LN(58, 43, 64, 49, 'accent', { sw: 3 }), '--sx:52px');
+  var dRec = PC(30, 36, 'P1') + PC(130, 36, 'P2', { f: 'paper', k: 'bad', dash: '4 3' }) + G('vza3-out', PC(130, 36, 'P2')) + ARC_T + G('vza3-out', ARC_B) + G('vza3-in2', XM(130, 36) + TX(130, 68, '종료', { s: 13, w: 1, c: 'bad' }));
+
+  /* 22: 디스크 — 위 가로줄 = 트랙(왼쪽 0 · 오른쪽 끝), 점 = 요청, 아래로 갈수록 나중에 처리 */
+  function DISK(seq, k, jump) {
+    function X(v) { return r1(10 + v * 1.4); }
+    var p = seq.map(function (v, i) { return [X(v), 26 + i * 8]; }), o = LN(10, 16, 150, 16, 'muted', { sw: 2 }) + LN(10, 9, 10, 23, 'ink', { sw: 2 }) + LN(150, 9, 150, 23, 'ink', { sw: 2 });
+    [20, 40, 80, 90].forEach(function (v) { o += LN(X(v), 20, X(v), 76, 'line', { sw: 1, dash: '2 3' }) + CI(X(v), 16, 3.5, { f: 'c4', k: 'c4' }); });
+    for (var i = 1; i < p.length; i++) o += LN(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], i - 1 === jump ? 'muted' : k, { sw: 2, dash: i - 1 === jump ? '3 3' : '' });
+    p.forEach(function (q, j) { if (j) o += CI(q[0], q[1], 2.5, { f: k, k: k }); });
+    o += LN(X(50), 16, X(50), 26, 'accent', { sw: 1.5 }) + CI(p[0][0], p[0][1], 4, { f: 'paper', k: 'accent', sw: 2 });
+    return o + TRIP(p, 7, DOT(p[0]));
+  }
+
+  /* 24: 망 형태 — 주황 점 = 데이터 */
+  function ND(p, k) { return CI(p[0], p[1], 6, { f: (k || 'c2') + '-soft', k: k || 'c2', sw: 2 }); }
+  var nStar = (function () { var q = [[24, 12], [136, 12], [24, 60], [136, 60]]; return q.map(function (p) { return LN(80, 36, p[0], p[1], 'muted', { sw: 2 }); }).join('') + q.map(function (p) { return ND(p); }).join('') + CI(80, 36, 10, { f: 'accent-soft', k: 'accent', sw: 2.5 }) + TRIP([q[0], [80, 36], q[3]], 5, DOT(q[0])); })();
+  var nBus = LN(8, 50, 152, 50, 'muted', { sw: 3 }) + [30, 80, 130].map(function (x) { return LN(x, 24, x, 50, 'muted', { sw: 2 }) + ND([x, 18]); }).join('') + TRIP([[80, 18], [80, 50], [150, 50]], 5, DOT([80, 18])) + TRIP([[80, 18], [80, 50], [10, 50]], 5, DOT([80, 18]));
+  var nRing = CI(80, 36, 26, { f: 'none', k: 'muted', sw: 2 }) + [[80, 10], [106, 36], [80, 62], [54, 36]].map(function (p) { return ND(p); }).join('') +
+    '<style>.vza3-t-spin{transform-origin:80px 36px;animation:vza3-t-spin 6s linear infinite}@keyframes vza3-t-spin{to{transform:rotate(360deg)}}</style>' + G('vza3-t-spin', DOT([80, 10]));
+  var nTree = (function () { var R = [80, 10], A = [44, 36], B = [116, 36], L = [[24, 62], [64, 62], [96, 62], [136, 62]]; return LN(80, 10, 44, 36, 'muted', { sw: 2 }) + LN(80, 10, 116, 36, 'muted', { sw: 2 }) + [[A, L[0]], [A, L[1]], [B, L[2]], [B, L[3]]].map(function (e) { return LN(e[0][0], e[0][1], e[1][0], e[1][1], 'muted', { sw: 2 }); }).join('') + [R, A, B].concat(L).map(function (p) { return ND(p); }).join('') + TRIP([L[0], A, R, B, L[3]], 6, DOT(L[0])); })();
+  var nMesh = (function () { var q = [[30, 14], [130, 14], [30, 58], [130, 58]], e = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]], o = ''; e.forEach(function (p) { o += LN(q[p[0]][0], q[p[0]][1], q[p[1]][0], q[p[1]][1], 'muted', { sw: 2 }); }); e.forEach(function (p, i) { o += LN(q[p[0]][0], q[p[0]][1], q[p[1]][0], q[p[1]][1], 'accent', { sw: 3.5, cls: 'vza3-hl vza3-h6-' + (i + 1) }); }); return o + q.map(function (p) { return ND(p); }).join(''); })();
+
+  /* 27: 라우팅 — 점선 타원 = 자율 시스템(AS) */
+  function RT(p) { return RC(p[0] - 9, p[1] - 7, 18, 14, { rx: 3, f: 'surface', k: 'c3', sw: 2 }); }
+  var tIgp = '<ellipse cx="80" cy="36" rx="74" ry="32" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="5 4"/>' + TX(80, 62, 'AS', { s: 13, w: 1, c: 'c1' }) +
+    LN(36, 42, 80, 20, 'muted', { sw: 2 }) + LN(80, 20, 124, 42, 'muted', { sw: 2 }) + LN(36, 42, 124, 42, 'muted', { sw: 2 }) + [[36, 42], [80, 20], [124, 42]].map(RT).join('') + TRIP([[36, 42], [80, 20], [124, 42]], 5, DOT([36, 42]));
+  var tEgp = '<ellipse cx="38" cy="36" rx="34" ry="30" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 4"/><ellipse cx="122" cy="36" rx="34" ry="30" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 4"/>' +
+    TX(38, 56, 'AS 1', { s: 13, w: 1, c: 'c2' }) + TX(122, 56, 'AS 2', { s: 13, w: 1, c: 'c2' }) + LN(56, 32, 104, 32, 'c2', { sw: 2.5 }) + RT([48, 32]) + RT([112, 32]) + TRIP([[48, 32], [112, 32]], 4, DOT([48, 32]));
+
+  /* 23: 쉘 따옴표 */
+  var tDq = TX(80, 20, '"hi $name"', { m: 1, w: 1, s: 14 }) + AR(80, 26, 80, 40, 'muted') + TX(62, 60, 'hi', { m: 1, w: 1, s: 15, a: 'e' }) +
+    TX(70, 60, '$name', { m: 1, s: 15, a: 's', c: 'muted', cls: 'vza3-out' }) + TX(70, 60, 'kim', { m: 1, w: 1, s: 15, a: 's', c: 'c1', cls: 'vza3-in2' });
+  var tSq = TX(80, 20, "'hi $name'", { m: 1, w: 1, s: 14 }) + AR(80, 26, 80, 40, 'muted') + TX(80, 60, 'hi $name', { m: 1, w: 1, s: 15, c: 'c2' });
+
   /* 1 */
   CV['개발환경 · 서버 프레임워크 · 배치'] = V(
     S('개발환경 구축 = 목표 시스템 분석 → HW·SW 도구 선택 → 설치·설정',
@@ -395,8 +565,8 @@
       P(['대부분 <b>MVC</b> 구조: Model · View · Controller'])),
     S('Spring 핵심',
       R(2,
-        B(K('DI') + ' 의존성 주입', '쓸 객체를 직접 new 하지 않고 컨테이너가 넣어 줌', 'c1'),
-        B('<b>AOP</b> 관점 지향', '로깅·보안·트랜잭션 등 공통 기능을 핵심 로직에서 떼어 모듈화', 'c2')) +
+        MINI(tDi, K('DI') + ' 의존성 주입', '쓸 객체를 직접 new 하지 않고 컨테이너가 넣어 줌', 'c1', 70),
+        MINI(tAop, '<b>AOP</b> 관점 지향', '로깅·보안·트랜잭션 등 공통 기능을 핵심 로직에서 떼어 모듈화', 'c2', 82)) +
       P(['<b>POJO</b> 평범한 자바 객체', 'IoC 컨테이너'])),
     S('배치 스케줄러',
       R(3,
@@ -406,7 +576,7 @@
       cronSvg +
       CAP('crontab 형식 = 분 · 시 · 일 · 월 · 요일 · 명령 — <code>0 2 * * *</code> 매일 02:00 · <code>*/10 * * * *</code> 10분마다')),
     S('라이브러리 vs 프레임워크',
-      VS(B('라이브러리', '<b>내 코드가</b> 라이브러리를 호출', 'c1'), B('프레임워크', '<b>프레임워크가 내 코드를</b> 호출 = 제어의 역흐름', 'hl'))) +
+      VS(MINI(tLib, '라이브러리', '<b>내 코드가</b> 라이브러리를 호출', 'c1', 84), MINI(tFw, '프레임워크', '<b>프레임워크가 내 코드를</b> 호출 = 제어의 역흐름', 'hl', 84))) +
     T('호출 방향이 반대다: 라이브러리는 내가 부르고, 프레임워크는 나를 부른다')
   );
 
@@ -433,7 +603,7 @@
         B('4xx 클라이언트 오류', '400 · 401 인증 필요 · 403 금지 · <b>404 없음</b>', 'c4'),
         B('5xx 서버 오류', '500', 'bad'))),
     S('서버 구현 객체',
-      R(3, B(K('DAO'), 'DB 접근 전담', 'c1'), B(K('DTO'), '계층 간 데이터 전달 · getter·setter', 'c2'), B(K('VO'), '값 자체 · 읽기 전용', 'c3')))
+      R(3, MINI(tDao, K('DAO'), 'DB 접근 전담', 'c1', 70), MINI(tDto, K('DTO'), '계층 간 데이터 전달 · getter·setter', 'c2', 74), MINI(tVo, K('VO'), '값 자체 · 읽기 전용', 'c3', 72)))
   );
 
   /* 3 */
@@ -537,7 +707,7 @@
     S('a = 5 (0101), b = 3 (0011)',
       E([['a &amp; b', '1', '0001'], ['a | b', '7', '0111'], ['a ^ b', '6', '0110 · 다르면 1'], ['~a', '-6', '-(a+1)'], ['a &lt;&lt; 1', '10', '×2'], ['a &gt;&gt; 1', '2', '÷2']])),
     S('증감 (int x = 5 에서 차례로)',
-      VS(B('후위 y = x++', '쓰고 증가 → <b>y = 5</b>, x = 6', 'c1'), B('전위 z = ++x', '증가하고 씀 → <b>z = 7</b>, x = 7', 'c2'))),
+      VS(MINI(tPost, '후위 y = x++', '쓰고 증가 → <b>y = 5</b>, x = 6', 'c1'), MINI(tPre, '전위 z = ++x', '증가하고 씀 → <b>z = 7</b>, x = 7', 'c2'))),
     S('정수 나눗셈', E([['7 / 2', '3', '정수 나눗셈'], ['7 % 2', '1', '나머지']]))
   );
 
@@ -572,8 +742,8 @@
   /* 10 */
   CV['언어 특성 · 번역 방식'] = V(
     S('번역 방식',
-      VS(B('컴파일러', '전체를 한 번에<br>목적 코드 <b>만듦</b><br>실행 <b>빠름</b><br>C, C++, FORTRAN, COBOL', 'c1'),
-         B('인터프리터', '한 줄씩 해석하며 실행<br>목적 코드 안 만듦<br>실행 느림 (수정·디버깅 편함)<br>Python, JavaScript, BASIC, 쉘', 'c2'))),
+      VS(MINI(tComp, '컴파일러', '전체를 한 번에<br>목적 코드 <b>만듦</b><br>실행 <b>빠름</b><br>C, C++, FORTRAN, COBOL', 'c1', 64),
+         MINI(tInt, '인터프리터', '한 줄씩 해석하며 실행<br>목적 코드 안 만듦<br>실행 느림 (수정·디버깅 편함)<br>Python, JavaScript, BASIC, 쉘', 'c2', 64))),
     S('Java', F(B('소스', ''), B('컴파일', ''), B(K('바이트코드'), '.class'), B('<b>JVM</b> 실행', '인터프리터 + JIT 컴파일', 'hl'))),
     S('실행 파일이 되기까지',
       chainSvg),
@@ -633,10 +803,10 @@
       E([['7 // 2', '3', '몫'], ['7 / 2', '3.5'], ['2 ** 3', '8', '거듭제곱'], ['"abc" * 2', "'abcabc'"]])),
     S('자료형',
       R(4,
-        B('리스트 <code>[ ]</code>', '변경 가능 · 순서 O<br>append, insert, remove, pop, extend, sort, reverse', 'c1'),
-        B('튜플 <code>( )</code>', '<b>변경 불가</b>', 'bad'),
-        B('딕셔너리 <code>{k: v}</code>', '키-값', 'c3'),
-        B('세트 <code>{ }</code>', '중복 X · 순서 X<br>add, update, remove', 'c4')))
+        MINI(tList, '리스트 <code>[ ]</code>', '변경 가능 · 순서 O<br>append, insert, remove, pop, extend, sort, reverse', 'c1', 76),
+        MINI(tTup, '튜플 <code>( )</code>', '<b>변경 불가</b>', 'bad', 62),
+        MINI(tDict, '딕셔너리 <code>{k: v}</code>', '키-값', 'c3', 74),
+        MINI(tSet, '세트 <code>{ }</code>', '중복 X · 순서 X<br>add, update, remove', 'c4', 78)))
   );
 
   /* 14 */
@@ -707,12 +877,12 @@
     S('프로세스 상태 전이',
       '<div class="vz-flow">' + B('생성', '') + '<span class="vz-arr">→</span>' + B('준비', '', 'c2') + '<span class="vz-arr">⇄</span>' + B('실행', '', 'c1') + '<span class="vz-arr">→</span>' + B('종료', '') + '</div>' +
       R(2, B('준비 → 실행', K('디스패치'), 'c2'), B('실행 → 준비', '타이머 런아웃 (할당 시간 만료)', 'c1')) +
-      F(B('실행', '', 'c1'), B('대기', 'Block', 'c4'), B('준비', 'Wake-up', 'c2'))),
+      FA(B('실행', '', 'c1'), B('대기', 'Block', 'c4'), B('준비', 'Wake-up', 'c2'))),
     S('관련 용어',
       R(3,
-        B('PCB', '프로세스 정보: 상태, 고유 번호, 우선순위, CPU 레지스터, 메모리 정보', 'c3'),
-        B('문맥 교환', 'Context Switching · 프로세스 바뀔 때 상태 저장·복원', 'c3'),
-        B('스레드', '프로세스 안 실행 단위 · 자원 공유 · 경량 프로세스', 'c3'))),
+        MINI(tPcb, 'PCB', '프로세스 정보: 상태, 고유 번호, 우선순위, CPU 레지스터, 메모리 정보', 'c3', 74),
+        MINI(tCtx, '문맥 교환', 'Context Switching · 프로세스 바뀔 때 상태 저장·복원', 'c3', 70),
+        MINI(tThr, '스레드', '프로세스 안 실행 단위 · 자원 공유 · 경량 프로세스', 'c3', 70))),
     S('운영체제 종류 · UNIX 구조',
       P(['Windows', 'UNIX', 'Linux', 'MacOS', 'Android', 'iOS']) +
       unixSvg + CAP('UNIX = 커널 + 쉘 + 유틸리티 · 명령은 쉘이 해석해 커널로'))
@@ -722,14 +892,15 @@
   CV['기억장치 관리'] = V(
     S('배치 전략 (빈 공간 중 어디에?)',
       R(3,
-        B(K('최초 적합'), 'First Fit · 처음 맞는 곳', 'c1'),
-        B(K('최적 적합'), 'Best Fit · 단편화 가장 작게', 'c2'),
-        B(K('최악 적합'), 'Worst Fit · 단편화 가장 크게', 'c4'))),
+        MINI(FIT(0, 'c1'), K('최초 적합'), 'First Fit · 처음 맞는 곳', 'c1', 70),
+        MINI(FIT(1, 'c2'), K('최적 적합'), 'Best Fit · 단편화 가장 작게', 'c2', 70),
+        MINI(FIT(2, 'c4'), K('최악 적합'), 'Worst Fit · 단편화 가장 크게', 'c4', 70)) +
+      CAP('빈 공간 20K · 12K · 30K 에 10K 를 넣을 때 (점선 칸 = 빈 공간)')),
     S('단편화',
-      VS(B('내부', '할당 공간이 남음', 'c1'), B('외부', '공간이 작아 할당 못함', 'c4')) +
-      R(3, B('통합', '이웃한 빈 공간을 하나로', 'ok'), B('압축', '흩어진 빈 공간을 한쪽으로 모음 (쓰레기 수집)', 'ok'), B('버디 시스템', '2의 거듭제곱 크기로 쪼개 할당', 'ok'))),
+      VS(MINI(fIn, '내부', '할당 공간이 남음', 'c1'), MINI(fEx, '외부', '공간이 작아 할당 못함', 'c4', 76)) +
+      R(3, MINI(fMerge, '통합', '이웃한 빈 공간을 하나로', 'ok'), MINI(fComp, '압축', '흩어진 빈 공간을 한쪽으로 모음 (쓰레기 수집)', 'ok'), MINI(fBud, '버디 시스템', '2의 거듭제곱 크기로 쪼개 할당', 'ok'))),
     S('가상기억장치',
-      VS(B('<b>페이징</b>', '고정 크기 → 내부 단편화', 'c2'), B('<b>세그멘테이션</b>', '가변 크기 → 외부 단편화', 'c3'))),
+      VS(MINI(vPg, '<b>페이징</b>', '고정 크기 → 내부 단편화', 'c2', 80), MINI(vSg, '<b>세그멘테이션</b>', '가변 크기 → 외부 단편화', 'c3', 80))),
     S('페이지 크기가 작으면',
       R(4, B('단편화 ↓', '', 'ok'), B('페이지 맵 테이블 ↑', '', 'bad'), B('입출력 횟수 ↑', '', 'bad'), B('필요한 내용만 적재', '', 'ok'))),
     S('스래싱 · 구역성',
@@ -742,12 +913,13 @@
   CV['페이지 교체 알고리즘'] = V(
     S('무엇을 내보낼까',
       R(3,
-        B(K('FIFO'), '가장 먼저 들어온 페이지', 'c1'),
-        B(K('OPT'), '앞으로 가장 오래 안 쓸 페이지 · 이론상 최적, 실현 어려움 · Belady', 'hl'),
-        B(K('LRU'), '가장 오랫동안 <b>사용 안 한</b>', 'c2'),
-        B(K('LFU'), '사용 <b>빈도</b> 가장 적은', 'c2'),
-        B('NUR', '최근 사용 안 한 · 참조 비트·변형 비트', 'c3'),
-        B('SCR (2차 기회)', 'FIFO 보완', 'c3'))),
+        MINI(rFifo, K('FIFO'), '가장 먼저 들어온 페이지', 'c1', 80),
+        MINI(rOpt, K('OPT'), '앞으로 가장 오래 안 쓸 페이지 · 이론상 최적, 실현 어려움 · Belady', 'hl', 80),
+        MINI(rLru, K('LRU'), '가장 오랫동안 <b>사용 안 한</b>', 'c2', 80),
+        MINI(rLfu, K('LFU'), '사용 <b>빈도</b> 가장 적은', 'c2', 80),
+        MINI(rNur, 'NUR', '최근 사용 안 한 · 참조 비트·변형 비트', 'c3', 80),
+        MINI(rScr, 'SCR (2차 기회)', 'FIFO 보완', 'c3', 80)) +
+      CAP('프레임 3칸에 새 페이지 4 가 들어올 때 빨간 칸이 나감 · 아래 줄 = 고르는 기준')),
     S('LRU 예: 참조열 1 2 3 1 4 2, 프레임 3개',
       R(3,
         B('1 → [1]', '부재', 'bad'),
@@ -777,10 +949,10 @@
       R(4, MINI(mMx, K('상호 배제'), '자원을 한 번에 한 프로세스만', 'bad'), MINI(mHw, K('점유와 대기'), '자원 쥔 채 다른 자원 기다림', 'bad'), MINI(mNp2, K('비선점'), '남의 자원 강제로 못 뺏음', 'bad'), MINI(mCy, K('환형 대기'), '서로의 자원을 원 모양으로 기다림', 'bad'))),
     S('해결 방법',
       R(4,
-        B('예방', '4조건 중 하나를 부정', 'c1'),
-        B('회피', '안전 상태 유지 → ' + K('은행원 알고리즘') + '(Dijkstra)', 'hl'),
-        B('발견', '자원 할당 그래프로 탐지', 'c3'),
-        B('회복', '프로세스 종료 · 자원 선점', 'c4'))),
+        MINI(dPrev, '예방', '4조건 중 하나를 부정', 'c1'),
+        MINI(dAvoid, '회피', '안전 상태 유지 → ' + K('은행원 알고리즘') + '(Dijkstra)', 'hl', 80),
+        MINI(dDet, '발견', '자원 할당 그래프로 탐지', 'c3', 72),
+        MINI(dRec, '회복', '프로세스 종료 · 자원 선점', 'c4', 74))),
     S('상호 배제 구현',
       P(['데커 · 피터슨: 두 프로세스용 SW 기법', '램포트 빵집: 번호표 · n개 프로세스']) +
       semSvg + CAP(K('세마포어') + ' = 정수 S를 P·V로만 다룸 · <b>P</b> 얻기: S 감소, 없으면 대기 · <b>V</b> 반납: S 증가, 대기 프로세스 깨움') +
@@ -791,11 +963,12 @@
   CV['디스크 스케줄링 · 파일'] = V(
     S('디스크 스케줄링',
       R(3,
-        B('FCFS', '요청 순', 'c1'),
-        B(K('SSTF'), '현재 위치에서 탐색 거리 가장 짧은 것', 'c2'),
-        B(K('SCAN'), '한 방향 끝까지 이동하며 처리 (엘리베이터)', 'c3'),
-        B('C-SCAN', '한 방향만 처리 후 처음으로', 'c3'),
-        B('LOOK', 'SCAN 이지만 마지막 요청까지만', 'c4'))),
+        MINI(DISK([50, 80, 20, 90, 40], 'c1'), 'FCFS', '요청 순', 'c1', 80),
+        MINI(DISK([50, 40, 20, 80, 90], 'c2'), K('SSTF'), '현재 위치에서 탐색 거리 가장 짧은 것', 'c2', 80),
+        MINI(DISK([50, 80, 90, 100, 40, 20], 'c3'), K('SCAN'), '한 방향 끝까지 이동하며 처리 (엘리베이터)', 'c3', 80),
+        MINI(DISK([50, 80, 90, 100, 0, 20, 40], 'c3', 3), 'C-SCAN', '한 방향만 처리 후 처음으로', 'c3', 80),
+        MINI(DISK([50, 80, 90, 40, 20], 'c4'), 'LOOK', 'SCAN 이지만 마지막 요청까지만', 'c4', 80)) +
+      CAP('헤드는 50 에서 출발 · 요청 도착 순 80 · 20 · 90 · 40 · 아래로 갈수록 나중 · 점선 = 처리 없이 돌아감 · SCAN 계열은 오른쪽부터')),
     S('RAID 및 파일 구조', P(['순차', '색인 순차(ISAM)', '직접(해싱)'])),
     S('UNIX/Linux 명령',
       E([['ls -l', '목록', '권한·크기까지'], ['cp memo.txt copy.txt', '복사', 'memo 는 그대로, copy 가 생김'], ['mv copy.txt docs/', '이동', 'docs 폴더 안으로'], ['mv memo.txt note.txt', '이름변경', '같은 폴더면 이름만 바뀜'], ['rm note.txt', '삭제'],
@@ -816,7 +989,7 @@
       FA(B('#!/bin/bash', '첫 줄 셔뱅'), B('chmod +x a.sh', ''), B('./a.sh', '실행')) + P(['주석 #'])),
     S('따옴표',
       P(['name="kim"  (= 앞뒤 공백 금지)']) +
-      VS(B('큰따옴표 "hi $name"', '→ <b>hi kim</b> (변수 치환)', 'c1'), B("작은따옴표 'hi $name'", '→ <b>hi $name</b> (그대로)', 'c2'))),
+      VS(MINI(tDq, '큰따옴표 "hi $name"', '→ <b>hi kim</b> (변수 치환)', 'c1', 68), MINI(tSq, "작은따옴표 'hi $name'", '→ <b>hi $name</b> (그대로)', 'c2', 68))),
     S('예제 코드',
       C('if [ "$1" -gt 5 ]; then echo "big"\nelif [ "$1" -eq 5 ]; then echo "five"\nelse echo "small"; fi\nsum=0\nfor i in 1 2 3 4; do sum=$((sum + i)); done\necho "sum=$sum"           # sum=10\necho "$# $1"              # 인자 개수, 첫 인자\ncase "$2" in start) echo S;; stop) echo T;; *) echo U;; esac') +
       F(B('./a.sh 7 stop', ''), B('big', '7 &gt; 5'), B('sum=10', ''), B('2 7', '$# $1'), B('T', 'stop', 'hl'))),
@@ -838,29 +1011,24 @@
   );
 
   /* 24 */
-  var icoStar = ICO('<circle cx="14" cy="14" r="3"/><circle cx="4" cy="4" r="2.2"/><circle cx="24" cy="4" r="2.2"/><circle cx="4" cy="24" r="2.2"/><circle cx="24" cy="24" r="2.2"/><path d="M6 6l6 6M22 6l-6 6M6 22l6-6M22 22l-6-6"/>');
-  var icoBus = ICO('<path d="M2 18h24M6 18v-8M14 18v-8M22 18v-8"/><circle cx="6" cy="8" r="2.2"/><circle cx="14" cy="8" r="2.2"/><circle cx="22" cy="8" r="2.2"/>');
-  var icoRing = ICO('<circle cx="14" cy="14" r="10"/><circle cx="14" cy="4" r="2.2"/><circle cx="24" cy="14" r="2.2"/><circle cx="14" cy="24" r="2.2"/><circle cx="4" cy="14" r="2.2"/>');
-  var icoTree = ICO('<circle cx="14" cy="4" r="2.2"/><circle cx="8" cy="14" r="2.2"/><circle cx="20" cy="14" r="2.2"/><circle cx="4" cy="24" r="2.2"/><circle cx="12" cy="24" r="2.2"/><path d="M13 6l-4 6M15 6l4 6M7 16l-2 6M9 16l2 6"/>');
-  var icoMesh = ICO('<circle cx="5" cy="5" r="2.2"/><circle cx="23" cy="5" r="2.2"/><circle cx="5" cy="23" r="2.2"/><circle cx="23" cy="23" r="2.2"/><path d="M7 5h14M5 7v14M23 7v14M7 23h14M7 7l14 14M21 7L7 21"/>');
   CV['인터넷 구성 · 웹서버 · WAS'] = V(
     S('인터넷 = ' + K('TCP/IP') + ' 로 전 세계 네트워크 연결 · 시작은 미 국방성 <b>ARPANET</b>',
       R(4, B('호스트', '클라이언트 · 서버', 'c1'), B('<b>라우터</b>', '경로 선택', 'c2'), B('<b>게이트웨이</b>', '서로 다른 네트워크·프로토콜 연결', 'c3'), B('ISP', '인터넷 서비스 제공자', 'c4'))),
     S('DNS · URL',
-      F(B('www.example.co.kr', '도메인 이름'), B(K('DNS'), '변환', 'hl'), B('IP 주소', '')) +
+      FA(B('www.example.co.kr', '도메인 이름'), B(K('DNS'), '변환', 'hl'), B('IP 주소', '')) +
       FX(' ', B('https://', '프로토콜'), B('shop.kr', '호스트'), B(':443', '포트'), B('/item', '경로'), B('?id=7', '쿼리'))),
     S('규모 (인트라넷 = 기업 내부용 인터넷)', M([['LAN 건물', 25], ['MAN 도시', 60], ['WAN 국가·대륙', 100]])),
     S('망 형태',
       R(3,
-        IB(icoStar, '성형 Star', '중앙 노드에 모두 연결 · 중앙 고장 = 전체 마비', 'c1'),
-        IB(icoBus, '버스 Bus', '한 회선에 여러 노드 · 노드 추가 쉬움', 'c1'),
-        IB(icoRing, '링 Ring', '고리 모양, 이웃과 연결', 'c1'),
-        IB(icoTree, '계층 Tree', '트리 모양으로 분산', 'c1'),
-        IB(icoMesh, '망형 Mesh', '모든 노드끼리 연결 · 회선 ' + K('n(n−1)/2') + ' · 노드당 포트 n−1 · 신뢰성 높음', 'hl'))),
+        MINI(nStar, '성형 Star', '중앙 노드에 모두 연결 · 중앙 고장 = 전체 마비', 'c1'),
+        MINI(nBus, '버스 Bus', '한 회선에 여러 노드 · 노드 추가 쉬움', 'c1'),
+        MINI(nRing, '링 Ring', '고리 모양, 이웃과 연결', 'c1'),
+        MINI(nTree, '계층 Tree', '트리 모양으로 분산', 'c1'),
+        MINI(nMesh, '망형 Mesh', '모든 노드끼리 연결 · 회선 ' + K('n(n−1)/2') + ' · 노드당 포트 n−1 · 신뢰성 높음', 'hl'))),
     S('웹서버 vs WAS',
       VS(B('웹서버', 'HTTP 요청 → ' + K('정적 콘텐츠') + '(HTML, 이미지, CSS)<br><b>Apache HTTP Server, Nginx, IIS</b>(Microsoft)', 'c1'),
          B('WAS', 'DB 조회·업무 로직 → ' + K('동적 콘텐츠') + '<br><b>Tomcat</b>, JEUS, WebLogic, WebSphere, JBoss(WildFly)', 'c2')) +
-      F(B('브라우저', ''), B('웹서버', '정적', 'c1'), B('WAS', '동적', 'c2'), B('DB서버', '', 'c3'))),
+      FA(B('브라우저', ''), B('웹서버', '정적', 'c1'), B('WAS', '동적', 'c2'), B('DB서버', '', 'c3'))),
     T('Apache(웹서버) ↔ Tomcat(WAS) 바꿔 묻기 잦음. 웹서버와 WAS를 나누면 부하 분산·보안에 유리')
   );
 
@@ -907,7 +1075,7 @@
   CV['프로토콜 · 포트'] = V(
     S('TCP vs UDP',
       VS(MINI(mTcp, K('TCP'), '연결형 · 신뢰성 · 순서·흐름·오류 제어', 'c1', 90), MINI(mUdp, K('UDP'), '비연결형 · 빠름 · 신뢰성 낮음 · 실시간 스트리밍, DNS', 'c2', 90)) +
-      F(B('SYN', '연결 요청'), B('SYN+ACK', '요청 확인'), B('ACK', '확인', 'hl')) +
+      FA(B('SYN', '연결 요청'), B('SYN+ACK', '요청 확인'), B('ACK', '확인', 'hl')) +
       P(['TCP 3-way handshake'])),
     S('주소 · 제어',
       R(2,
@@ -918,7 +1086,7 @@
     S('포트',
       P(['<b>20/21</b> FTP', '<b>22</b> SSH', '<b>23</b> Telnet', '<b>25</b> SMTP', '<b>53</b> DNS', '<b>69</b> TFTP', '<b>80</b> HTTP', '<b>110</b> POP3', '<b>143</b> IMAP', '<b>443</b> HTTPS'])),
     S('라우팅',
-      VS(B('내부 IGP', '<b>RIP</b> 거리 벡터 · 홉 수 최대 15<br><b>OSPF</b> 링크 상태 · 다익스트라', 'c1'), B('외부 EGP', '<b>BGP</b> 서로 다른 자율 시스템(AS) 사이 · 경로 벡터', 'c2')))
+      VS(MINI(tIgp, '내부 IGP', '<b>RIP</b> 거리 벡터 · 홉 수 최대 15<br><b>OSPF</b> 링크 상태 · 다익스트라', 'c1'), MINI(tEgp, '외부 EGP', '<b>BGP</b> 서로 다른 자율 시스템(AS) 사이 · 경로 벡터', 'c2')))
   );
 
   /* 28 */
