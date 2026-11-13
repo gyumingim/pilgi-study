@@ -1,9 +1,10 @@
 // 차시마다 붙는 쪽지시험: 그 차시 주제 문제를 바로 채점, 최고 점수는 목록에 표시, 틀린 문제는 CBT 오답 노트로
+// 4지선다(window.QBank) 다음, 응용 앞에 인터랙티브 문제(window.QuizIX: 짝 맞추기·순서 맞추기·빈칸 끌어 넣기)가 나온다.
 (function () {
   var KEY = 'pilgi-quiz', WRONG = 'pilgi-cbt-wrong', NUM = ['①', '②', '③', '④'];
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   // 문제의 topic 은 그것으로 시작하는 차시 제목 중 가장 짧은 차시에 속한다
@@ -17,14 +18,29 @@
   function questionsFor(title) {
     return (window.QBank || []).filter(function (q) { return q.topic && !q.exam && owner(q.topic) === title; });
   }
+  // 인터랙티브 문제: 형식이 맞는 것만 (다른 파일이 아직 쓰는 중이어도 깨지지 않게)
+  function ixValid(q) {
+    if (!q || !q.topic || !q.id) return false;
+    if (q.type === 'match') return Array.isArray(q.pairs) && q.pairs.length >= 2 && q.pairs.every(function (p) { return p && p.length === 2; });
+    if (q.type === 'order') return Array.isArray(q.items) && q.items.length >= 2;
+    if (q.type === 'fill') return typeof q.text === 'string' && /\{\{.+?\}\}/.test(q.text);
+    return false;
+  }
+  function ixFor(title) {
+    return (window.QuizIX || []).filter(function (q) { return ixValid(q) && owner(q.topic) === title; });
+  }
+  function isIX(q) { return !!(q.ix || (!q.o && (q.type === 'match' || q.type === 'order' || q.type === 'fill'))); }
   function scores() { return load(KEY, {}); }
-  // 기본 문제(섞어서) 다음에 응용 문제(섞어서)
+  // 기본 문제(섞어서) → 인터랙티브(섞어서) → 응용 문제(섞어서)
   function order(qs) {
-    return shuffle(qs.filter(function (q) { return q.level !== '응용'; })).concat(shuffle(qs.filter(function (q) { return q.level === '응용'; })));
+    var ix = isIX;
+    return shuffle(qs.filter(function (q) { return !ix(q) && q.level !== '응용'; }))
+      .concat(shuffle(qs.filter(ix)))
+      .concat(shuffle(qs.filter(function (q) { return !ix(q) && q.level === '응용'; })));
   }
 
   function mount(card) {
-    var title = card.dataset.title, qs = questionsFor(title);
+    var title = card.dataset.title, qs = questionsFor(title).concat(ixFor(title));
     if (!qs.length) return;
     var box = card.querySelector('.quiz');
     if (!box) { box = document.createElement('section'); box.className = 'quiz'; card.appendChild(box); }
@@ -48,21 +64,90 @@
     });
   }
   function intro(box, title, qs) {
-    var s = scores()[title];
+    var s = scores()[title], nix = qs.filter(isIX).length;
     box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b><span class="qz-meta">' + qs.length + '문제' +
       (s ? ' · 최고 ' + s.best + '/' + s.n + (s.best === s.n ? ' 만점' : '') : '') + '</span></div>' +
-      '<p class="qz-desc">기본 문제 다음에 <b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 문제는 CBT 오답 노트에 들어갑니다.</p>' +
+      '<p class="qz-desc">기본 문제 다음에 ' + (nix ? '<b>짝·순서·빈칸</b> 문제, 그다음 ' : '') + '<b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 4지선다 문제는 CBT 오답 노트에 들어갑니다.</p>' +
       '<button type="button" class="primary qz-start">' + (s ? '다시 풀기' : '쪽지시험 시작') + '</button>' +
       (s && window.PilgiStudy ? window.PilgiStudy.ruleHTML(title) : '');
     box.querySelector('.qz-start').addEventListener('click', function () { run(box, title, order(qs)); });
   }
+
+  /* ---------- 인터랙티브 문제: 풀 때마다 새 판 ----------
+     모든 형식을 '칸(slots) + 낱말 더미(pool)' 하나로 다룬다.
+     chips[c] = 낱말, slots[k] = 칸 k 에 놓인 낱말 번호(없으면 -1), want[k] = 칸 k 의 정답 낱말. */
+  function build(q) {
+    q = q.src || q;
+    var o = { ix: true, src: q, id: q.id, type: q.type, q: q.q || '', e: q.e || '', a: 1, sel: -1, res: null }, want, words;
+    if (q.type === 'match') {
+      o.rows = shuffle(q.pairs.map(function (p) { return { l: p[0], r: p[1] }; }));
+      want = o.rows.map(function (r) { return r.r; }); words = want.slice();
+    } else if (q.type === 'order') {
+      want = q.items.slice(); words = want.slice();
+    } else {
+      o.parts = []; want = [];
+      var re = /\{\{(.+?)\}\}/g, m, last = 0;
+      while ((m = re.exec(q.text))) { o.parts.push(q.text.slice(last, m.index)); want.push(m[1].trim()); last = re.lastIndex; }
+      o.parts.push(q.text.slice(last));
+      words = want.concat(q.extra || []);
+    }
+    o.want = want;
+    // 처음 낱말 더미가 정답 순서 그대로면 위에서부터 누르기만 해도 맞으니 다시 섞는다
+    var chips = shuffle(words);
+    for (var t = 0; t < 12 && words.length > 1 && chips.slice(0, want.length).join('\u0001') === want.join('\u0001'); t++) chips = shuffle(words);
+    o.chips = chips;
+    o.slots = want.map(function () { return -1; });
+    return o;
+  }
+  function inPool(o) { return o.chips.map(function (c, i) { return i; }).filter(function (i) { return o.slots.indexOf(i) < 0; }); }
+  function grade(o) { o.res = o.slots.map(function (c, k) { return c > -1 && o.chips[c] === o.want[k]; }); return o.res.every(Boolean); }
+  var IXNAME = { match: '짝 맞추기', order: '순서 맞추기', fill: '빈칸 채우기' };
+  var IXHOW = { match: '아래 낱말을 끌어다 알맞은 칸에 놓거나, 낱말을 누른 뒤 칸을 누르세요.', order: '낱말을 끌어다 번호 칸에 차례대로 놓거나, 낱말을 누른 뒤 칸을 누르세요.', fill: '낱말을 끌어다 빈칸에 놓거나, 낱말을 누른 뒤 빈칸을 누르세요.' };
+
+  function ixSlot(o, k, extra) {
+    var c = o.slots[k], done = !!o.res, r = done ? (o.res[k] ? ' right' : ' wrong') : '';
+    var lab = c > -1 ? '<span class="ix-chip in" data-c="' + c + '">' + esc(o.chips[c]) + '</span>' : '<span class="ix-ph">' + (o.type === 'fill' ? '　' : '여기에 놓기') + '</span>';
+    return '<button type="button" class="ix-slot' + (c > -1 ? ' full' : '') + (o.sel > -1 && !done ? ' ready' : '') + r + (extra || '') + '" data-s="' + k + '"' +
+      (done ? ' disabled' : '') + ' aria-label="' + (k + 1) + '번 칸' + (c > -1 ? ': ' + esc(o.chips[c]) : ', 비어 있음') + '">' + lab + '</button>' +
+      (done && !o.res[k] ? '<span class="ix-ans">정답 <b>' + esc(o.want[k]) + '</b></span>' : '');
+  }
+  function ixLi(o, i) {
+    var done = !!o.res, ok = done && o.res.every(Boolean), body;
+    if (o.type === 'match') {
+      body = '<div class="ix-match">' + o.rows.map(function (r, k) {
+        return '<div class="ix-row"><span class="ix-left">' + esc(r.l) + '</span><span class="ix-cell">' + ixSlot(o, k) + '</span></div>';
+      }).join('') + '</div>';
+    } else if (o.type === 'order') {
+      body = '<div class="ix-order">' + o.want.map(function (w, k) {
+        return '<div class="ix-row"><span class="ix-n">' + (k + 1) + '</span><span class="ix-cell">' + ixSlot(o, k) + '</span></div>';
+      }).join('') + '</div>';
+    } else {
+      body = '<p class="ix-fill">' + o.parts.map(function (p, k) {
+        return esc(p) + (k < o.want.length ? '<span class="ix-bl">' + ixSlot(o, k, ' ix-blank') + '</span>' : '');
+      }).join('') + '</p>';
+    }
+    var pool = inPool(o), full = o.slots.every(function (c) { return c > -1; });
+    return '<li class="qz-q qz-ix ix-' + o.type + (done ? (ok ? ' ok' : ' no') : '') + '" data-i="' + i + '">' +
+      '<div class="qz-text"><span class="ix-kind">' + IXNAME[o.type] + '</span> ' + o.q + '</div>' +
+      (done ? '' : '<p class="ix-how">' + IXHOW[o.type] + ' 놓인 낱말을 누르면 되돌아갑니다.</p>') + body +
+      (done ? '' : '<div class="ix-pool" data-pool="1" aria-label="낱말">' + (pool.length ? pool.map(function (c) {
+        return '<button type="button" class="ix-chip' + (o.sel === c ? ' sel' : '') + '" data-c="' + c + '" aria-pressed="' + (o.sel === c) + '">' + esc(o.chips[c]) + '</button>';
+      }).join('') : '<span class="ix-empty">낱말을 모두 놓았습니다.</span>') + '</div>' +
+        '<div class="ix-act"><button type="button" class="ix-check"' + (full ? '' : ' disabled') + '>확인</button>' +
+        (full ? '' : '<span class="ix-left-n">빈칸 ' + o.slots.filter(function (c) { return c < 0; }).length + '개 남음</span>') + '</div>') +
+      (done ? '<div class="cbt-exp ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '정답' : '오답 · ' + o.res.filter(Boolean).length + '/' + o.res.length + '칸 맞음') + '</b>' + (o.e ? '<p>' + o.e + '</p>' : '') + '</div>' : '') +
+      '</li>';
+  }
+
   function run(box, title, qs) {
-    if (window.PilgiMix) qs = qs.map(window.PilgiMix);  // 풀 때마다 보기 순서도 섞음
+    // 풀 때마다 보기 순서도 섞음 (4지선다), 인터랙티브는 새 판
+    qs = qs.map(function (q) { return isIX(q) ? build(q) : window.PilgiMix ? window.PilgiMix(q) : q; });
     var ans = qs.map(function () { return -1; });
     function draw() {
       var done = ans.filter(function (a) { return a > -1; }).length, right = ans.filter(function (a, i) { return a === qs[i].a; }).length;
       box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b><span class="qz-meta">' + done + ' / ' + qs.length + ' 풂 · 맞힘 ' + right + '</span></div>' +
         '<ol class="qz-list">' + qs.map(function (q, i) {
+          if (q.ix) return ixLi(q, i);
           var a = ans[i], show = a > -1;
           return '<li class="qz-q' + (show ? (a === q.a ? ' ok' : ' no') : '') + '"><div class="qz-text">' + (q.level === '응용' ? '<span class="qz-lv">응용</span> ' : '') + q.q + '</div>' + (q.code ? '<pre class="cbt-code">' + esc(q.code) + '</pre>' : '') +
             '<div class="qz-opts">' + q.o.map(function (o, k) {
@@ -76,11 +161,14 @@
         b.addEventListener('click', function () {
           var i = +b.dataset.i, k = +b.dataset.k; if (ans[i] > -1) return;
           ans[i] = k; record(qs[i], k);
-          if (ans.every(function (x) { return x > -1; })) finish();
-          var y = window.scrollY; draw(); window.scrollTo(0, y);
+          after();
         });
       });
       var ag = box.querySelector('.qz-again'); if (ag) ag.addEventListener('click', function () { run(box, title, order(qs)); box.scrollIntoView({ block: 'start' }); });
+    }
+    function after() {
+      if (ans.every(function (x) { return x > -1; })) finish();
+      var y = window.scrollY; draw(); window.scrollTo(0, y);
     }
     // 결과 문구: '다음 차시로' 는 완료 조건(쪽지 80% + 기출 60%)을 다 채웠을 때만 (study.js 의 한 줄 규칙과 같은 말)
     function endHTML(right) {
@@ -98,8 +186,129 @@
       save(KEY, S); badges();
       if (window.PilgiStudy) window.PilgiStudy.check(title);  // 규칙 충족 시 '이 차시 완료' 자동 체크
     }
+
+    // 인터랙티브 문제 한 개만 다시 그림 (누르거나 끌 때마다 전체를 다시 그리지 않게). 키보드 초점은 같은 자리로 되돌린다.
+    function redrawIX(i) {
+      var li = box.querySelector('.qz-ix[data-i="' + i + '"]'); if (!li) return;
+      var f = document.activeElement, key = null;
+      if (f && li.contains(f)) key = f.dataset.s != null ? '[data-s="' + f.dataset.s + '"]' : f.dataset.c != null ? '.ix-pool [data-c="' + f.dataset.c + '"]' : f.classList.contains('ix-check') ? '.ix-check' : null;
+      var t = document.createElement('div'); t.innerHTML = '<ol>' + ixLi(qs[i], i) + '</ol>';
+      var nl = t.firstChild.firstChild; li.replaceWith(nl);
+      if (key) { var g = nl.querySelector(key) || nl.querySelector('.ix-pool .ix-chip') || nl.querySelector('.ix-check:not([disabled])') || nl.querySelector('.ix-slot'); if (g) g.focus(); }
+    }
+    // 동작: 낱말 c 를 칸 k 에 놓기 (칸에 있던 낱말은 더미로, 다른 칸에서 왔으면 두 칸을 맞바꿈)
+    function place(o, c, k) {
+      var from = o.slots.indexOf(c), old = o.slots[k];
+      if (from === k) return;
+      o.slots[k] = c;
+      if (from > -1) o.slots[from] = old;   // 칸 ↔ 칸: 맞바꿈 (old 가 -1 이면 빈칸이 됨)
+      o.sel = -1;
+    }
+    function unplace(o, c) { var k = o.slots.indexOf(c); if (k > -1) o.slots[k] = -1; o.sel = -1; }
+    var ctl = {
+      tap: function (el) {
+        var li = el.closest('.qz-ix'); if (!li) return;
+        var i = +li.dataset.i, o = qs[i]; if (!o || !o.ix || o.res) return;
+        if (el.classList.contains('ix-check')) {
+          if (o.slots.some(function (c) { return c < 0; })) return;
+          ans[i] = grade(o) ? 1 : 0; after(); return;
+        }
+        var slot = el.closest('.ix-slot'), chip = el.closest('.ix-pool .ix-chip');
+        if (chip) { var c = +chip.dataset.c; o.sel = o.sel === c ? -1 : c; }
+        else if (slot) {
+          var k = +slot.dataset.s;
+          if (o.sel > -1) place(o, o.sel, k);
+          else if (o.slots[k] > -1) unplace(o, o.slots[k]);   // 놓인 낱말 누르기 → 더미로 되돌림
+        } else return;
+        redrawIX(i);
+      },
+      drop: function (li, c, target) {
+        var i = +li.dataset.i, o = qs[i]; if (!o || !o.ix || o.res) return;
+        if (target.slot != null) place(o, c, target.slot);
+        else if (target.pool) unplace(o, c);
+        else return;
+        redrawIX(i);
+      }
+    };
+    box._ixCtl = ctl;
+    wireIX(box);
     draw();
   }
+
+  /* ---------- 끌어 놓기: 포인터 이벤트 (마우스·터치·펜 공통). HTML5 드래그는 폰에서 안 되므로 쓰지 않는다 ---------- */
+  function wireIX(box) {
+    if (box._ixWired) return; box._ixWired = true;
+    var d = null, suppress = false, EDGE = 56;
+    function targetAt(x, y) {
+      var el = document.elementFromPoint(x, y); if (!el || !d) return null;
+      if (el.closest('.qz-ix') !== d.li) return null;
+      var s = el.closest('.ix-slot'); if (s && !s.disabled) return { slot: +s.dataset.s, el: s };
+      var p = el.closest('.ix-pool'); if (p) return { pool: true, el: p };
+      return null;
+    }
+    function mark(t) {
+      if (d.over && (!t || d.over !== t.el)) d.over.classList.remove('ix-over');
+      d.over = t ? t.el : null; if (d.over) d.over.classList.add('ix-over');
+    }
+    function move(x, y) {
+      d.x = x; d.y = y;
+      d.ghost.style.left = (x - d.dx) + 'px'; d.ghost.style.top = (y - d.dy) + 'px';
+      mark(targetAt(x, y));
+    }
+    // 화면 위·아래 끝 가까이 끌면 조금씩 저절로 스크롤
+    function edgeTick() {
+      if (!d || !d.on) return;
+      var v = d.y < EDGE ? -Math.ceil((EDGE - d.y) / 4) : d.y > window.innerHeight - EDGE ? Math.ceil((d.y - window.innerHeight + EDGE) / 4) : 0;
+      if (v) { window.scrollBy(0, v); mark(targetAt(d.x, d.y)); }
+    }
+    function end(ok) {
+      if (!d) return;
+      var t = d.on && ok ? targetAt(d.x, d.y) : null, li = d.li, c = d.c, was = d.on;
+      clearInterval(d.timer);
+      if (d.ghost) d.ghost.remove();
+      if (d.src) d.src.classList.remove('ix-dragging');
+      if (d.over) d.over.classList.remove('ix-over');
+      document.documentElement.classList.remove('ix-drag-on');
+      d = null;
+      if (was) { suppress = true; if (t && box._ixCtl) box._ixCtl.drop(li, c, t); }
+    }
+    box.addEventListener('pointerdown', function (e) {
+      suppress = false;
+      if (e.button > 0 || d) return;
+      var chip = e.target.closest('.ix-chip'); if (!chip) return;
+      var li = chip.closest('.qz-ix'); if (!li || li.classList.contains('ok') || li.classList.contains('no')) return;
+      var src = chip.closest('.ix-slot') || chip;
+      if (src.disabled) return;
+      d = { id: e.pointerId, li: li, c: +chip.dataset.c, src: src, chip: chip, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, on: false };
+      if (e.pointerType === 'mouse') e.preventDefault();   // 글자 선택 막기 (초점은 아래 click 에서 따로)
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.on) {
+        if (Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) < 7) return;
+        var r = d.chip.getBoundingClientRect();
+        d.on = true; d.dx = d.sx - r.left; d.dy = d.sy - r.top;
+        d.ghost = d.chip.cloneNode(true); d.ghost.className = 'ix-chip ix-ghost';
+        d.ghost.style.width = r.width + 'px';
+        document.body.appendChild(d.ghost);
+        d.src.classList.add('ix-dragging');
+        document.documentElement.classList.add('ix-drag-on');
+        d.timer = setInterval(edgeTick, 30);
+      }
+      e.preventDefault();
+      move(e.clientX, e.clientY);
+    }, { passive: false });
+    window.addEventListener('pointerup', function (e) { if (d && e.pointerId === d.id) end(true); });
+    window.addEventListener('pointercancel', function (e) { if (d && e.pointerId === d.id) end(false); });
+    window.addEventListener('keydown', function (e) { if (d && d.on && e.key === 'Escape') end(false); });
+    // 누르기(마우스 클릭·손가락 탭·키보드 Enter/Space) — 끌기가 끝난 바로 그 클릭은 무시
+    box.addEventListener('click', function (e) {
+      var el = e.target.closest('.ix-chip, .ix-slot, .ix-check'); if (!el || !el.closest('.qz-ix')) return;
+      if (suppress && e.detail !== 0) { suppress = false; return; }
+      if (box._ixCtl) box._ixCtl.tap(el.closest('.ix-slot') || el);
+    });
+  }
+
   function record(q, k) {
     var w = load(WRONG, []), i = w.indexOf(q.id);
     if (k === q.a) { if (i > -1) w.splice(i, 1); } else if (i < 0) w.push(q.id);
@@ -122,6 +331,7 @@
       b.appendChild(t);
     });
   }
+  window.PilgiQuiz = { mount: mount };   // 시험·점검용 (데이터를 넣은 뒤 다시 붙이기)
   document.addEventListener('lesson-shown', function (e) { mount(e.detail); badges(); });
   var cur = document.querySelector('.card:not([hidden])');
   if (cur && cur.closest('section.subj') && !cur.closest('section.subj').hidden) { mount(cur); badges(); }
