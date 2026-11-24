@@ -137,3 +137,43 @@ html.ix-drag-on,html.ix-drag-on *{cursor:grabbing !important;user-select:none !i
   .ix-pool{padding:8px;gap:6px}
   .ix-chip{padding:6px 10px}
 }
+
+/* ---------- 오늘 카드: 복습 쪽지 · 누적 정답률 / 학습 계획 복습일 바로 시작 / CBT 이어 풀기 · 회차 구간 (움직임 없음) ---------- */
+.td-rv{margin:0 0 10px}
+.td-rv > small,.td-stat summary small{color:var(--muted);font-size:.875rem}
+.td-rv .td-list{margin-top:6px}
+button.td-it{font:inherit;font-size:1.0625rem;font-weight:700;cursor:pointer;text-align:left}
+.td-it small{font-weight:600;color:var(--muted)}
+.td-more{align-self:center;color:var(--muted);font-size:.9375rem}
+.td-stat{margin:0 0 10px;border-top:1px solid var(--line);padding-top:8px}
+.td-stat summary{cursor:pointer;font-size:1rem}
+.td-bars{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.tb-row{display:grid;grid-template-columns:minmax(0,13rem) 1fr 6.5rem;gap:8px;align-items:center;font-size:.9375rem}
+.tb-n{overflow-wrap:anywhere}
+.tb-track{position:relative;height:14px;background:var(--paper);border:1px solid var(--line)}
+.tb-track i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
+.tb-track i.low{background:var(--bad)}
+.tb-40{position:absolute;left:40%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.tb-s{font-family:var(--f-mono,monospace);font-weight:700;text-align:right}
+.tb-s small{font-weight:400;color:var(--muted)}
+.td-weak-h{margin:8px 0 2px;font-weight:700}
+.td-weak{margin:0;padding-left:1.4em}
+.td-weak li{margin:2px 0}
+.td-weak a{color:var(--accent);font-weight:700}
+.td-weak small{color:var(--muted)}
+.pl-go{display:block;width:100%;font:inherit;text-align:left;background:none;border:1px solid var(--line);padding:6px 8px;color:var(--ink);cursor:pointer}
+.pl-go b{color:var(--accent);white-space:nowrap}
+.pl-go:hover{border-color:var(--accent)}
+.td-task{display:inline;width:auto;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--line)}
+.cbt-resume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 12px;border:2px solid var(--accent);background:var(--surface)}
+.cbt-resume span{flex:1 1 12rem;color:var(--muted)}
+.cbt-resume button{font:inherit;font-weight:700;padding:8px 14px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.cbt-resume button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.ce.cseg.done{border-color:var(--ok)}
+.ce:disabled{opacity:.5;cursor:default}
+.ce .ce-pr{color:var(--accent)}
+.cbt-back{font:inherit;padding:8px 14px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;margin-top:12px}
+@media (max-width:600px){
+  .tb-row{grid-template-columns:1fr 6rem}
+  .tb-n{grid-column:1/-1}
+}

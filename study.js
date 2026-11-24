@@ -216,15 +216,17 @@
     // 복습: 하루 시간에 맞춰 기출 회차를 쪼갬 (150분 이상이면 100문항 한 번에). 공개 사이트는 기출이 없어 오답 노트 위주
     var exams = Object.keys((window.QBank || []).reduce(function (m, q) { if (q.exam && !q.old) m[q.exam] = 1; return m; }, {})).sort().reverse();
     var chunkQ = mins >= 150 ? 100 : mins >= 90 ? 40 : mins >= 45 ? 20 : 10, parts = [];
-    exams.forEach(function (e) { for (var a = 1; a <= 100; a += chunkQ) parts.push('기출 ' + e.replace(/-/g, '.') + ' ' + (chunkQ === 100 ? '회차 전체(100문항, 150분)' : a + '~' + Math.min(100, a + chunkQ - 1) + '번')); });
-    var pi = 0;
+    exams.forEach(function (e) { for (var a = 1; a <= 100; a += chunkQ) parts.push({ t: '기출 ' + e.replace(/-/g, '.') + ' ' + (chunkQ === 100 ? '회차 전체(100문항, 150분)' : a + '~' + Math.min(100, a + chunkQ - 1) + '번'), act: { m: 'exam', a: { d: e, a: a, b: Math.min(100, a + chunkQ - 1) } } }); });
+    // 과목별 연습은 누적 정답률이 가장 낮은 과목 (기록이 없으면 1과목)
+    var SS = window.PilgiData.stats().subj, weakS = [1, 2, 3, 4].sort(function (a, b) { var x = SS[a], y = SS[b]; return (x.n ? x.c / x.n : 2) - (y.n ? y.c / y.n : 2) || a - b; })[0];
+    var pi = 0, WR = { m: 'wrong' }, NEW = { m: 'new27' };
     for (var r = 0; r < review && sd + r < days.length; r++) {
-      var task;
-      if (r === review - 1) task = mins >= 120 ? '실전 모의고사(2027년형 80문항 120분) + 오답 노트 마지막 정리' : '오답 노트 마지막 정리 + 빈출 ★★★ 차시 쪽지시험 다시';
-      else if (review > 14 && r % 7 === 6) task = mins >= 120 ? '실전 모의고사(2027년형 80문항 120분) + 과목별 점수 확인(40점 미만 과목 차시 다시)' : 'CBT 과목별 연습 — 점수 낮은 과목의 ★★★ 차시 쪽지시험 다시';
-      else if (parts.length && r % 3 !== 2) task = parts[pi++ % parts.length] + ' + 틀린 문제 관련 차시 다시 보기';
-      else task = '오답 노트 풀기 + 완료(✓) 안 된 차시 다시';
-      rows.push({ d: days[sd + r], review: task });
+      var task, act;
+      if (r === review - 1) { task = mins >= 120 ? '실전 모의고사(2027년형 80문항 120분) + 오답 노트 마지막 정리' : '오답 노트 마지막 정리 + 빈출 ★★★ 차시 쪽지시험 다시'; act = mins >= 120 ? NEW : WR; }
+      else if (review > 14 && r % 7 === 6) { task = mins >= 120 ? '실전 모의고사(2027년형 80문항 120분) + 과목별 점수 확인(40점 미만 과목 차시 다시)' : 'CBT 과목별 연습 — 점수 낮은 과목의 ★★★ 차시 쪽지시험 다시'; act = mins >= 120 ? NEW : { m: 'sub', a: weakS }; }
+      else if (parts.length && r % 3 !== 2) { var pt = parts[pi++ % parts.length]; task = pt.t + ' + 틀린 문제 관련 차시 다시 보기'; act = pt.act; }
+      else { task = '오답 노트 풀기 + 완료(✓) 안 된 차시 다시'; act = WR; }
+      rows.push({ d: days[sd + r], review: task, act: act });
     }
     var todayRow = -1;
     rows.forEach(function (row, i) { if (row.d && ymd(row.d) === tk) todayRow = i; });
@@ -236,6 +238,7 @@
     R.cap = cap; R.need = need; R.lightMin = lightMin; R.fin = fin; R.dleft = Math.round((exam - today) / 864e5);
     R.todayItems = todayRow > -1 && rows[todayRow].items ? rows[todayRow].items : null;
     R.todayTask = todayRow > -1 && rows[todayRow].review ? rows[todayRow].review : null;
+    R.todayAct = todayRow > -1 && rows[todayRow].act ? rows[todayRow].act : null;
     return R;
   }
   // 오늘 목록에서 t 다음으로 남은 차시
@@ -270,7 +273,7 @@
         var cls = (i === todayRow ? 'today ' : '') + (row.review ? 'rev' : '');
         var items = row.items || [], nd = items.filter(function (it) { return it.st === 'done'; }).length;
         return '<li class="' + cls + '"><span class="pd">' + md(row.d) + (i === todayRow ? ' <em>오늘' + (items.length ? ' ' + nd + '/' + items.length : '') + '</em>' : '') + '</span><span class="pi">' +
-          (row.review ? '<span class="pl-task">' + row.review + '</span>' : items.length ? items.map(function (it) {
+          (row.review ? taskBtn(row.review, row.act, 'pl-task') : items.length ? items.map(function (it) {
             return '<a href="#' + it.id + '" class="pl-it ' + it.st + '">' + (it.st === 'done' ? '✓ ' : it.st === 'quiz' ? '◐ ' : it.st === 'known' ? '○ ' : '') + it.t + (it.tier ? ' <small>' + TIER_LABEL[it.tier] + '</small>' : '') + '</a>';
           }).join('') : '<span class="pl-task">남은 차시 없음 — 오답 노트·빠른 10문제</span>') + '</span></li>';
       }).join('') + '</ol>' +
@@ -279,6 +282,17 @@
     wire(root);
     var t = root.querySelector('.plan-days li.today'); if (t && root.offsetParent) { var ol = t.parentNode; ol.scrollTop = t.offsetTop - ol.offsetTop - 8; }
   }
+  // 복습일 과제: 누르면 그 CBT 가 바로 시작 (오답이 없으면 빠른 10문제)
+  function taskBtn(text, act, cls) {
+    if (!act) return '<span class="' + cls + '">' + text + '</span>';
+    return '<button type="button" class="' + cls + ' pl-go" data-act="' + escA(JSON.stringify(act)) + '">' + text + ' <b>시작 →</b></button>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pl-go'); if (!b || !window.PilgiCBT) return;
+    var a; try { a = JSON.parse(b.dataset.act); } catch (er) { return; }
+    if (a.m === 'wrong' && !window.PilgiCBT.wrongCount() && !window.PilgiData.wrongIds().length) a = { m: 'quick' };
+    window.PilgiCBT.start(a.m, a.a);
+  });
   function wire(root) {
     var di = root.querySelector('#plan-date'), re = root.querySelector('#plan-rest'), mi = root.querySelector('#plan-min'),
       pa = root.querySelector('#plan-pace'), fi = root.querySelector('#plan-fin');
@@ -340,9 +354,16 @@
           return '<a href="#' + it.id + '" class="td-it' + (ok ? ' done' : '') + '">' + (ok ? '<span class="td-ck">✓</span>' : '') + '<span class="td-t">' + it.t + '</span>' + (ok ? '' : ' →') + '</a>';
         }).join('') + '</div>' +
           (nd === its.length ? '<p class="td-msg">오늘 차시를 다 끝냈습니다. 남은 시간은 빠른 10문제나 오답 노트로.</p>' : '');
-      } else if (R.todayTask) body += '<p class="td-msg"><b>복습일:</b> ' + R.todayTask + '</p>';
+      } else if (R.todayTask) body += '<p class="td-msg"><b>복습일:</b> ' + taskBtn(R.todayTask, R.todayAct, 'td-task') + '</p>';
       else body += '<p class="td-msg">오늘은 쉬는 날입니다. <a href="#s6-1" class="td-plan">학습 계획 보기</a></p>';
     }
+    var due = window.PilgiData.dueReviews();
+    if (due.length) {
+      body += '<div class="td-rv"><b>복습 쪽지</b> <small>완료 3·7·21일 뒤 · 그 차시에서 틀린 것 + 무작위 몇 문제</small><div class="td-list">' + due.slice(0, 4).map(function (d) {
+        return '<button type="button" class="td-it td-rvgo" data-t="' + escA(d.t) + '" data-s="' + d.stage + '" data-id="' + d.id + '"><span class="td-t">' + d.t + '</span> <small>' + d.stage + '일</small></button>';
+      }).join('') + (due.length > 4 ? '<span class="td-more">+' + (due.length - 4) + '개는 내일</span>' : '') + '</div></div>';
+    }
+    body += statHTML();
     body += '<div class="td-acts"><button type="button" class="td-quick">빠른 10문제</button>' +
       '<button type="button" class="td-wrong"' + (wrongN ? '' : ' disabled') + '>오답 ' + wrongN + '개' + (wrongN ? ' 풀기' : '') + '</button>' +
       (R.rows ? '<a href="#s6-1" class="td-plan">학습 계획</a>' : '') + '</div>';
@@ -353,7 +374,33 @@
     box.innerHTML = sum + '</summary><div class="td-body">' + body + '</div>';
     box.querySelector('.td-quick').addEventListener('click', function () { if (window.PilgiCBT) window.PilgiCBT.start('quick'); });
     box.querySelector('.td-wrong').addEventListener('click', function () { if (window.PilgiCBT) window.PilgiCBT.start('wrong'); });
+    [].forEach.call(box.querySelectorAll('.td-rvgo'), function (b) {
+      b.addEventListener('click', function () {
+        var m = b.dataset.id.match(/^(s\d)-(\d+)$/);
+        if (m && window.Lesson) window.Lesson.go(m[1], +m[2]);
+        if (window.PilgiQuiz && window.PilgiQuiz.review) window.PilgiQuiz.review(b.dataset.t, +b.dataset.s);
+      });
+    });
+    var sd = box.querySelector('.td-stat');   // 펼침 상태는 이 기기만 (동기화 안 함)
+    if (sd) { try { sd.open = localStorage.getItem('todayStat') === '1'; } catch (e) {} sd.addEventListener('toggle', function () { try { localStorage.setItem('todayStat', sd.open ? '1' : '0'); } catch (e) {} }); }
     var f = box.querySelector('.td-first'); if (f) f.addEventListener('click', function () { window.PilgiResume = null; if (window.Lesson) window.Lesson.go('s1', 1); });
+  }
+  // 누적 정답률: 과목별 막대(과락선 40%) + 약한 차시 5개 (3문제 이상 푼 차시 중 정답률 낮은 순)
+  var SUBJ = { 1: '소프트웨어 개발', 2: '데이터베이스 구축', 3: '프로그래밍 언어 활용', 4: '정보시스템 구축관리' };
+  function statHTML() {
+    var S = window.PilgiData.stats(), tot = 0;
+    [1, 2, 3, 4].forEach(function (k) { tot += S.subj[k].n; });
+    if (!tot) return '';
+    var weak = Object.keys(S.by).map(function (t) { return S.by[t]; }).filter(function (r) { return r.n >= 3 && r.id; })
+      .sort(function (a, b) { return a.c / a.n - b.c / b.n || b.n - a.n; }).slice(0, 5).filter(function (r) { return r.c / r.n < 0.8; });
+    return '<details class="td-stat"><summary><b>누적 정답률</b> <small>지금까지 푼 ' + tot + '문제 · 세로선 = 과락 40%</small></summary><div class="td-bars">' + [1, 2, 3, 4].map(function (k) {
+      var x = S.subj[k], pc = x.n ? Math.round(x.c / x.n * 100) : null;
+      return '<div class="tb-row"><span class="tb-n">' + k + '. ' + SUBJ[k] + '</span><span class="tb-track"><i style="width:' + (pc || 0) + '%"' + (pc != null && pc < 40 ? ' class="low"' : '') + '></i><b class="tb-40"></b></span>' +
+        '<span class="tb-s">' + (pc == null ? '–' : pc + '%') + ' <small>' + x.c + '/' + x.n + '</small></span></div>';
+    }).join('') + '</div>' +
+      (weak.length ? '<p class="td-weak-h">약한 차시</p><ol class="td-weak">' + weak.map(function (r) {
+        return '<li><a href="#' + r.id + '">' + r.t + '</a> <small>' + Math.round(r.c / r.n * 100) + '% (' + r.c + '/' + r.n + ')</small></li>';
+      }).join('') + '</ol>' : '') + '</details>';
   }
   // 오늘 카드 링크 #s6-1 이 지금 차시와 같으면 hashchange 가 안 생기므로 직접 이동
   document.addEventListener('click', function (e) {

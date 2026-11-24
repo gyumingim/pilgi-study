@@ -66,8 +66,8 @@
   function intro(box, title, qs) {
     var s = scores()[title], nix = qs.filter(isIX).length;
     box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b><span class="qz-meta">' + qs.length + '문제' +
-      (s ? ' · 최고 ' + s.best + '/' + s.n + (s.best === s.n ? ' 만점' : '') : '') + '</span></div>' +
-      '<p class="qz-desc">기본 문제 다음에 ' + (nix ? '<b>짝·순서·빈칸</b> 문제, 그다음 ' : '') + '<b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 4지선다 문제는 CBT 오답 노트에 들어갑니다.</p>' +
+      (s ? ' · 최고 ' + s.best + '/' + s.n + (s.best === s.n ? ' 만점' : '') + (s.first != null ? ' · 첫 시도 ' + s.first + '/' + s.n + (s.fd ? ' (' + (new Date(s.fd).getMonth() + 1) + '/' + new Date(s.fd).getDate() + ')' : '') : '') + (s.d ? ' · 마지막 ' + (new Date(s.d).getMonth() + 1) + '/' + new Date(s.d).getDate() : '') : '') + '</span></div>' +
+      '<p class="qz-desc">기본 문제 다음에 ' + (nix ? '<b>짝·순서·빈칸</b> 문제, 그다음 ' : '') + '<b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 문제는 오답 노트에 들어갑니다.</p>' +
       '<button type="button" class="primary qz-start">' + (s ? '다시 풀기' : '쪽지시험 시작') + '</button>' +
       (s && window.PilgiStudy ? window.PilgiStudy.ruleHTML(title) : '');
     box.querySelector('.qz-start').addEventListener('click', function () { run(box, title, order(qs)); });
@@ -139,13 +139,16 @@
       '</li>';
   }
 
-  function run(box, title, qs) {
+  // opts.kind: 없으면 차시 쪽지시험(점수 기록) · 'review' 복습 쪽지(opts.stage) · 'wrong' 오답 다시 풀기 (점수 기록 안 함)
+  function run(box, title, qs, opts) {
+    opts = opts || {};
+    var raw = qs;
     // 풀 때마다 보기 순서도 섞음 (4지선다), 인터랙티브는 새 판
     qs = qs.map(function (q) { return isIX(q) ? build(q) : window.PilgiMix ? window.PilgiMix(q) : q; });
     var ans = qs.map(function () { return -1; });
     function draw() {
       var done = ans.filter(function (a) { return a > -1; }).length, right = ans.filter(function (a, i) { return a === qs[i].a; }).length;
-      box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b><span class="qz-meta">' + done + ' / ' + qs.length + ' 풂 · 맞힘 ' + right + '</span></div>' +
+      box.innerHTML = '<div class="qz-head"><span class="qz-badge">' + (opts.kind === 'review' ? '복습 쪽지 · 완료 ' + opts.stage + '일 뒤' : opts.kind === 'wrong' ? '오답 다시' : '쪽지시험') + '</span><b>' + title + '</b><span class="qz-meta">' + done + ' / ' + qs.length + ' 풂 · 맞힘 ' + right + '</span></div>' +
         '<ol class="qz-list">' + qs.map(function (q, i) {
           if (q.ix) return ixLi(q, i);
           var a = ans[i], show = a > -1;
@@ -164,7 +167,7 @@
           after();
         });
       });
-      var ag = box.querySelector('.qz-again'); if (ag) ag.addEventListener('click', function () { run(box, title, order(qs)); box.scrollIntoView({ block: 'start' }); });
+      var ag = box.querySelector('.qz-again'); if (ag) ag.addEventListener('click', function () { run(box, title, opts.kind ? raw : order(qs), opts); box.scrollIntoView({ block: 'start' }); });
     }
     function after() {
       if (ans.every(function (x) { return x > -1; })) finish();
@@ -172,6 +175,12 @@
     }
     // 결과 문구: '다음 차시로' 는 완료 조건(쪽지 80% + 기출 60%)을 다 채웠을 때만 (study.js 의 한 줄 규칙과 같은 말)
     function endHTML(right) {
+      if (opts.kind) {
+        var left = opts.kind === 'wrong' ? qs.filter(function (q) { return window.PilgiData.isWrong(q.id); }).length : 0;
+        return '<div class="qz-end ' + (right === qs.length ? 'perfect' : '') + '"><b>' + right + ' / ' + qs.length + '</b><span>' +
+          (opts.kind === 'review' ? '복습 기록됨. 틀린 문제는 오답 노트에 남습니다.' : '오답 노트에 남은 문제 ' + left + '개 (다른 날 2번 연속 맞히면 빠집니다).') + '</span>' +
+          '<button type="button" class="qz-again">다시 풀기</button></div>';
+      }
       var n = qs.length, pass = right >= Math.ceil(n * 0.8), S = window.PilgiStudy, R = S ? S.rule(title) : { met: pass, needPast: false };
       var msg = pass && R.met ? (right === n ? '만점! 이 차시 완료입니다.' : '완료 기준(80%) 통과. 틀린 해설만 다시 읽어 보세요.')
         : pass ? '쪽지시험 통과. 이 차시 기출 60%까지 맞히면 완료입니다.'
@@ -181,6 +190,12 @@
         '<button type="button" class="qz-again">다시 풀기 (순서 섞기)</button>' + (S ? S.ruleHTML(title) : '') + '</div>';
     }
     function finish() {
+      if (opts.kind) {
+        var r0 = ans.filter(function (a, i) { return a === qs[i].a; }).length;
+        if (opts.kind === 'review') window.PilgiData.doneReview(title, opts.stage, r0, qs.length);
+        document.dispatchEvent(new CustomEvent('pilgi-progress'));
+        return;
+      }
       var right = ans.filter(function (a, i) { return a === qs[i].a; }).length, S = scores(), p = S[title] || { best: 0, n: qs.length, tries: 0 }, now = Date.now();
       // d: 마지막으로 푼 시각, first·fd: 첫 시도 점수와 시각 (예전 기록에는 없음 → 이번 것이 첫 기록이면 첫 시도로)
       var e = { best: Math.max(p.best, right), n: qs.length, last: right, tries: (p.tries || 0) + 1, d: now };
@@ -329,7 +344,25 @@
       b.appendChild(t);
     });
   }
-  window.PilgiQuiz = { mount: mount };   // 시험·점검용 (데이터를 넣은 뒤 다시 붙이기)
+  // 문제 목록 그대로 풀기 (CBT 의 짝·순서·빈칸 오답 등)
+  function runList(box, label, qs, opts) { box.classList.add('quiz'); wireIX(box); run(box, label, qs, opts || { kind: 'wrong' }); }
+  // 복습 쪽지: 그 차시에서 오답 노트에 있는 문제(기출 포함, 최대 10) + 나머지에서 무작위 5문제
+  function review(title, stage) {
+    var card = [].filter.call(document.querySelectorAll('section.subj .card'), function (c) { return c.dataset.title === title; })[0];
+    if (!card) return;
+    var PD = window.PilgiData, all = questionsFor(title).concat(ixFor(title));
+    (window.QBank || []).forEach(function (q) { if (q.exam && q.topic && owner(q.topic) === title) all.push(q); });
+    var W = PD.wrongIds(), wset = {}; W.forEach(function (id, i) { wset[id] = i + 1; });
+    var wq = all.filter(function (q) { return wset[q.id]; }).sort(function (a, b) { return wset[a.id] - wset[b.id]; }).slice(0, 10);
+    var rest = shuffle(all.filter(function (q) { return !wset[q.id] && !q.exam; })).slice(0, 5);
+    var qs = wq.concat(rest); if (!qs.length) return;
+    var box = card.querySelector('.quiz.rv') || document.createElement('section');
+    box.className = 'quiz rv'; card.appendChild(box);
+    wireIX(box);
+    run(box, title, qs, { kind: 'review', stage: stage });
+    box.scrollIntoView({ block: 'start' });
+  }
+  window.PilgiQuiz = { mount: mount, runList: runList, review: review };   // 시험·점검용 (데이터를 넣은 뒤 다시 붙이기)
   document.addEventListener('lesson-shown', function (e) { mount(e.detail); badges(); });
   var cur = document.querySelector('.card:not([hidden])');
   if (cur && cur.closest('section.subj') && !cur.closest('section.subj').hidden) { mount(cur); badges(); }
