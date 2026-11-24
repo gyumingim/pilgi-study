@@ -561,9 +561,9 @@
       var arr = [3, 8, 12, 17, 23, 31, 42, 56, 64, 77], t = 42, F = [], lo = 0, hi = arr.length - 1;
       F.push({ lo: lo, hi: hi, mid: -1, msg: '정렬된 배열에서 <b>42</b>를 찾습니다. low = 0, high = 9' });
       while (lo <= hi) {
-        var mid = Math.floor((lo + hi) / 2);
-        if (arr[mid] === t) { F.push({ lo: lo, hi: hi, mid: mid, found: 1, msg: 'mid = (' + lo + '+' + hi + ')/2 = ' + mid + ' → ' + arr[mid] + ' 찾음! 비교 ' + F.length + '번 (순차 검색이면 7번)' }); break; }
-        F.push({ lo: lo, hi: hi, mid: mid, msg: 'mid = (' + lo + '+' + hi + ')/2 = ' + mid + ' → ' + arr[mid] + (arr[mid] < t ? ' &lt; 42 이므로 오른쪽 절반만 남김' : ' &gt; 42 이므로 왼쪽 절반만 남김') });
+        var mid = Math.floor((lo + hi) / 2), mf = (lo + hi) % 2 ? 'mid = (' + lo + '+' + hi + ')/2 = ' + ((lo + hi) / 2) + ' → 소수 버림 <b>' + mid + '</b>' : 'mid = (' + lo + '+' + hi + ')/2 = <b>' + mid + '</b>';
+        if (arr[mid] === t) { F.push({ lo: lo, hi: hi, mid: mid, found: 1, msg: mf + ' → ' + arr[mid] + ' 찾음! 비교 ' + F.length + '번 (순차 검색이면 7번)' }); break; }
+        F.push({ lo: lo, hi: hi, mid: mid, msg: mf + ' → ' + arr[mid] + (arr[mid] < t ? ' &lt; 42 이므로 오른쪽 절반만 남김' : ' &gt; 42 이므로 왼쪽 절반만 남김') });
         if (arr[mid] < t) lo = mid + 1; else hi = mid - 1;
       }
       stage.innerHTML = '<div class="cells">' + arr.map(function (v, k) { return '<div class="cell"><small>' + k + '</small>' + v + '<em></em></div>'; }).join('') + '</div>';
