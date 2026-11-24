@@ -5,7 +5,7 @@
   var F = window.PilgiFreq || { exams: 0, counts: {} }, IDS = window.PilgiFreqIds || null;
   // 복수 정답(기출 '확정 답안' 정정) 지원: q.acc = [정답 인덱스들]
   function okA(q, k) { return q.acc ? q.acc.indexOf(k) > -1 : k === q.a; }
-  var NUM = ['①', '②', '③', '④'], PLAN = 'pilgi-plan', QUIZ = 'pilgi-quiz', WRONG = 'pilgi-cbt-wrong';
+  var NUM = ['①', '②', '③', '④'], PLAN = 'pilgi-plan', QUIZ = 'pilgi-quiz';
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function count(t) { return F.counts[t] || 0; }
@@ -112,9 +112,7 @@
       box.querySelectorAll('.opt').forEach(function (b) {
         b.addEventListener('click', function () {
           var i = +b.dataset.i, k = +b.dataset.k; if (ans[i] > -1) return; ans[i] = k;
-          var w = load(WRONG, []), j = w.indexOf(qs[i].id);
-          if (okA(qs[i], k)) { if (j > -1) w.splice(j, 1); } else if (j < 0) w.push(qs[i].id);
-          save(WRONG, w);
+          window.PilgiData.answer(qs[i], okA(qs[i], k), { title: card.dataset.title });
           if (ans.every(function (x) { return x > -1; })) {
             var right = ans.filter(function (x, j) { return okA(qs[j], x); }).length, P = load(PAST, {}), t = card.dataset.title;
             P[t] = { best: Math.max((P[t] || {}).best || 0, right), n: qs.length }; save(PAST, P);
@@ -133,10 +131,10 @@
   function md(d) { return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ')'; }
   function state(card) {
     var t = card.dataset.title, q = load(QUIZ, {})[t], v = load('pilgi-visited', {})[card.id];
-    if (load('pilgi-done', {})[t]) return 'done';   // '이 차시 완료' 체크 (직접 또는 규칙 충족 시 자동)
+    if (window.PilgiData.doneAt(t) > 0) return 'done';   // '이 차시 완료' 체크 (직접 또는 규칙 충족 시 자동)
     var r = rule(t);
     if (r.met) return 'done';
-    if (!q && load('pilgi-diag', {})[t] === true) return 'known';   // 진단 시험에서 맞힘
+    if (!q && window.PilgiData.diag(t) === true) return 'known';   // 진단 시험에서 맞힘
     if (r.quizOk) return 'quiz';   // 쪽지는 통과, 이 차시 기출은 아직
     if (q || v) return 'seen';
     return 'todo';
@@ -328,7 +326,7 @@
       box.addEventListener('toggle', function () { try { if (box.open) localStorage.removeItem(FOLD); else localStorage.setItem(FOLD, '1'); } catch (e) {} });
       placeToday(box);
     }
-    var R = compute(), wrongN = window.PilgiCBT ? window.PilgiCBT.wrongCount() : load(WRONG, []).length;
+    var R = compute(), wrongN = window.PilgiCBT ? window.PilgiCBT.wrongCount() : window.PilgiData.wrongIds().length;
     var sum = '<summary><b class="td-h">오늘</b>', body = '';
     if (!R.rows) {
       sum += '<span class="td-s">학습 계획 없음</span>';

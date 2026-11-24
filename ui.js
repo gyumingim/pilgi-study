@@ -34,16 +34,15 @@
   }, { passive: true });
 })();
 
-// 차시 '완료' 체크박스: 체크하면 왼쪽 차시 목록 이름에 줄을 긋고, 학습 계획에서도 완료로 친다 (pilgi-done = {차시 제목: 체크한 시각})
+// 차시 '완료' 체크박스: 체크하면 왼쪽 차시 목록 이름에 줄을 긋고, 학습 계획에서도 완료로 친다 (pilgi-done = {차시 제목: 체크한 시각(+) / 끈 시각(−)})
 (function () {
-  var DONE = 'pilgi-done';
-  function getD() { try { return JSON.parse(localStorage.getItem(DONE) || '{}'); } catch (e) { return {}; } }
-  function setD(d) { try { localStorage.setItem(DONE, JSON.stringify(d)); } catch (e) {} }
+  // 값: 체크한 시각(+), 체크를 끈 시각(−) — 기기끼리 합칠 때 끈 것이 되살아나지 않게 (progress.js)
+  var PD = window.PilgiData;
+  function on_(t) { return PD.doneAt(t) > 0; }
   function strike() {
-    var D = getD();
     document.querySelectorAll('.toc button[data-id]').forEach(function (b) {
       var c = document.getElementById(b.dataset.id);
-      b.classList.toggle('manual-done', !!(c && D[c.dataset.title]));
+      b.classList.toggle('manual-done', !!(c && on_(c.dataset.title)));
     });
   }
   function attach(card) {
@@ -54,12 +53,10 @@
       box.className = 'done-box';
       box.innerHTML = '<input type="checkbox" id="done-' + card.id + '"><span>이 차시 완료</span><small>체크하면 차시 목록에 줄이 그어집니다</small>';
       box.querySelector('input').addEventListener('change', function () {
-        var D = getD();
-        if (this.checked) D[card.dataset.title] = Date.now(); else delete D[card.dataset.title];
-        setD(D); strike(); card.classList.toggle('is-done', this.checked);
+        PD.setDone(card.dataset.title, this.checked); strike(); card.classList.toggle('is-done', this.checked);
       });
     }
-    var on = !!getD()[card.dataset.title];
+    var on = on_(card.dataset.title);
     box.querySelector('input').checked = on; card.classList.toggle('is-done', on);
     // 쪽지시험·기출 풀기가 나중에 붙어도 항상 카드 맨 아래에 있게
     card.appendChild(box); strike();
@@ -70,9 +67,8 @@
   }
   // 완료 규칙(쪽지 80% · 기출 60%)을 채우면 study.js 가 자동으로 체크한다 (자동 체크는 켜기만, 끄지는 않음)
   function mark(title, on) {
-    var D = getD();
-    if (on) { if (D[title]) return false; D[title] = Date.now(); } else { if (!D[title]) return false; delete D[title]; }
-    setD(D); strike();
+    if (!PD.setDone(title, on)) return false;
+    strike();
     [].forEach.call(document.querySelectorAll('.card'), function (c) {
       if (c.dataset.title !== title) return;
       c.classList.toggle('is-done', on);
@@ -81,7 +77,7 @@
     document.dispatchEvent(new CustomEvent('pilgi-progress'));
     return true;
   }
-  window.PilgiDone = { mark: mark, has: function (t) { return !!getD()[t]; }, strike: strike };
+  window.PilgiDone = { mark: mark, has: on_, strike: strike };
   document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.done-box')) document.dispatchEvent(new CustomEvent('pilgi-progress')); });
   document.addEventListener('lesson-shown', function (e) { attach(e.detail); });
   var cur = document.querySelector('section.subj:not([hidden]) .card:not([hidden])');

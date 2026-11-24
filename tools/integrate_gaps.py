@@ -95,6 +95,9 @@ if 'gap-s1-quiz.js' not in src:
     src = src.replace('<script src="local/qbank-local.js', add + '<script src="local/qbank-local.js', 1)
 if 'account.js' not in src:
     src = src.replace('<script src="app.js', '<script src="account.js?v=12"></script>\n<script src="app.js', 1)
+if 'progress.js' not in src:  # 동기화 병합 규칙(account.js 앞) + 학습 기록(account.js 뒤)
+    src = src.replace('<script src="account.js', '<script src="sync-merge.js?v=1"></script>\n<script src="account.js', 1)
+    src = src.replace('<script src="app.js', '<script src="progress.js?v=1"></script>\n<script src="app.js', 1)
 for n in range(1, 5):
     f = 'applied-s%d.js' % n
     if os.path.exists(P(f)) and f not in src:

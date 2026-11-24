@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const Merge = require('./sync-merge.js');   // 진도 병합 규칙 (worker.js 와 같음)
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'data');
@@ -81,13 +82,14 @@ async function api(req, res, p) {
     if (p === '/api/me') { const u = who(req); return send(res, 200, { user: u }); }
     if (p === '/api/progress') {
       const u = who(req); if (!u) return send(res, 401, { error: '로그인이 필요합니다.' });
-      if (req.method === 'GET') return send(res, 200, readJSON(progFile(u), { keys: {}, t: 0 }));
+      const cur = readJSON(progFile(u), { keys: {}, times: {} });
+      if (req.method === 'GET') return send(res, 200, { keys: cur.keys || {}, times: cur.times || {} });
       if (req.method === 'PUT') {
         const b = await body(req);
         if (!b || typeof b.keys !== 'object') return send(res, 400, { error: '형식이 맞지 않습니다.' });
-        const v = { keys: b.keys, t: Date.now() };
-        writeJSON(progFile(u), v);
-        return send(res, 200, { t: v.t });
+        // 키마다 합치기: 쌓이는 기록은 항목별 병합, 설정은 더 늦게 바뀐 값 (예전 파일 { keys, t } 도 그대로 읽힘)
+        if (Merge.applyPut(cur, b)) { delete cur.t; writeJSON(progFile(u), cur); }
+        return send(res, 200, { keys: cur.keys, times: cur.times });
       }
     }
     return send(res, 404, { error: '없는 API' });

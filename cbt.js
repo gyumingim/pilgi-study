@@ -38,10 +38,10 @@
   function allQ() { return (window.QBank || []).concat(load(LS.mine, []).filter(valid)); }
   // 실전·연습용 문제: 출처 필터 적용, 2020년 개편 전 기출(old)은 과목이 달라 회차별 모드에서만 사용
   function bank() {
-    var src = load(LS.src, 'all'), noSolved = load('pilgi-cbt-nosolved', true), solved = noSolved ? load('pilgi-solved', []) : [];
+    var src = load(LS.src, 'all'), noSolved = load('pilgi-cbt-nosolved', true), PD = window.PilgiData;
     return allQ().filter(function (x) {
       if (x.old) return false;
-      if (!x.exam && solved.indexOf(x.id) > -1) return false;  // 쪽지시험에서 이미 맞힌 문제
+      if (noSolved && !x.exam && PD.solved(x.id)) return false;  // 쪽지시험에서 이미 맞힌 문제
       if (src === 'own') return !x.exam;
       if (src === 'past') return !!x.exam;
       return true;
@@ -91,7 +91,7 @@
     stopTimer(); state = null;
     var B = bank(), cnt = { 1: 0, 2: 0, 3: 0, 4: 0 };
     B.forEach(function (x) { cnt[ns(x)]++; });
-    var wrong = load(LS.wrong, []).filter(function (id) { return byId()[id]; });
+    var BI = byId(), wrong = window.PilgiData.wrongIds().filter(function (id) { return BI[id]; });
     var hist = load(LS.hist, []);
     var EX = exams(), src = load(LS.src, 'all');
     var own = allQ().filter(function (x) { return !x.exam; }).length, past = allQ().filter(function (x) { return x.exam && !x.old; }).length;
@@ -109,7 +109,7 @@
       '<div class="cbt-modes">' +
       '<button type="button" class="cm" data-m="new27"><b>실전 모의고사</b><span>2027년형 4과목 × 20문항 · 120분</span><small>과목당 40점 미만 과락, 평균 60점 합격</small></button>' +
       '<button type="button" class="cm" data-m="quick"><b>빠른 10문제</b><span>전 과목 무작위</span><small>풀 때마다 바로 채점 (자체 문제는 해설, 기출은 정답·관련 차시)</small></button>' +
-      '<button type="button" class="cm" data-m="wrong"' + (wrong.length ? '' : ' disabled') + '><b>오답 노트</b><span>' + wrong.length + '문제</span><small>맞히면 목록에서 빠집니다</small></button>' +
+      '<button type="button" class="cm" data-m="wrong"' + (wrong.length ? '' : ' disabled') + '><b>오답 노트</b><span>' + wrong.length + '문제</span><small>많이 틀린 것부터 · 다른 날 2번 연속 맞히면 빠집니다</small></button>' +
       '</div>' +
       '<h3 class="cbt-h3">과목별 연습 <small>20문항 · 바로 채점</small></h3><div class="cbt-subs">' +
       [1, 2, 3, 4].map(function (s) { return '<button type="button" class="cs" data-s="' + s + '"' + (cnt[s] ? '' : ' disabled') + '><span class="bub">' + s + '</span>' + SUBJ[s] + '<em>' + cnt[s] + '문제</em></button>'; }).join('') +
@@ -175,7 +175,8 @@
       label = '빠른 10문제'; groups = [{ name: '전 과목', qs: pick(B, 10) }];
     } else {
       var m = byId(); label = '오답 노트';
-      groups = [{ name: '오답', qs: shuffle(load(LS.wrong, []).map(function (id) { return m[id]; }).filter(Boolean)) }];
+      // 많이 틀린 것부터
+      groups = [{ name: '오답', qs: window.PilgiData.wrongIds().map(function (id) { return m[id]; }).filter(Boolean) }];
     }
     groups = groups.filter(function (g) { return g.qs.length; });
     var items = [];
@@ -249,13 +250,9 @@
     else if (state.cur < state.items.length - 1) { render(); setTimeout(function () { if (state && state.items[state.cur] === it) { state.cur++; render(); } }, 250); return; }
     render();
   }
+  // 답한 문제만 기록 (안 푼 문제는 오답에 넣지 않음). 오답 노트·누적 정답률은 progress.js
   function record(list) {
-    var w = load(LS.wrong, []);
-    list.forEach(function (it) {
-      var id = it.q.id, i = w.indexOf(id);
-      if (okA(it.q, it.ans)) { if (i > -1) w.splice(i, 1); } else if (i < 0) w.push(id);
-    });
-    save(LS.wrong, w);
+    list.forEach(function (it) { if (it.ans > -1) window.PilgiData.answer(it.q, okA(it.q, it.ans)); });
     document.dispatchEvent(new CustomEvent('pilgi-progress'));  // '오늘' 카드의 오답 수 갱신
   }
 
@@ -309,9 +306,9 @@
     var st = state; if (!st) return;
     if (!st.instant) record(st.items);
     if (st.mode === 'diag') {
-      var D = load('pilgi-diag', {});
-      st.items.forEach(function (x) { var t = owner(x.q.topic); if (t) D[t] = okA(x.q, x.ans); });
-      save('pilgi-diag', D);
+      var dl = [];
+      st.items.forEach(function (x) { var t = owner(x.q.topic); if (t && x.ans > -1) dl.push([t, okA(x.q, x.ans)]); });
+      window.PilgiData.setDiag(dl);
     }
     var per = st.groups.map(function (g, gi) {
       var its = st.items.filter(function (x) { return x.g === gi; }), c = its.filter(function (x) { return okA(x.q, x.ans); }).length;
@@ -324,7 +321,7 @@
     var mins = Math.round((Date.now() - st.started) / 60000);
     if (exam) {
       var h = load(LS.hist, []); var d = new Date();
-      h.unshift({ d: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2), m: st.label.replace('실전 · ', ''), avg: avg, pass: pass });
+      h.unshift({ t: d.getTime(), d: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2), m: st.label.replace('실전 · ', ''), avg: avg, pass: pass });
       save(LS.hist, h.slice(0, 20));
     }
     panel.innerHTML =
@@ -369,7 +366,7 @@
   window.PilgiCBT = {
     open: open,
     start: function (mode, sub) { open(); start(mode, sub); },
-    wrongCount: function () { var m = byId(); return load(LS.wrong, []).filter(function (id) { return m[id]; }).length; }
+    wrongCount: function () { var m = byId(); return window.PilgiData.wrongIds().filter(function (id) { return m[id]; }).length; }
   };
   if (location.hash === '#cbt') open();
 })();

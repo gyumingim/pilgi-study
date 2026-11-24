@@ -3,6 +3,7 @@
 // - /lock             : 이 기기의 쿠키를 지움
 // - /local/*          : 쿠키가 맞으면 실제 파일, 아니면 빈 JS (페이지는 기출 없는 공개판으로 동작)
 // 열쇠는 저장소에 없다: `wrangler secret put KEY` 로만 넣는다.
+import Merge from './sync-merge.js';
 function same(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   var x = 0;
@@ -32,7 +33,8 @@ export default {
     if (url.pathname === '/lock') {
       return new Response(null, { status: 302, headers: { 'Location': '/', 'Set-Cookie': 'pk=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'Cache-Control': 'no-store' } });
     }
-    // 진도 동기화 API (account.js 가 씀). 비밀 링크를 연 기기만. 키마다 더 늦게 바뀐 값이 이긴다.
+    // 진도 동기화 API (account.js 가 씀). 비밀 링크를 연 기기만.
+    // 기록이 쌓이는 키(점수·오답·완료 등)는 항목별로 합치고, 설정 키는 키마다 더 늦게 바뀐 값이 이긴다 (sync-merge.js)
     if (url.pathname.startsWith('/api/')) {
       var J = function (o, s) { return new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); };
       if (!ok) return J({ error: '잠김' }, 401);
@@ -42,15 +44,10 @@ export default {
         var cur = (await env.PROGRESS.get('p', 'json')) || { keys: {}, times: {} };
         if (req.method === 'GET') return J(cur);
         if (req.method === 'PUT') {
-          var body; try { body = await req.json(); } catch (e) { return J({ error: '형식' }, 400); }
-          var keys = body && body.keys || {}, times = body && body.times || {}, changed = false;
-          if (JSON.stringify(body).length > 4000000) return J({ error: '너무 큼' }, 413);
-          Object.keys(keys).forEach(function (k) {
-            if (!/^(pilgi-|hideK$)/.test(k)) return;
-            var t = +times[k] || 0, st = +cur.times[k] || 0;
-            if (t >= st && (cur.keys[k] !== keys[k] || st !== t)) { cur.keys[k] = keys[k]; cur.times[k] = t; changed = true; }
-          });
-          if (changed) await env.PROGRESS.put('p', JSON.stringify(cur));
+          var text = await req.text();
+          if (text.length > 4000000) return J({ error: '너무 큼' }, 413);
+          var body; try { body = JSON.parse(text); } catch (e) { return J({ error: '형식' }, 400); }
+          if (Merge.applyPut(cur, body)) await env.PROGRESS.put('p', JSON.stringify(cur));
           return J(cur);
         }
       }

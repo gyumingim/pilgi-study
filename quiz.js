@@ -1,7 +1,7 @@
 // 차시마다 붙는 쪽지시험: 그 차시 주제 문제를 바로 채점, 최고 점수는 목록에 표시, 틀린 문제는 CBT 오답 노트로
 // 4지선다(window.QBank) 다음, 응용 앞에 인터랙티브 문제(window.QuizIX: 짝 맞추기·순서 맞추기·빈칸 끌어 넣기)가 나온다.
 (function () {
-  var KEY = 'pilgi-quiz', WRONG = 'pilgi-cbt-wrong', NUM = ['①', '②', '③', '④'];
+  var KEY = 'pilgi-quiz', NUM = ['①', '②', '③', '④'];
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -160,7 +160,7 @@
       box.querySelectorAll('.opt').forEach(function (b) {
         b.addEventListener('click', function () {
           var i = +b.dataset.i, k = +b.dataset.k; if (ans[i] > -1) return;
-          ans[i] = k; record(qs[i], k);
+          ans[i] = k; record(qs[i], k === qs[i].a);
           after();
         });
       });
@@ -181,8 +181,11 @@
         '<button type="button" class="qz-again">다시 풀기 (순서 섞기)</button>' + (S ? S.ruleHTML(title) : '') + '</div>';
     }
     function finish() {
-      var right = ans.filter(function (a, i) { return a === qs[i].a; }).length, S = scores(), p = S[title] || { best: 0, n: qs.length, tries: 0 };
-      S[title] = { best: Math.max(p.best, right), n: qs.length, last: right, tries: (p.tries || 0) + 1 };
+      var right = ans.filter(function (a, i) { return a === qs[i].a; }).length, S = scores(), p = S[title] || { best: 0, n: qs.length, tries: 0 }, now = Date.now();
+      // d: 마지막으로 푼 시각, first·fd: 첫 시도 점수와 시각 (예전 기록에는 없음 → 이번 것이 첫 기록이면 첫 시도로)
+      var e = { best: Math.max(p.best, right), n: qs.length, last: right, tries: (p.tries || 0) + 1, d: now };
+      if (p.first != null) { e.first = p.first; if (p.fd) e.fd = p.fd; } else if (!p.tries) { e.first = right; e.fd = now; }
+      S[title] = e;
       save(KEY, S); badges();
       if (window.PilgiStudy) window.PilgiStudy.check(title);  // 규칙 충족 시 '이 차시 완료' 자동 체크
     }
@@ -211,7 +214,9 @@
         var i = +li.dataset.i, o = qs[i]; if (!o || !o.ix || o.res) return;
         if (el.classList.contains('ix-check')) {
           if (o.slots.some(function (c) { return c < 0; })) return;
-          ans[i] = grade(o) ? 1 : 0; after(); return;
+          ans[i] = grade(o) ? 1 : 0;
+          record({ id: o.id, topic: o.src.topic }, ans[i] === 1);   // 짝·순서·빈칸도 오답 노트·정답률에
+          after(); return;
         }
         var slot = el.closest('.ix-slot'), chip = el.closest('.ix-pool .ix-chip');
         if (chip) { var c = +chip.dataset.c; o.sel = o.sel === c ? -1 : c; }
@@ -309,15 +314,8 @@
     });
   }
 
-  function record(q, k) {
-    var w = load(WRONG, []), i = w.indexOf(q.id);
-    if (k === q.a) { if (i > -1) w.splice(i, 1); } else if (i < 0) w.push(q.id);
-    save(WRONG, w);
-    // CBT 에서 '쪽지시험에서 맞힌 문제 빼기' 에 쓰는 기록
-    var sv = load('pilgi-solved', []), j = sv.indexOf(q.id);
-    if (k === q.a) { if (j < 0) sv.push(q.id); } else if (j > -1) sv.splice(j, 1);
-    save('pilgi-solved', sv);
-  }
+  // 오답 노트·누적 정답률 + CBT 에서 '쪽지시험에서 맞힌 문제 빼기' 에 쓰는 기록 (progress.js)
+  function record(q, ok) { window.PilgiData.answer(q, ok, { quiz: true }); }
   // 차시 목록에 쪽지시험 점수 표시
   function badges() {
     var S = scores();
