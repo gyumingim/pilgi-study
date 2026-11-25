@@ -35,10 +35,13 @@ for n in range(1, 5):
     maps[n] = json.load(open(P('gap-s%d-map.json' % n), encoding='utf-8'))
 
 # 제목 앞부분 겹침 검사 (차시·퀴즈·장면 연결이 제목 접두사로 이뤄지므로)
+# 확인 끝난 쌍 (2026-11-25): 문제 topic → 가장 짧은 제목(quiz.js·cbt.js·study.js), 장면 → 가장 긴 접두사(anim.js forTitle),
+# 카드 찾기 → DOM 순서 첫 카드(짧은 쪽이 먼저). 그래서 '객체지향' 문제·장면이 SOLID 차시로 새지 않는다.
+SAFE = {('객체지향', '객체지향 설계 원칙 SOLID')}
 ts = sorted(pool)
 for a in ts:
     for b in ts:
-        if a != b and b.startswith(a):
+        if a != b and b.startswith(a) and (a, b) not in SAFE:
             print('경고: 제목 접두사 겹침', a, '<', b)
 
 used = set(); new_secs = {}
