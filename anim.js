@@ -268,6 +268,7 @@
       '.anim-ctl button.play{min-width:0;color:var(--muted);border-color:var(--line);background:none}' +
       '.anim-ctl button.spd{color:var(--muted);border-color:var(--line);background:none}' +
       '.bar.pv{background:var(--c4);color:var(--on-c,var(--surface))}' +
+      '.sq-box.sqq-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}' +
       '@media (max-width:600px){.anim:not(.ia) .anim-stage{cursor:pointer}.anim-ctl button[data-a=next]{padding:7px 14px;font-size:.875rem}}';
     document.head.appendChild(css);
   })();
@@ -489,6 +490,47 @@
           if (i === 0) return '빈 상태에서 시작합니다. 같은 순서로 넣고 빼면 무엇이 다른지 보세요.';
           if (lin) return '<b>' + last[1] + '</b> 넣기. 스택은 Push, 큐는 Enqueue. 둘 다 끝에 쌓입니다.';
           return '꺼내기. 스택은 마지막에 넣은 <b>' + oS + '</b>가 나오고(LIFO), 큐는 처음 넣은 <b>' + oQ + '</b>가 나옵니다(FIFO).';
+        }
+      };
+    }
+  };
+
+  /* ---------- 스택: 이 출력 순서가 가능한가 ---------- */
+  D.stackq = {
+    title: '스택 출력 순서 판정: 1 2 3 4 를 차례로 넣을 때', speed: 1400,
+    modes: [['ok', '2 4 3 1 ?'], ['no', '3 1 2 4 ?']],
+    init: function (stage, m) {
+      var want = m === 'ok' ? [2, 4, 3, 1] : [3, 1, 2, 4], F = [], inq = [1, 2, 3, 4], st = [], out = [], k;
+      function snap(msg, hl, bad) { F.push({ inq: inq.slice(), st: st.slice(), out: out.slice(), msg: msg, hl: hl, bad: !!bad }); }
+      snap('넣는 순서는 1 → 2 → 3 → 4 로 고정. 아무 때나 꺼낼(Pop) 수 있습니다. 목표 출력: <b>' + want.join(' ') + '</b>');
+      for (k = 0; k < want.length; k++) {
+        var w = want[k], ok = true;
+        while (st[st.length - 1] !== w) {
+          if (!inq.length || st.indexOf(w) > -1) { ok = false; break; }
+          var v = inq.shift(); st.push(v);
+          snap('<b>' + jo(w, '를', '을') + '</b> 내보내려면 맨 위에 와야 합니다 → ' + v + ' Push', 'st');
+        }
+        if (!ok) {
+          snap('<b>' + jo(w, '가', '이') + '</b> 필요한데 맨 위는 <b>' + st[st.length - 1] + '</b>. ' + jo(w, '는', '은') + ' 그 밑에 깔려 있어 먼저 꺼낼 수 없습니다 → <b>불가능한 순서</b>.', 'st', true);
+          break;
+        }
+        st.pop(); out.push(w);
+        snap('맨 위가 <b>' + w + '</b> → Pop 해서 출력', 'out');
+      }
+      if (out.length === want.length) snap('목표 <b>' + jo(want.join(' '), '를', '을') + '</b> 다 만들었습니다 → <b>가능한 순서</b>. 판정 요령: 꺼낼 값이 이미 들어가 있다면 반드시 맨 위여야 합니다.');
+      else F[F.length - 1].msg += ' 판정 요령: 이미 들어간 값은 맨 위에 있을 때만 나옵니다.';
+      stage.innerHTML = '<div class="sq"><div class="sq-col"><div class="sq-lbl">넣을 차례 <small>왼쪽부터</small></div><div class="sq-queue sqq-in" style="min-width:180px"></div>' +
+        '<div class="sq-lbl" style="margin-top:6px">출력 <small>목표 ' + want.join(' ') + '</small></div><div class="sq-queue sqq-out" style="min-width:180px"></div></div>' +
+        '<div class="sq-col"><div class="sq-lbl">스택 <small>위(Top)에서만</small></div><div class="sq-stack sqq-st"></div></div></div>';
+      var ei = stage.querySelector('.sqq-in'), es = stage.querySelector('.sqq-st'), eo = stage.querySelector('.sqq-out');
+      function bx(v, cls) { return '<div class="sq-box' + (cls ? ' ' + cls : '') + '">' + v + '</div>'; }
+      return {
+        n: F.length, draw: function (i) {
+          var f = F[i];
+          ei.innerHTML = f.inq.map(function (v) { return bx(v); }).join('');
+          es.innerHTML = f.st.map(function (v, j) { return bx(v, f.hl === 'st' && j === f.st.length - 1 ? (f.bad ? 'sqq-bad' : 'new') : ''); }).join('');
+          eo.innerHTML = f.out.map(function (v, j) { return bx(v, f.hl === 'out' && j === f.out.length - 1 ? 'new' : ''); }).join('');
+          return f.msg;
         }
       };
     }
@@ -1334,7 +1376,7 @@
   /* ---------- 차시 제목 → 애니메이션 ---------- */
   var MAP = [
     ['소프트웨어 생명주기 모델', ['waterfall']], ['요구사항 공학', ['req']], ['결합도 · 응집도', ['coupling', 'cohesion']],
-    ['자료구조 분류', ['stack']], ['트리 · 그래프', ['trav']], ['수식 표기법 변환', ['postfix']], ['정렬 · 검색', ['sort', 'bin']],
+    ['자료구조 분류', ['stack', 'stackq']], ['트리 · 그래프', ['trav']], ['수식 표기법 변환', ['postfix']], ['정렬 · 검색', ['sort', 'bin']],
     ['화이트박스 vs 블랙박스', ['boundary']], ['테스트 레벨 · 통합 테스트', ['integ']], ['형상 관리', ['scm']],
     ['DB 설계 순서', ['dbdesign']], ['관계대수', ['relalg']], ['정규화', ['normal']], ['SELECT 문', ['sqlorder']], ['트랜잭션 ACID', ['tx']],
     ['비트 · 증감 연산', ['bits']], ['C 포인터', ['ptr']], ['운영체제 · 프로세스', ['proc']], ['CPU 스케줄링', ['cpu']], ['교착상태', ['dead']],
