@@ -1145,15 +1145,20 @@
     init: function (stage) {
       function b8(x) { return (x & 255).toString(2).padStart(8, '0').split(''); }
       var ops = [['a &amp; b', 5 & 3, 1, '둘 다 1일 때만 1 → 0000 0001 = <b>1</b>'], ['a | b', 5 | 3, 1, '하나라도 1이면 1 → <b>7</b>'],
-        ['a ^ b', 5 ^ 3, 1, '서로 다르면 1 (XOR) → <b>6</b>'], ['~a', ~5, 0, '0과 1을 모두 뒤집기 → 1111 1010 = <b>-6</b> (공식: -(a+1))'],
+        ['a ^ b', 5 ^ 3, 1, '서로 다르면 1 (XOR) → <b>6</b>'], ['~a', ~5, 0, '0과 1을 모두 뒤집기 → 1111 1010 = <b>-6</b>. 이유: 음수는 2의 보수(-a = ~a + 1)라서 <b>~a = -a - 1 = -(a+1)</b>'],
         ['a &lt;&lt; 1', 5 << 1, 0, '왼쪽으로 한 칸 밀기 → <b>10</b> (×2)'], ['a &gt;&gt; 1', 5 >> 1, 0, '오른쪽으로 한 칸 밀기 → <b>2</b> (÷2, 나머지 버림)']];
       stage.innerHTML = '<div class="bits"></div>';
       var w = stage.querySelector('.bits');
       function row(label, bits, cls) {
         return '<div class="bitrow"><span class="bl">' + label + '</span>' + bits.map(function (b, k) { return '<span class="bit' + (b === '1' ? ' one' : '') + (cls ? ' ' + cls : '') + '" style="animation-delay:' + (k * 70) + 'ms">' + b + '</span>'; }).join('') + '</div>';
       }
+      // 먼저 10진수 → 2진수: 자리값 칸(…8·4·2·1)에 1을 채워 합이 그 수가 되게
+      var conv = [[5, '5 = 4 + 1 → 4칸과 1칸에 1 → 0000 <b>0101</b>'], [3, '3 = 2 + 1 → 2칸과 1칸에 1 → 0000 <b>0011</b>. 이제 이 두 수로 연산합니다.']];
+      function place() { return '<div class="bitrow"><span class="bl">자리값</span>' + [128, 64, 32, 16, 8, 4, 2, 1].map(function (p) { return '<span class="bit" style="font-size:.7rem;color:var(--muted);border-style:dashed">' + p + '</span>'; }).join('') + '</div>'; }
       return {
-        n: ops.length, draw: function (i) {
+        n: ops.length + conv.length, draw: function (i) {
+          if (i < conv.length) { var c = conv[i]; w.innerHTML = place() + row(c[0] + ' =', b8(c[0]), 'new'); return c[1]; }
+          i -= conv.length;
           var o = ops[i];
           w.innerHTML = row('a = 5', b8(5)) + (o[2] ? row('b = 3', b8(3)) : '') + '<div class="bit-op">' + o[0] + '</div>' + row('= ' + o[1], b8(o[1]), 'new');
           return o[3];
