@@ -138,31 +138,46 @@
   reg('일정 관리', {
     title: '간트 차트와 PERT 추정', speed: 1800,
     init: function (stage) {
-      var tasks = [['설계', 80, 'var(--c2)'], ['개발', 150, 'var(--accent)'], ['테스트', 90, 'var(--c4)']];
+      // 1주 = 28px. 설계 0~3주, 개발 3~8주(설계 끝에서 시작), 테스트 6.5~10주(개발과 일부 겹침)
+      var X0 = 84, U = 28, tasks = [['설계', 0, 3, 'var(--c2)'], ['개발', 3, 8, 'var(--accent)'], ['테스트', 6.5, 10, 'var(--c4)']];
+      var ax = '';
+      for (var wk = 0; wk <= 14; wk += 2) ax += '<line x1="' + (X0 + wk * U) + '" y1="40" x2="' + (X0 + wk * U) + '" y2="150" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>' +
+        '<text x="' + (X0 + wk * U) + '" y="38" text-anchor="middle" class="mut">' + wk + '주</text>';
       var rows = tasks.map(function (t, k) {
-        var y = 44 + k * 38;
-        return '<text x="20" y="' + (y + 16) + '" class="mut">' + t[0] + '</text>' +
-          '<rect x="80" y="' + y + '" width="' + t[1] + '" height="22" rx="4" class="s5-box" id="s5g-' + k + '" fill="' + t[2] + '" style="transform:scaleX(0);transform-origin:80px 0" transform-origin="80 ' + y + '"/>';
+        var y = 50 + k * 34, x = X0 + t[1] * U;
+        return '<text x="16" y="' + (y + 16) + '" font-weight="700">' + t[0] + '</text>' +
+          '<rect x="' + x + '" y="' + y + '" width="' + ((t[2] - t[1]) * U) + '" height="22" rx="4" class="s5-box" id="s5g-' + k + '" fill="' + t[3] + '" style="transform:scaleX(0);transform-origin:' + x + 'px ' + y + 'px"/>';
       }).join('');
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
-        '<text x="20" y="28" font-weight="700">간트 차트 (시간 →)</text>' +
-        '<line x1="80" y1="40" x2="80" y2="156" stroke="var(--line)" stroke-width="2"/>' + rows +
+      stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg s5">' +
+        '<text x="16" y="20" font-weight="700">간트 차트 (시간 →)</text>' + ax + rows +
+        // 설계 끝 → 개발 시작 (막대만 보면 이어진 것처럼 보일 뿐)
+        '<g class="s5-f s5-off" id="s5gl"><line x1="' + (X0 + 3 * U) + '" y1="72" x2="' + (X0 + 3 * U) + '" y2="84" stroke="var(--ink)" stroke-width="2"/></g>' +
+        // 관계 표현 약함: 테스트가 개발의 무엇을 기다리나?
+        '<g class="s5-f s5-off" id="s5gq"><rect x="' + (X0 + 6.5 * U) + '' + '" y="82" width="' + (1.5 * U) + '" height="58" rx="3" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="5 3"/>' +
+        '<text x="' + (X0 + 10.3 * U) + '" y="100" style="fill:var(--bad)" font-weight="700">겹침: 무엇을</text><text x="' + (X0 + 10.3 * U) + '" y="118" style="fill:var(--bad)" font-weight="700">기다리나?</text></g>' +
         // PERT 영역
-        '<g class="s5-f s5-off" id="s5pert"><rect x="20" y="172" width="480" height="54" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>' +
-        '<text x="34" y="192" font-weight="700">PERT</text>' +
-        '<text x="34" y="214" class="mut">불확실한 기간을 낙관·중간·비관으로: (낙관 + 4×중간 + 비관) / 6</text></g></svg>';
+        '<g class="s5-f s5-off" id="s5pert"><rect x="16" y="162" width="488" height="80" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>' +
+        '<text x="30" y="184" font-weight="700">PERT 예상 시간 = (낙관 + 4×중간 + 비관) / 6</text>' +
+        '<g class="s5-f s5-off" id="s5pn"><text x="30" y="210">낙관 2일 · 중간 5일 · 비관 14일</text>' +
+        '<text x="30" y="232" font-weight="700" style="fill:var(--accent)">(2 + 4×5 + 14) / 6 = 36 / 6 = 6일</text></g></g></svg>';
       var G = [0, 1, 2].map(function (k) { return stage.querySelector('#s5g-' + k); });
+      var gl = stage.querySelector('#s5gl'), gq = stage.querySelector('#s5gq'), pert = stage.querySelector('#s5pert'), pn = stage.querySelector('#s5pn');
+      // [캡션, 보이는 막대 수, 연결선, 겹침 표시, PERT, PERT 숫자]
       var S = [
-        ['일정 관리 도구입니다. <b>간트 차트</b>는 작업을 막대로 그려 기간을 한눈에 봅니다.', 0, 0],
-        ['작업 막대가 시간축을 따라 자랍니다. 길수록 오래 걸리는 작업입니다.', 2, 0],
-        ['막대가 겹치거나 이어지지만, 간트 차트는 <b>작업 간 관계 표현은 약합니다</b>.', 3, 0],
-        ['기간이 불확실할 땐 <b>PERT</b>로 세 값을 추정해 예상 시간을 냅니다.', 3, 1],
-        ['정리: 막대 그림 = 간트(일정 표시), 세 값 평균 = PERT. 임계 경로(CPM)는 가장 긴 경로입니다.', 3, 1]
+        ['일정 관리 도구입니다. <b>간트 차트</b>는 가로축이 시간이고, 작업마다 막대를 그립니다.', 0, 0, 0, 0, 0],
+        ['<b>설계</b>가 0주에 시작해 3주에 끝납니다. 막대 길이 = 기간.', 1, 0, 0, 0, 0],
+        ['<b>개발</b>은 설계가 끝난 3주에서 시작해 8주까지. 막대가 이어 붙습니다.', 2, 1, 0, 0, 0],
+        ['<b>테스트</b>는 6.5주에 시작해 개발과 일부 겹칩니다. 그런데 막대만으로는 무엇을 기다리는지 모릅니다 = <b>작업 간 관계 표현이 약함</b>.', 3, 1, 1, 0, 0],
+        ['기간이 불확실할 땐 <b>PERT</b>로 낙관·중간·비관 세 값을 추정합니다.', 3, 0, 0, 1, 0],
+        ['예) 낙관 2일, 중간 5일, 비관 14일 → (2 + 4×5 + 14) / 6 = <b>6일</b>. 중간값에 4배 무게를 둡니다.', 3, 0, 0, 1, 1],
+        ['정리: 막대 그림 = 간트(일정 표시, 관계 표현 약함), 세 값 가중 평균 = PERT. 임계 경로(CPM)는 가장 긴 경로입니다.', 3, 0, 0, 1, 1]
       ];
       return { n: S.length, draw: function (i) {
-        G.forEach(function (e, k) { e.style.transform = 'scaleX(' + (k < S[i][1] ? 1 : 0) + ')'; });
-        stage.querySelector('#s5pert').classList.toggle('s5-off', !S[i][2]);
-        return S[i][0];
+        var q = S[i];
+        G.forEach(function (e, k) { e.style.transform = 'scaleX(' + (k < q[1] ? 1 : 0) + ')'; });
+        gl.classList.toggle('s5-off', !q[2]); gq.classList.toggle('s5-off', !q[3]);
+        pert.classList.toggle('s5-off', !q[4]); pn.classList.toggle('s5-off', !q[5]);
+        return q[0];
       } };
     }
   });
@@ -185,8 +200,8 @@
             '<text x="288" y="' + (y + 18) + '" font-weight="700">' + SP[k] + '</text></g>';
         }
         stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg s5">' +
-          '<text x="236" y="40" text-anchor="end" font-weight="700" fill="var(--c2)">CMMI · 5단계</text>' +
-          '<text x="284" y="40" font-weight="700" fill="var(--accent)">SPICE · 6단계</text>' + g + '</svg>';
+          '<text x="236" y="40" text-anchor="end" font-weight="700" style="fill:var(--c2)">CMMI · 5단계</text>' +
+          '<text x="284" y="40" font-weight="700" style="fill:var(--accent)">SPICE · 6단계</text>' + g + '</svg>';
         var C = [0, 1, 2, 3, 4, 5].map(function (k) { return stage.querySelector('#s5k-c' + k); }), Sx = [0, 1, 2, 3, 4, 5].map(function (k) { return stage.querySelector('#s5k-s' + k); });
         var on = [[0, 1, 2, 3, 4, 5], [0], [2, 5], [1, 3, 4], [0, 1, 2, 3, 4, 5]];
         var S2 = ['두 계단을 같은 높이(숫자)끼리 나란히 놓았습니다. 왼쪽 <b>CMMI</b> 1~5, 오른쪽 <b>SPICE</b> 0~5.',
