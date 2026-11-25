@@ -37,6 +37,10 @@
       c.prepend(lb);
     });
   });
+  // 두문자·공식 표의 「차시 →」: 제목(data-lesson)으로 지금 차시 번호를 찾아 링크를 맞춤 (차시 순서가 바뀌어도)
+  [].forEach.call(document.querySelectorAll('a[data-lesson]'), function (a) {
+    data.some(function (d) { return d.cards.some(function (c) { if (c.dataset.title === a.dataset.lesson) { a.href = '#' + c.id; return true; } }); });
+  });
 
   var tabs = document.querySelector('.tabs');
   tabs.setAttribute('role', 'tablist');

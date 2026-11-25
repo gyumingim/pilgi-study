@@ -674,3 +674,10 @@ body.summary .anim{display:none}
   .anim.zoom .anim-stage .svg{min-width:600px !important;max-width:none !important}
   .anim.zoom .anim-zoom{border-color:var(--accent);background:var(--accent);color:var(--surface)}
 }
+/* s6 두문자: 가리고 맞히기 + 차시 링크 */
+.dm-how{color:var(--muted);font-size:.9rem}
+.dm summary{cursor:pointer;display:inline-block;padding:2px 10px;border:1.5px solid var(--line);border-radius:6px;color:var(--muted);font-size:.875rem;list-style:none}
+.dm summary::-webkit-details-marker{display:none}
+.dm[open] summary{display:none}
+.dm div{line-height:1.6}
+.dm-go{white-space:nowrap;font-size:.8125rem;margin-left:4px}
