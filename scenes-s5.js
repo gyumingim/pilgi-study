@@ -170,13 +170,41 @@
   /* ===== 4. 프로세스 성숙도 · 방법론 ===== */
   reg('프로세스 성숙도 · 방법론', {
     title: '테일러링과 SPICE 계단', speed: 1800,
-    modes: [['tailor', '테일러링(수선)'], ['spice', 'SPICE 0~5']],
+    modes: [['tailor', '테일러링(수선)'], ['spice', 'SPICE 0~5'], ['cmp', 'CMMI vs SPICE']],
     init: function (stage, m) {
+      if (m === 'cmp') {
+        var CM = ['', '1 초기', '2 관리', '3 정의', '4 정량적 관리', '5 최적화'], SP = ['0 불완전', '1 수행', '2 관리', '3 확립', '4 예측', '5 최적화'];
+        var g = '';
+        for (var k = 0; k < 6; k++) {
+          var y = 214 - k * 30, wl = 96 + k * 14, wr = 96 + k * 14;
+          g += '<text x="260" y="' + (y + 19) + '" text-anchor="middle" class="mut">' + k + '</text>';
+          g += k ? '<g class="s5-hl" id="s5k-c' + k + '"><rect x="' + (240 - wl) + '" y="' + y + '" width="' + wl + '" height="26" rx="4" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' +
+            '<text x="' + (232) + '" y="' + (y + 18) + '" text-anchor="end" font-weight="700">' + CM[k] + '</text></g>'
+            : '<g class="s5-hl" id="s5k-c0"><rect x="144" y="' + y + '" width="96" height="26" rx="4" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/><text x="232" y="' + (y + 18) + '" text-anchor="end" class="mut">없음</text></g>';
+          g += '<g class="s5-hl" id="s5k-s' + k + '"><rect x="280" y="' + y + '" width="' + wr + '" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
+            '<text x="288" y="' + (y + 18) + '" font-weight="700">' + SP[k] + '</text></g>';
+        }
+        stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg s5">' +
+          '<text x="236" y="40" text-anchor="end" font-weight="700" fill="var(--c2)">CMMI · 5단계</text>' +
+          '<text x="284" y="40" font-weight="700" fill="var(--accent)">SPICE · 6단계</text>' + g + '</svg>';
+        var C = [0, 1, 2, 3, 4, 5].map(function (k) { return stage.querySelector('#s5k-c' + k); }), Sx = [0, 1, 2, 3, 4, 5].map(function (k) { return stage.querySelector('#s5k-s' + k); });
+        var on = [[0, 1, 2, 3, 4, 5], [0], [2, 5], [1, 3, 4], [0, 1, 2, 3, 4, 5]];
+        var S2 = ['두 계단을 같은 높이(숫자)끼리 나란히 놓았습니다. 왼쪽 <b>CMMI</b> 1~5, 오른쪽 <b>SPICE</b> 0~5.',
+          'SPICE에만 <b>0 불완전</b>이 있습니다. 그래서 CMMI는 <b>5단계</b>, SPICE는 <b>6단계</b>.',
+          '이름이 같은 칸: <b>2 관리</b>, <b>5 최적화</b>.',
+          '이름이 다른 칸: 1 <b>초기</b> ↔ <b>수행</b>, 3 <b>정의</b> ↔ <b>확립</b>, 4 <b>정량적 관리</b> ↔ <b>예측</b>.',
+          '정리: CMMI = 초기·관리·정의·정량적 관리·최적화 / SPICE(ISO/IEC 15504) = 불완전·수행·관리·확립·예측·최적화.'];
+        return { n: S2.length, draw: function (i) {
+          C.forEach(function (e, k) { e.classList.toggle('s5-dim', on[i].indexOf(k) < 0); });
+          Sx.forEach(function (e, k) { e.classList.toggle('s5-dim', on[i].indexOf(k) < 0); });
+          return S2[i];
+        } };
+      }
       if (m === 'spice') {
         var lv = ['0 불완전', '1 수행', '2 관리', '3 확립', '4 예측', '5 최적화'];
         stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
           lv.map(function (t, k) {
-            var w = 76, x = 24 + k * 78, y = 200 - k * 28;
+            var w = 76, x = 24 + k * 78, y = 182 - k * 27;
             return '<g class="s5-hl" id="s5s-' + k + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (210 - y) + '" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
               '<text x="' + (x + w / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-weight="700" font-size="12">' + t + '</text></g>';
           }).join('') +
@@ -187,9 +215,9 @@
           '1 수행 → 2 관리 → 3 확립 → 4 예측, 점점 체계가 잡힙니다.',
           '맨 위 <b>5 최적화</b>가 가장 성숙한 상태입니다.',
           '정리: 계단 높이 = 성숙도. CMMI는 5단계(초기·관리·정의·정량적관리·최적화)입니다.'];
-        var up = [1, 2, 4, 6, 6];
+        var lit = [[0, 5], [0, 0], [1, 4], [5, 5], [0, 5]];
         return { n: S.length, draw: function (i) {
-          E.forEach(function (e, k) { e.classList.toggle('s5-dim', k >= up[i]); });
+          E.forEach(function (e, k) { e.classList.toggle('s5-dim', k < lit[i][0] || k > lit[i][1]); });
           return S[i];
         } };
       }
