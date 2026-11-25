@@ -95,11 +95,22 @@
     mountFor(card).forEach(function (c) { c.reset(); });  // 자동 재생 안 함: ▶ 재생을 눌러야 움직임
     updatePager(d, n);
     document.dispatchEvent(new CustomEvent('lesson-shown', { detail: card }));
-    if (location.hash.slice(1) !== card.id) { try { history.replaceState(null, '', '#' + card.id); } catch (e) {} }
+    setHash(card.id);
     if (!noScroll && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
     var activeTab = tabs.querySelector('[aria-selected="true"]');
     if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
+
+  // 주소에 #차시 를 적는다. 페이지를 다 읽기 전에 적으면 브라우저가 load 때 그 앵커로 화면을 내려 버려
+  // (해시 없이 열었는데 '오늘' 카드가 위로 사라짐) → load 뒤로 미룬다
+  var pendingHash = null;
+  function setHash(id) {
+    if (document.readyState !== 'complete') { pendingHash = id; return; }
+    if (location.hash.slice(1) !== id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  }
+  window.addEventListener('load', function () {
+    setTimeout(function () { var id = pendingHash; pendingHash = null; if (id && location.hash !== '#cbt') setHash(id); }, 0);
+  });
 
   function neighbor(dir) {
     var di = data.indexOf(find(cur.s)), n = cur.n + dir;
