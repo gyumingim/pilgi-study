@@ -21,6 +21,8 @@
     '@keyframes s1gone{0%,40%{opacity:1}75%,100%{opacity:.12}}',
     '.s1-go .s1-ride{animation:s1ride 1.6s ease-in-out .2s both}',
     '@keyframes s1ride{from{transform:translate(0,0)}to{transform:translate(120px,0)}}',
+    '.s1-go .s1-pick{animation:s1pick 4s infinite}.s1-go .s1-pick2{animation-delay:-2s}',
+    '@keyframes s1pick{0%,45%{opacity:1}50%,95%{opacity:.25}100%{opacity:1}}',
     '.s1-go .s1-tok{animation:s1tok 3.6s ease-in-out infinite}',
     '@keyframes s1tok{0%,12%{transform:translate(0,0)}40%,55%{transform:translate(100px,0)}85%,100%{transform:translate(200px,0)}}',
     '.s1-lever{transform-origin:170px 102px;animation:s1lev 6s ease-in-out infinite}',
@@ -363,14 +365,26 @@
         G('data-v="3-" data-c="s1-blink@3"', pill(166, 62, '자료 흐름')) +
         G('data-v="4-" data-c="s1-blink@4"', pill(386, 222, '자료 저장소')) +
         G('data-v="5" class="s1-pop" data-c="s1-go@5"', R(10, 158, 168, 76, 'surface', 'c2', 8) + T(94, 178, '자료사전(DD)', 'c s b', 'c2') +
-          T(94, 200, '주문 = 메뉴 + 수량', 'c s') + T(94, 220, '+ (요청사항)', 'c s'));
+          T(94, 200, '주문 = 메뉴 + 수량', 'c s') + T(94, 220, '+ (요청사항)', 'c s')) +
+        // [ | ] 선택: 둘 중 하나만
+        G('data-v="6" class="s1-pop" data-c="s1-go@6"', R(10, 150, 500, 92, 'surface', 'c2', 8) + T(260, 176, '결제 = [ 카드 | 현금 ]', 'c b') +
+          G('class="s1-pick"', R(150, 192, 90, 34, 'ok-soft', 'ok', 8) + T(195, 214, '카드', 'c b', 'ok')) + T(260, 214, '또는', 'c s', 'muted') +
+          G('class="s1-pick s1-pick2"', R(280, 192, 90, 34, 'ok-soft', 'ok', 8) + T(325, 214, '현금', 'c b', 'ok')) + T(450, 214, '하나만 고름', 'c s b', 'c2')) +
+        // { } 반복: 같은 것이 여러 번
+        G('data-v="7" class="s1-pop" data-c="s1-go@7"', R(10, 150, 500, 92, 'surface', 'c2', 8) + T(260, 176, '주문 = 메뉴 + { 토핑 }', 'c b') +
+          R(40, 192, 80, 34, 'c2-soft', 'c2', 8) + T(80, 214, '메뉴', 'c b') + T(132, 214, '+', 'c b') +
+          [0, 1, 2].map(function (j) { return G('class="s1-pop" style="animation-delay:' + (0.4 + j * 0.45) + 's"', R(150 + j * 80, 192, 70, 34, 'c4-soft', 'c4', 17) + T(185 + j * 80, 214, '토핑', 'c s b')); }).join('') +
+          T(450, 214, '여러 번 반복', 'c s b', 'c2'));
       var S = [
         '식당 주문을 <b>DFD</b>(자료 흐름도)로 그려 봅니다. 기호는 딱 네 가지입니다.',
         '<b>단말</b>(사각형): 시스템 바깥에서 데이터를 주거나 받는 사람·조직. 손님과 주방입니다.',
         '<b>프로세스</b>(원): 들어온 데이터를 처리하는 일. 여기서는 "주문 받기"입니다.',
         '<b>자료 흐름</b>(화살표): 데이터가 움직이는 길. 화살표 위에 데이터 이름(주문, 조리 요청)을 씁니다.',
         '<b>자료 저장소</b>(평행선 두 줄): 데이터를 보관하는 곳. 주문 장부에 기록합니다.',
-        '정리: 사각형=단말, 원=프로세스, 화살표=자료 흐름, 평행선=저장소. 화살표 속 데이터는 <b>자료사전</b>으로 정의합니다 (<code>=</code> 정의, <code>+</code> 연결, <code>( )</code> 생략 가능).'
+        '화살표 속 데이터는 <b>자료사전</b>으로 정의합니다: <code>=</code> 정의, <code>+</code> 연결, <code>( )</code> 생략 가능.',
+        '<code>[ | ]</code> = <b>선택</b>. 결제는 카드 <b>또는</b> 현금 중 하나만 들어갑니다.',
+        '<code>{ }</code> = <b>반복</b>. 토핑은 몇 개든 여러 번 붙을 수 있습니다.',
+        '정리: 사각형=단말, 원=프로세스, 화살표=자료 흐름, 평행선=저장소. 자료사전 기호 <code>=</code> 정의 · <code>+</code> 연결 · <code>( )</code> 생략 · <code>[ | ]</code> 선택 · <code>{ }</code> 반복 · <code>* *</code> 주석.'
       ];
       return make(stage, 520, 246, inner, S);
     }
