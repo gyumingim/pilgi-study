@@ -508,6 +508,72 @@
     }
   };
 
+  /* ---------- ARQ: 프레임 3을 잃었을 때 세 방식 비교 ---------- */
+  D.arq = {
+    title: 'ARQ: 3번 프레임을 잃었을 때', speed: 1800,
+    modes: [['sw', 'Stop-and-Wait'], ['gbn', 'Go-Back-N'], ['sr', 'Selective-Repeat']],
+    init: function (stage, m) {
+      // [종류 f(프레임)/a(ACK)/n(NAK), 이름, 출발 시각, 도착 시각, 단계, 잃음]
+      var E = {
+        sw: [['f', '1', 0, 1, 1], ['a', 'ACK1', 1, 2, 1], ['f', '2', 2, 3, 2], ['a', 'ACK2', 3, 4, 2], ['f', '3', 4, 5, 3, 1], ['f', '3', 7, 8, 4], ['a', 'ACK3', 8, 9, 4], ['f', '4', 9, 10, 5], ['a', 'ACK4', 10, 11, 5]],
+        gbn: [['f', '1', 0, 2, 1], ['f', '2', 1, 3, 1], ['f', '3', 2, 4, 1, 1], ['f', '4', 3, 5, 1], ['a', 'ACK1', 2, 4, 2], ['a', 'ACK2', 3, 5, 2], ['n', 'NAK3', 5, 7, 3], ['f', '3', 7, 9, 4], ['f', '4', 8, 10, 4], ['a', 'ACK3', 9, 11, 5], ['a', 'ACK4', 10, 12, 5]],
+        sr: [['f', '1', 0, 2, 1], ['f', '2', 1, 3, 1], ['f', '3', 2, 4, 1, 1], ['f', '4', 3, 5, 1], ['a', 'ACK1', 2, 4, 2], ['a', 'ACK2', 3, 5, 2], ['n', 'NAK3', 5, 7, 3], ['f', '3', 7, 9, 4], ['a', 'ACK3', 9, 11, 5]]
+      }[m];
+      var NOTE = {
+        sw: [[5, 'R', '못 받음'], [6, 'S', '시간 초과', 3]],
+        gbn: [[5, 'R', '4 버림 (순서 어긋남)', 2], [9, 'R', '3·4 다시 받음', 4]],
+        sr: [[5, 'R', '4 보관 (버퍼)', 2], [9, 'R', '3 받음 → 3·4 순서대로 전달', 4]]
+      }[m];
+      var C = {
+        sw: ['송신 쪽(왼쪽)이 수신 쪽(오른쪽)으로 프레임 1~4를 보냅니다. 3번이 가는 길에 사라집니다.',
+          '<b>Stop-and-Wait</b>: 1개 보내고 ACK가 올 때까지 기다립니다. 1 → ACK1.',
+          '2 → ACK2. 한 번에 하나뿐이라 선로가 대부분 비어 있습니다.',
+          '3을 보냈지만 잃었습니다. ACK가 오지 않아 <b>시간 초과</b>까지 기다립니다.',
+          '시간 초과 후 3을 <b>다시</b> 보내고 ACK3을 받습니다.',
+          '4 → ACK4. 정리: 보낸 프레임 <b>5번</b>(1·2·3·3·4), 하지만 매번 기다려 가장 느립니다.'],
+        gbn: ['송신 쪽(왼쪽)이 수신 쪽(오른쪽)으로 프레임 1~4를 보냅니다. 3번이 가는 길에 사라집니다.',
+          '<b>Go-Back-N</b>: ACK를 기다리지 않고 창(윈도우) 크기만큼 1·2·3·4를 연달아 보냅니다. 3이 사라집니다.',
+          '수신 쪽은 1·2에 ACK. 3이 빠졌으니 뒤따라 온 <b>4는 순서가 어긋나 버립니다</b>.',
+          '수신 쪽이 "3부터 다시"를 알립니다 (NAK3, 또는 송신 쪽 시간 초과).',
+          '송신 쪽은 <b>3부터 뒤 전부</b>(3·4)를 다시 보냅니다.',
+          'ACK3·ACK4. 정리: 보낸 프레임 <b>6번</b>(1·2·3·4·3·4). 오류 난 것부터 뒤를 모두 재전송.'],
+        sr: ['송신 쪽(왼쪽)이 수신 쪽(오른쪽)으로 프레임 1~4를 보냅니다. 3번이 가는 길에 사라집니다.',
+          '<b>Selective-Repeat</b>: Go-Back-N처럼 1·2·3·4를 연달아 보냅니다. 3이 사라집니다.',
+          '수신 쪽은 1·2에 ACK. 뒤따라 온 <b>4는 버리지 않고 보관</b>합니다.',
+          '빠진 3만 다시 달라고 알립니다 (NAK3).',
+          '송신 쪽은 <b>3만</b> 다시 보냅니다.',
+          'ACK3. 정리: 보낸 프레임 <b>5번</b>(1·2·3·4·3). 오류 난 것만 재전송 → 수신 쪽에 버퍼가 필요.']
+      }[m];
+      var SX = 110, RX = 410, Y = function (t) { return 52 + t * 15; }, id = nid(), s = '';
+      s += '<defs>' + ['c2', 'ok', 'bad'].map(function (c) { return '<marker id="' + id + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--' + c + ')"/></marker>'; }).join('') + '</defs>';
+      s += '<text x="' + SX + '" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)">송신</text><text x="' + RX + '" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)">수신</text>';
+      s += '<line x1="' + SX + '" y1="32" x2="' + SX + '" y2="240" stroke="var(--line)" stroke-width="3"/><line x1="' + RX + '" y1="32" x2="' + RX + '" y2="240" stroke="var(--line)" stroke-width="3"/>';
+      E.forEach(function (e) {
+        var f = e[0] === 'f', x0 = f ? SX : RX, x1 = f ? RX : SX, y0 = Y(e[2]), y1 = Y(e[3]), col = e[0] === 'f' ? 'var(--c2)' : e[0] === 'a' ? 'var(--ok)' : 'var(--bad)';
+        if (e[5]) { x1 = (SX + RX) / 2; y1 = (y0 + y1) / 2; }
+        var lx = x0 + (x1 - x0) * (f ? 0.22 : 0.3), ly = y0 + (y1 - y0) * (f ? 0.22 : 0.3) - 5;
+        s += '<g class="arq-e" data-st="' + e[4] + '" style="transition:opacity .4s"><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="' + col + '" stroke-width="2.5"' + (e[5] ? '' : ' marker-end="url(#' + id + (e[0] === 'f' ? 'c2' : e[0] === 'a' ? 'ok' : 'bad') + ')"') + (e[0] === 'f' ? '' : ' stroke-dasharray="6 3"') + '/>' +
+          '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="14" font-weight="700" fill="' + col + '">' + e[1] + '</text>' +
+          (e[5] ? '<path d="M' + (x1 - 9) + ' ' + (y1 - 9) + ' l18 18 M' + (x1 + 9) + ' ' + (y1 - 9) + ' l-18 18" stroke="var(--bad)" stroke-width="3.5"/>' : '') + '</g>';
+      });
+      NOTE.forEach(function (n) {
+        var x = n[1] === 'S' ? SX - 10 : RX + 10;
+        s += '<g class="arq-e" data-st="' + (n[3] || 3) + '" style="transition:opacity .4s"><text x="' + x + '" y="' + (Y(n[0]) + 5) + '" text-anchor="' + (n[1] === 'S' ? 'end' : 'start') + '" font-size="13" font-weight="700" fill="var(--bad)">' + n[2] + '</text></g>';
+      });
+      var sent = E.filter(function (e) { return e[0] === 'f'; }).length;
+      s += '<g class="arq-e" data-st="5"><text x="260" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">보낸 프레임 ' + sent + '번</text></g>';
+      stage.innerHTML = '<svg viewBox="0 0 560 266" class="svg" role="img" aria-label="ARQ 시퀀스">' + s + '</svg>';
+      var G = [].slice.call(stage.querySelectorAll('.arq-e'));
+      return {
+        n: C.length, draw: function (i) {
+          G.forEach(function (g) { var k = +g.getAttribute('data-st'); g.style.opacity = i === 0 ? 0 : k <= i ? (k === i ? 1 : 0.45) : 0; });
+          if (i === C.length - 1) G.forEach(function (g) { g.style.opacity = 1; });
+          return C[i];
+        }
+      };
+    }
+  };
+
   /* ---------- SELECT: 표 한 장이 절마다 바뀌는 모습 · 서브쿼리 · LEFT JOIN 행 수 ---------- */
   D.sqlrun = {
     title: '표 한 장으로 보는 SELECT', speed: 1900,
@@ -1495,7 +1561,7 @@
     ['화이트박스 vs 블랙박스', ['boundary']], ['테스트 레벨 · 통합 테스트', ['integ']], ['형상 관리', ['scm']],
     ['DB 설계 순서', ['dbdesign']], ['관계대수', ['relalg']], ['정규화', ['normal']], ['SELECT 문', ['sqlorder', 'sqlrun']], ['트랜잭션 ACID', ['tx']],
     ['비트 · 증감 연산', ['bits']], ['C 포인터', ['ptr']], ['운영체제 · 프로세스', ['proc']], ['CPU 스케줄링', ['cpu']], ['교착상태', ['dead']],
-    ['기억장치 관리', ['fit']], ['페이지 교체 알고리즘', ['page']], ['디스크 스케줄링', ['chmod']], ['OSI 7계층', ['osi']], ['프로토콜 · 포트', ['hs']],
+    ['기억장치 관리', ['fit']], ['페이지 교체 알고리즘', ['page']], ['디스크 스케줄링', ['chmod']], ['OSI 7계층', ['osi']], ['프로토콜 · 포트', ['hs', 'arq']],
     ['IP 주소 · 서브네팅', ['subnet']], ['일정 관리', ['cpm']], ['프로세스 성숙도', ['cmmi']], ['암호화 알고리즘', ['crypto']], ['접근 통제', ['blp']],
     ['서비스 거부', ['flood']], ['저장 · 가용성 · 백업', ['raid']]
   ];
