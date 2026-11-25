@@ -909,8 +909,20 @@
   /* ---------- CPU 스케줄링 ---------- */
   function simCPU(m) {
     var P = [{ id: 'P1', a: 0, b: 5 }, { id: 'P2', a: 1, b: 3 }, { id: 'P3', a: 2, b: 1 }, { id: 'P4', a: 3, b: 2 }].map(function (p) { return { id: p.id, a: p.a, b: p.b, r: p.b, f: 0 }; });
-    var tl = [], t = 0, left = function () { return P.some(function (p) { return p.r > 0; }); };
-    if (m === 'fcfs' || m === 'sjf') {
+    var tl = [], t = 0, D = [], left = function () { return P.some(function (p) { return p.r > 0; }); };
+    if (m === 'hrn') {
+      // HRN: 비선점. 고를 때마다 (대기 + 서비스) / 서비스 가 가장 큰 것
+      while (left()) {
+        var rh = P.filter(function (p) { return p.a <= t && p.r > 0; });
+        if (!rh.length) { tl.push(null); t++; continue; }
+        var cand = rh.map(function (p) { return { id: p.id, wait: t - p.a, b: p.b, v: (t - p.a + p.b) / p.b, p: p }; });
+        cand.sort(function (x, y) { return y.v - x.v || x.p.a - y.p.a; });
+        D.push({ t: t, c: cand });
+        var h = cand[0].p;
+        for (var kh = 0; kh < h.b; kh++) { tl.push(h.id); t++; }
+        h.r = 0; h.f = t;
+      }
+    } else if (m === 'fcfs' || m === 'sjf') {
       while (left()) {
         var ready = P.filter(function (p) { return p.a <= t && p.r > 0; });
         if (!ready.length) { tl.push(null); t++; continue; }
@@ -935,31 +947,36 @@
         if (x.r > 0) q.push(x); else x.f = t;
       }
     }
-    return { tl: tl, P: P };
+    return { tl: tl, P: P, D: D };
   }
   D.cpu = {
-    title: 'CPU 스케줄링 간트 차트', speed: 900, modes: [['fcfs', 'FCFS'], ['sjf', 'SJF'], ['srt', 'SRT'], ['rr', 'RR (q=2)']],
+    title: 'CPU 스케줄링 간트 차트', speed: 900, modes: [['fcfs', 'FCFS'], ['sjf', 'SJF'], ['srt', 'SRT'], ['rr', 'RR (q=2)'], ['hrn', 'HRN']],
     init: function (stage, m) {
       var r = simCPU(m), tl = r.tl, P = r.P, T = tl.length;
-      var desc = { fcfs: '먼저 도착한 순서대로 (비선점)', sjf: '실행 시간이 가장 짧은 것부터, 끝날 때까지 (비선점)', srt: '남은 시간이 가장 짧은 것으로 매 순간 교체 (선점)', rr: '2초씩 돌아가며 실행, 다 못 끝내면 큐 뒤로 (선점)' }[m];
-      stage.innerHTML = '<div class="cpu"><table class="ptab"><tr><th>프로세스</th><th>도착</th><th>실행</th><th>종료</th><th>대기</th></tr>' + P.map(function (p) {
-        return '<tr data-p="' + p.id + '"><td><span class="sw ' + p.id + '"></span>' + p.id + '</td><td>' + p.a + '</td><td>' + p.b + '</td><td class="tf">-</td><td class="tw">-</td></tr>';
+      var desc = { fcfs: '먼저 도착한 순서대로 (비선점)', sjf: '실행 시간이 가장 짧은 것부터, 끝날 때까지 (비선점)', srt: '남은 시간이 가장 짧은 것으로 매 순간 교체 (선점)', rr: '2초씩 돌아가며 실행, 다 못 끝내면 큐 뒤로 (선점)', hrn: '(대기 + 서비스) / 서비스 가 가장 큰 것부터 (비선점, SJF의 기아 보완)' }[m];
+      stage.innerHTML = '<div class="cpu"><table class="ptab"><tr><th>프로세스</th><th>도착</th><th>실행</th><th>종료</th><th>반환</th><th>대기</th></tr>' + P.map(function (p) {
+        return '<tr data-p="' + p.id + '"><td><span class="sw ' + p.id + '"></span>' + p.id + '</td><td>' + p.a + '</td><td>' + p.b + '</td><td class="tf">-</td><td class="tt">-</td><td class="tw">-</td></tr>';
       }).join('') + '</table><div class="gantt-wrap"><div class="gantt" style="grid-template-columns:repeat(' + T + ',minmax(24px,1fr))">' + tl.map(function (id) {
         return '<div class="gc ' + (id || 'idle') + '">' + (id || '') + '</div>';
       }).join('') + '</div><div class="gticks" style="grid-template-columns:repeat(' + T + ',minmax(24px,1fr))">' + tl.map(function (x, k) { return '<span>' + k + '</span>'; }).join('') + '<b>' + T + '</b></div></div></div>';
       var gcs = [].slice.call(stage.querySelectorAll('.gc')), rows = {};
       [].forEach.call(stage.querySelectorAll('.ptab tr[data-p]'), function (tr) { rows[tr.dataset.p] = tr; });
-      var avg = P.reduce(function (s, p) { return s + (p.f - p.a - p.b); }, 0) / P.length;
+      var avg = P.reduce(function (s, p) { return s + (p.f - p.a - p.b); }, 0) / P.length, avgT = P.reduce(function (s, p) { return s + (p.f - p.a); }, 0) / P.length;
+      var dec = {}; (r.D || []).forEach(function (d) { dec[d.t] = d.c; });
+      function fx(v) { return Math.round(v * 100) / 100; }
       return {
         n: T + 1, draw: function (i) {
           gcs.forEach(function (g, k) { g.classList.toggle('show', k < i); g.classList.toggle('now', k === i - 1); });
           P.forEach(function (p) {
             var done = p.f <= i;
             rows[p.id].querySelector('.tf').textContent = done ? p.f : '-';
+            rows[p.id].querySelector('.tt').textContent = done ? (p.f - p.a) : '-';
             rows[p.id].querySelector('.tw').textContent = done ? (p.f - p.a - p.b) : '-';
           });
-          if (i === 0) return '<b>' + desc + '</b>. 대기 시간 = 종료 − 도착 − 실행';
-          if (i === T) return '시각 ' + (T - 1) + '~' + T + ': <b>' + (tl[T - 1] || '쉼') + '</b> 실행으로 끝. 평균 대기 시간 = <b>' + avg.toFixed(2) + '</b> (FCFS 4 · SJF 3.25 · SRT 2.25 · RR 4.5 비교해 보세요)';
+          if (i === 0) return '<b>' + desc + '</b>. 반환 = 종료 − 도착, 대기 = 반환 − 실행';
+          var c = dec[i - 1], hc = c && c.length > 1 ? '시각 ' + (i - 1) + ' HRN 계산: ' + c.map(function (q) { return q.id + ' = (' + q.wait + '+' + q.b + ')/' + q.b + ' = ' + fx(q.v); }).join(', ') + ' → 가장 큰 <b>' + c[0].id + '</b> 실행. ' : '';
+          if (i === T) return hc + '시각 ' + (T - 1) + '~' + T + ': <b>' + (tl[T - 1] || '쉼') + '</b> 실행으로 끝. 평균 반환 = <b>' + fx(avgT) + '</b>, 평균 대기 = <b>' + fx(avg) + '</b> (평균 대기 비교: FCFS 4 · SJF 3.25 · SRT 2.25 · RR 4.5 · HRN 3.5)';
+          if (hc) return hc;
           return '시각 ' + (i - 1) + '~' + i + ': <b>' + (tl[i - 1] || '쉼') + '</b> 실행';
         }
       };
