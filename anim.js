@@ -268,6 +268,7 @@
       '.anim-ctl button.play{min-width:0;color:var(--muted);border-color:var(--line);background:none}' +
       '.anim-ctl button.spd{color:var(--muted);border-color:var(--line);background:none}' +
       '.bar.pv{background:var(--c4);color:var(--on-c,var(--surface))}' +
+      '.nf-d{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin-bottom:10px}.nf-d .nf-dep{width:auto;flex:0 1 auto}' +
       '.sqr{display:flex;flex-direction:column;gap:12px;align-items:center}' +
       '.sqr-q{font-family:var(--f-mono);font-size:.875rem;border:1.5px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--surface);max-width:100%;overflow-x:auto}' +
       '.sqr-q>div{padding:1px 6px;border-radius:4px;white-space:nowrap;transition:background .3s}' +
@@ -896,28 +897,64 @@
       }).join('') + '</tr>';
     }).join('') + '</table></div>';
   }
+  // 속성 칩 + 종속 화살표: ch = [[이름, 키?], …], ar = [[출발 칩 번호들, 도착 칩 번호, 'ok'|'bad']]
+  function depSvg(ch, ar, note) {
+    var x = 6, P = [];
+    ch.forEach(function (c) { var w = 22 + c[0].length * 15; P.push([x, w]); x += w + 10; });
+    var W = Math.max(x, note ? 300 : 0), lv = 0;
+    var s = '<svg class="svg nf-dep" viewBox="0 0 ' + W + ' ' + (ar.length ? (note ? 132 : 112) : (note ? 72 : 46)) + '" style="width:' + W + 'px;max-width:100%">';
+    ar.forEach(function (r, k) {
+      var src = r[0], xs = src.map(function (q) { return P[q][0] + P[q][1] / 2; }), sx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+      var tx = P[r[1]][0] + P[r[1]][1] / 2, col = r[2] === 'bad' ? 'var(--bad)' : 'var(--ok)', y = 48 + 15 * (r[3] != null ? r[3] : k % 4);
+      if (src.length > 1) s += '<path d="M' + Math.min.apply(null, xs) + ' 38 V' + (y - 6) + ' H' + Math.max.apply(null, xs) + ' V38" fill="none" stroke="' + col + '" stroke-width="2"/>';
+      s += '<path d="M' + sx + ' ' + (src.length > 1 ? y - 6 : 38) + ' V' + y + ' H' + tx + ' V44" fill="none" stroke="' + col + '" stroke-width="2.5"' + (r[2] === 'bad' ? ' stroke-dasharray="6 4"' : '') + '/>' +
+        '<path d="M' + (tx - 5) + ' 46 L' + tx + ' 38 L' + (tx + 5) + ' 46 Z" fill="' + col + '"/>';
+    });
+    ch.forEach(function (c, k) {
+      s += '<rect x="' + P[k][0] + '" y="8" width="' + P[k][1] + '" height="30" rx="15" fill="' + (c[1] ? 'var(--accent-soft)' : 'var(--surface)') + '" stroke="' + (c[1] ? 'var(--accent)' : 'var(--line)') + '" stroke-width="2"/>' +
+        '<text x="' + (P[k][0] + P[k][1] / 2) + '" y="28" text-anchor="middle" font-size="14" font-weight="' + (c[1] ? 700 : 400) + '" fill="var(--ink)"' + (c[1] ? ' text-decoration="underline"' : '') + '>' + c[0] + '</text>';
+    });
+    if (note) s += '<text x="6" y="' + (ar.length ? 124 : 64) + '" font-size="13" fill="var(--muted)">' + note + '</text>';
+    return s + '</svg>';
+  }
   D.normal = {
-    title: '정규화: 표를 쪼개며 중복 없애기', speed: 2600,
+    title: '정규화: 종속 화살표를 보고 표 쪼개기', speed: 2600, first: true,
     init: function (stage) {
       var c1 = ['학번', '과목', '이름', '학과', '학과장', '성적'];
       var r1 = [['101', 'DB', '김민수', '컴공', '이교수', '90'], ['101', 'OS', '김민수', '컴공', '이교수', '85'], ['102', 'DB', '박지영', '전자', '최교수', '75']];
       var sugang = tbl('수강', ['학번', '과목', '성적'], [['101', 'DB', '90'], ['101', 'OS', '85'], ['102', 'DB', '75']], { pk: ['학번', '과목'] });
+      var stu = [['101', '김민수', '컴공', '이교수'], ['102', '박지영', '전자', '최교수']];
+      var CH = [['학번', 1], ['과목', 1], ['이름'], ['학과'], ['학과장'], ['성적']];
+      var full = [[0, 1], 5, 'ok', 0], part = [[[0], 2, 'bad', 1], [[0], 3, 'bad', 2], [[0], 4, 'bad', 3]];
+      var BC = [['학생', 1], ['과목', 1], ['교수']];
       var S = [
-        [tbl('수강신청 (비정규)', ['학번', '이름', '학과', '학과장', '과목', '성적'], [['101', '김민수', '컴공', '이교수', 'DB, OS', '90, 85'], ['102', '박지영', '전자', '최교수', 'DB', '75']], { hl: { '과목': 'ha', '성적': 'ha' } }),
+        ['', tbl('수강신청 (비정규)', ['학번', '이름', '학과', '학과장', '과목', '성적'], [['101', '김민수', '컴공', '이교수', 'DB, OS', '90, 85'], ['102', '박지영', '전자', '최교수', 'DB', '75']], { hl: { '과목': 'ha', '성적': 'ha' } }),
           '한 칸에 <b>DB, OS</b>처럼 값이 여러 개 들어 있습니다. 원자값이 아니므로 1NF도 아닙니다.'],
-        [tbl('수강신청 (1NF)', c1, r1, { pk: ['학번', '과목'] }), '<b>1NF</b>: 한 칸에 값 하나(원자값)가 되도록 행을 나눴습니다. 기본키는 (학번, 과목).'],
-        [tbl('수강신청 (1NF)', c1, r1, { pk: ['학번', '과목'], hl: { '이름': 'ha', '학과': 'ha', '학과장': 'ha' } }),
-          '이름·학과·학과장은 기본키 전체가 아니라 <b>학번만</b>으로 정해집니다 → <b>부분 함수 종속</b>. 그래서 김민수 정보가 두 번 반복됩니다.'],
-        [sugang + tbl('학생', ['학번', '이름', '학과', '학과장'], [['101', '김민수', '컴공', '이교수'], ['102', '박지영', '전자', '최교수']], { pk: ['학번'], cls: 'new' }),
-          '<b>2NF</b>: 부분 종속인 열을 학생 테이블로 떼어냈습니다. 이제 모든 열이 기본키 전체에 종속됩니다.'],
-        [sugang + tbl('학생', ['학번', '이름', '학과', '학과장'], [['101', '김민수', '컴공', '이교수'], ['102', '박지영', '전자', '최교수']], { pk: ['학번'], hl: { '학과': 'hb', '학과장': 'hb' } }),
-          '학번 → 학과 → 학과장. 학과장은 학번이 아니라 학과를 거쳐 정해집니다 → <b>이행 함수 종속</b>.'],
-        [sugang + tbl('학생', ['학번', '이름', '학과'], [['101', '김민수', '컴공'], ['102', '박지영', '전자']], { pk: ['학번'] }) + tbl('학과', ['학과', '학과장'], [['컴공', '이교수'], ['전자', '최교수']], { pk: ['학과'], cls: 'new' }),
-          '<b>3NF</b>: 학과 테이블을 따로 만들어 이행 종속을 없앴습니다. 학과장이 바뀌어도 한 곳만 고치면 됩니다 (갱신 이상 해결).']
+        [depSvg(CH, [full], '밑줄 = 기본키 (학번, 과목) → 성적: 키 전체로 정해짐 = 완전 종속'), tbl('수강신청 (1NF)', c1, r1, { pk: ['학번', '과목'] }),
+          '<b>1NF</b>: 한 칸에 값 하나(원자값). 기본키는 (학번, 과목). 성적은 키 <b>전체</b>로 정해집니다(초록 화살표).'],
+        [depSvg(CH, [full].concat(part), '빨간 점선 = 키 일부(학번)만으로 정해짐 = 부분 종속'), tbl('수강신청 (1NF)', c1, r1, { pk: ['학번', '과목'], hl: { '이름': 'ha', '학과': 'ha', '학과장': 'ha' } }),
+          '이름·학과·학과장은 키 일부인 <b>학번만</b>에서 화살표가 나옵니다 → <b>부분 함수 종속</b>. 그래서 김민수 정보가 두 번 반복됩니다.'],
+        [depSvg([['학번', 1], ['과목', 1], ['성적']], [[[0, 1], 2, 'ok', 0]]) + depSvg([['학번', 1], ['이름'], ['학과'], ['학과장']], [[[0], 1, 'ok', 0], [[0], 2, 'ok', 1], [[0], 3, 'ok', 2]]),
+          sugang + tbl('학생', ['학번', '이름', '학과', '학과장'], stu, { pk: ['학번'], cls: 'new' }),
+          '<b>2NF</b>: 학번에서 나가던 화살표 묶음을 학생 표로 떼어냈습니다. 이제 표마다 화살표가 키 <b>전체</b>에서만 나옵니다.'],
+        [depSvg([['학번', 1], ['이름'], ['학과'], ['학과장']], [[[0], 1, 'ok', 0], [[0], 2, 'ok', 1], [[2], 3, 'bad', 2]], '학번 → 학과 → 학과장 : 키가 아닌 학과를 거쳐 감'),
+          sugang + tbl('학생', ['학번', '이름', '학과', '학과장'], stu, { pk: ['학번'], hl: { '학과': 'hb', '학과장': 'hb' } }),
+          '학과장은 학번이 아니라 <b>학과</b>에서 화살표가 나옵니다. 학번 → 학과 → 학과장 = <b>이행 함수 종속</b>.'],
+        [depSvg([['학번', 1], ['이름'], ['학과']], [[[0], 1, 'ok', 0], [[0], 2, 'ok', 1]]) + depSvg([['학과', 1], ['학과장']], [[[0], 1, 'ok', 0]]),
+          sugang + tbl('학생', ['학번', '이름', '학과'], [['101', '김민수', '컴공'], ['102', '박지영', '전자']], { pk: ['학번'] }) + tbl('학과', ['학과', '학과장'], [['컴공', '이교수'], ['전자', '최교수']], { pk: ['학과'], cls: 'new' }),
+          '<b>3NF</b>: 학과 → 학과장을 학과 표로 떼어냈습니다. 학과장이 바뀌어도 한 곳만 고치면 됩니다 (갱신 이상 해결).'],
+        [depSvg(BC, [[[0, 1], 2, 'ok', 0], [[2], 1, 'bad', 1]], '교수 → 과목: 결정자 교수가 후보키가 아님'),
+          tbl('수강 (3NF)', ['학생', '과목', '교수'], [['김', 'DB', '이교수'], ['박', 'DB', '이교수'], ['김', 'OS', '최교수']], { pk: ['학생', '과목'], hl: { '교수': 'hb', '과목': 'hb' } }),
+          '3NF여도 남는 문제: 한 교수는 한 과목만 맡아 <b>교수 → 과목</b>. 결정자(교수)가 후보키가 아닙니다 → BCNF 위반.'],
+        [depSvg([['교수', 1], ['과목']], [[[0], 1, 'ok', 0]]) + depSvg([['학생', 1], ['교수', 1]], []),
+          tbl('교수', ['교수', '과목'], [['이교수', 'DB'], ['최교수', 'OS']], { pk: ['교수'], cls: 'new' }) + tbl('수강', ['학생', '교수'], [['김', '이교수'], ['박', '이교수'], ['김', '최교수']], { pk: ['학생', '교수'], cls: 'new' }),
+          '<b>BCNF</b>: (교수, 과목)과 (학생, 교수)로 나눴습니다. 이제 모든 결정자가 후보키입니다.'],
+        [depSvg([['1NF'], ['2NF'], ['3NF'], ['BCNF'], ['4NF'], ['5NF']], [], '도메인 원자값 · 부분 · 이행 · 결정자 · 다치 · 조인'), '',
+          '정리 "<b>도부이결다조</b>": 원자값(1NF) → 부분 종속 제거(2NF) → 이행 종속 제거(3NF) → 결정자 모두 후보키(BCNF) → 다치 종속(4NF) → 조인 종속(5NF).']
       ];
-      stage.innerHTML = '<div class="nt-wrap"></div>';
-      var w = stage.querySelector('.nt-wrap');
-      return { n: S.length, draw: function (i) { w.innerHTML = S[i][0]; return S[i][1]; } };
+      stage.innerHTML = '<div class="nf-d"></div><div class="nt-wrap"></div>';
+      var d = stage.querySelector('.nf-d'), w = stage.querySelector('.nt-wrap');
+      return { n: S.length, draw: function (i) { d.innerHTML = S[i][0]; w.innerHTML = S[i][1]; return S[i][2]; } };
     }
   };
 
@@ -1474,7 +1511,10 @@
       // 장면이 replaces: ['ptr'] 처럼 이름을 대면 그 기존 애니도 뺀다
       var drop = {};
       out.forEach(function (d) { (d.replaces || []).forEach(function (x) { drop[x] = 1; }); });
-      for (var k = 0; k < MAP.length; k++) if (t.indexOf(MAP[k][0]) === 0) return out.concat(MAP[k][1].filter(function (x) { return !drop[x] && !(out.length && D[x].lad); }).map(function (x) { return D[x]; }));
+      for (var k = 0; k < MAP.length; k++) if (t.indexOf(MAP[k][0]) === 0) {
+        var mp = MAP[k][1].filter(function (x) { return !drop[x] && !(out.length && D[x].lad); }).map(function (x) { return D[x]; });
+        return mp.filter(function (d) { return d.first; }).concat(out, mp.filter(function (d) { return !d.first; }));
+      }
       return out;
     }
   };
