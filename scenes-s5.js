@@ -31,23 +31,23 @@
       stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
         // 가중 추정 (PERT식 LOC)
         '<g class="s5-g" id="s5c-w">' +
-        '<rect x="20" y="24" width="70" height="30" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-        '<text x="55" y="37" text-anchor="middle" class="mut">낙관</text><text x="55" y="50" text-anchor="middle">×1</text>' +
-        '<rect x="104" y="18" width="90" height="42" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
-        '<text x="149" y="34" text-anchor="middle" class="mut">기대</text><text x="149" y="50" text-anchor="middle" font-weight="700">×4</text>' +
-        '<rect x="208" y="24" width="70" height="30" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-        '<text x="243" y="37" text-anchor="middle" class="mut">비관</text><text x="243" y="50" text-anchor="middle">×1</text>' +
+        '<rect x="14" y="14" width="82" height="52" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
+        '<text x="55" y="31" text-anchor="middle" class="mut">낙관</text><text x="55" y="47" text-anchor="middle">38,000</text><text x="55" y="62" text-anchor="middle">×1</text>' +
+        '<rect x="104" y="10" width="90" height="60" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
+        '<text x="149" y="28" text-anchor="middle" class="mut">기대</text><text x="149" y="46" text-anchor="middle" font-weight="700">49,000</text><text x="149" y="63" text-anchor="middle" font-weight="700">×4</text>' +
+        '<rect x="202" y="14" width="82" height="52" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
+        '<text x="243" y="31" text-anchor="middle" class="mut">비관</text><text x="243" y="47" text-anchor="middle">66,000</text><text x="243" y="62" text-anchor="middle">×1</text>' +
         '<text x="292" y="45" font-weight="700">÷6</text>' +
-        '<path d="M330 40 h26" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a1)"/>' +
-        '<rect x="362" y="20" width="140" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
-        '<text x="432" y="45" text-anchor="middle" font-weight="700">예측 LOC</text></g>' +
+        '<path d="M322 40 h26" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a1)"/>' +
+        '<rect x="356" y="18" width="150" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
+        '<text x="431" y="36" text-anchor="middle" class="mut">예측 LOC</text><text x="431" y="54" text-anchor="middle" font-weight="700">50,000줄</text></g>' +
         // 노력 계산
         '<g class="s5-g s5-off" id="s5c-e"><rect x="40" y="86" width="150" height="34" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
         '<text x="115" y="108" text-anchor="middle">50,000줄 ÷ 200</text>' +
-        '<text x="206" y="108">=</text>' +
-        '<rect x="228" y="86" width="120" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
+        '<text x="206" y="108">=</text></g>' +
+        '<g class="s5-g s5-off" id="s5c-r"><rect x="228" y="86" width="120" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
         '<text x="288" y="108" text-anchor="middle" font-weight="700">250 인월</text>' +
-        '<text x="372" y="108" class="mut">노력</text></g>' +
+        '<text x="360" y="108" class="mut">= 노력</text></g>' +
         // 기간: 10명 → 25개월
         '<g class="s5-g s5-off" id="s5c-d">' + ppl +
         '<text x="40" y="196" class="mut">개발자 10명</text>' +
@@ -55,19 +55,17 @@
         '<text x="405" y="175" text-anchor="middle" font-weight="700">25 개월</text>' +
         '<text x="340" y="212" class="mut">250 ÷ 10 = 기간</text></g>' +
         '<defs><marker id="s5a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--line)"/></marker></defs></svg>';
-      var W = stage.querySelector('#s5c-w'), E = stage.querySelector('#s5c-e'), Dd = stage.querySelector('#s5c-d');
+      var W = stage.querySelector('#s5c-w'), E = stage.querySelector('#s5c-e'), Rr = stage.querySelector('#s5c-r'), Dd = stage.querySelector('#s5c-d');
       var S = [
-        ['세 가지로 추정합니다. <b>예측치=(낙관+4×기대+비관)/6</b>, 기대값에 무게를 크게 둡니다.', 1, 0, 0],
-        ['나온 코드량을 1인 월평균 생산량으로 나눕니다. <b>노력(인월)=LOC/1인 월 생산</b>.', 0.3, 1, 0],
-        ['50,000줄 ÷ 200 = <b>250 인월</b>. 한 사람이 혼자 하면 250개월이 걸리는 일입니다.', 0.3, 1, 0],
-        ['250 인월을 <b>10명</b>이 나눠 맡으면 <b>25개월</b>. <b>기간=노력/투입 인원</b>.', 0.3, 0.3, 1],
-        ['정리: 줄 수 = LOC(상향식), 인월 = 노력, 사람 나누기 = 기간. 비용 = 노력 × 단위 비용.', 0.4, 0.4, 0.4]
+        ['세 가지로 추정합니다. <b>예측치=(낙관+4×기대+비관)/6</b> = (38,000+196,000+66,000)/6 = <b>50,000줄</b>.', 1, 0, 0, 0],
+        ['나온 코드량을 1인 월평균 생산량(200줄)으로 나눕니다. <b>노력(인월)=LOC/1인 월 생산</b>.', 0.3, 1, 0, 0],
+        ['50,000줄 ÷ 200 = <b>250 인월</b>. 한 사람이 혼자 하면 250개월이 걸리는 일입니다.', 0.3, 1, 1, 0],
+        ['250 인월을 <b>10명</b>이 나눠 맡으면 <b>25개월</b>. <b>기간=노력/투입 인원</b>.', 0.3, 0.3, 0.3, 1],
+        ['정리: 줄 수 = LOC(상향식), 인월 = 노력, 사람 나누기 = 기간. 비용 = 노력 × 단위 비용.', 0.4, 0.4, 0.4, 0.4]
       ];
       return { n: S.length, draw: function (i) {
         var s = S[i];
-        W.classList.toggle('s5-off', s[1] === 0); W.style.opacity = s[1];
-        E.classList.toggle('s5-off', s[2] === 0); E.style.opacity = s[2];
-        Dd.classList.toggle('s5-off', s[3] === 0); Dd.style.opacity = s[3];
+        [W, E, Rr, Dd].forEach(function (g, k) { g.classList.toggle('s5-off', s[k + 1] === 0); g.style.opacity = s[k + 1]; });
         return s[0];
       } };
     }
