@@ -102,11 +102,12 @@
   function inPool(o) { return o.chips.map(function (c, i) { return i; }).filter(function (i) { return o.slots.indexOf(i) < 0; }); }
   function grade(o) { o.res = o.slots.map(function (c, k) { return c > -1 && o.chips[c] === o.want[k]; }); return o.res.every(Boolean); }
   var IXNAME = { match: '짝 맞추기', order: '순서 맞추기', fill: '빈칸 채우기' };
-  var IXHOW = { match: '아래 낱말을 끌어다 알맞은 칸에 놓거나, 낱말을 누른 뒤 칸을 누르세요.', order: '낱말을 끌어다 번호 칸에 차례대로 놓거나, 낱말을 누른 뒤 칸을 누르세요.', fill: '낱말을 끌어다 빈칸에 놓거나, 낱말을 누른 뒤 빈칸을 누르세요.' };
+  // 끌기 없음 (폰에서 귀찮음, 사용자 11-26). 순서·빈칸은 누르면 다음 빈칸에 바로, 짝은 낱말 → 칸 누르기
+  var IXHOW = { match: '낱말을 누른 뒤 알맞은 칸을 누르세요.', order: '1번부터 차례대로 낱말을 누르세요.', fill: '앞 빈칸부터 차례대로 낱말을 누르세요.' };
 
   function ixSlot(o, k, extra) {
     var c = o.slots[k], done = !!o.res, r = done ? (o.res[k] ? ' right' : ' wrong') : '';
-    var lab = c > -1 ? '<span class="ix-chip in" data-c="' + c + '">' + esc(o.chips[c]) + '</span>' : '<span class="ix-ph">' + (o.type === 'fill' ? '　' : '여기에 놓기') + '</span>';
+    var lab = c > -1 ? '<span class="ix-chip in" data-c="' + c + '">' + esc(o.chips[c]) + '</span>' : '<span class="ix-ph">' + (o.type === 'fill' ? '　' : '빈칸') + '</span>';
     return '<button type="button" class="ix-slot' + (c > -1 ? ' full' : '') + (o.sel > -1 && !done ? ' ready' : '') + r + (extra || '') + '" data-s="' + k + '"' +
       (done ? ' disabled' : '') + ' aria-label="' + (k + 1) + '번 칸' + (c > -1 ? ': ' + esc(o.chips[c]) : ', 비어 있음') + '">' + lab + '</button>' +
       (done && !o.res[k] ? '<span class="ix-ans">정답 <b>' + esc(o.want[k]) + '</b></span>' : '');
@@ -235,7 +236,11 @@
           after(); return;
         }
         var slot = el.closest('.ix-slot'), chip = el.closest('.ix-pool .ix-chip');
-        if (chip) { var c = +chip.dataset.c; o.sel = o.sel === c ? -1 : c; }
+        if (chip) {
+          var c = +chip.dataset.c, k0 = o.slots.indexOf(-1);
+          if (o.type !== 'match' && k0 > -1) place(o, c, k0);   // 순서·빈칸: 누르면 다음 빈칸으로
+          else o.sel = o.sel === c ? -1 : c;
+        }
         else if (slot) {
           var k = +slot.dataset.s;
           if (o.sel > -1) place(o, o.sel, k);
@@ -259,7 +264,7 @@
   /* ---------- 끌어 놓기: 포인터 이벤트 (마우스·터치·펜 공통). HTML5 드래그는 폰에서 안 되므로 쓰지 않는다 ---------- */
   function wireIX(box) {
     if (box._ixWired) return; box._ixWired = true;
-    var d = null, suppress = false, EDGE = 56;
+    var d = null, suppress = false, EDGE = 56, NODRAG = true;   // 끌기 끔 (아래 pointer 코드는 남겨 둠)
     function targetAt(x, y) {
       var el = document.elementFromPoint(x, y); if (!el || !d) return null;
       if (el.closest('.qz-ix') !== d.li) return null;
@@ -295,7 +300,7 @@
     }
     box.addEventListener('pointerdown', function (e) {
       suppress = false;
-      if (e.button > 0 || d) return;
+      if (NODRAG || e.button > 0 || d) return;
       var chip = e.target.closest('.ix-chip'); if (!chip) return;
       var li = chip.closest('.qz-ix'); if (!li || li.classList.contains('ok') || li.classList.contains('no')) return;
       var src = chip.closest('.ix-slot') || chip;

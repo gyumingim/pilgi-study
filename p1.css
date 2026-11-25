@@ -107,8 +107,8 @@
 .ix-ph{padding:0 6px;font-size:.9375rem;color:var(--muted)}
 .ix-ans{display:block;margin-top:3px;font-size:.9375rem;color:var(--bad)}
 .ix-ans b{color:var(--ink)}
-/* 낱말 조각: 끌 수 있는 것에만 touch-action:none (카드 전체를 막으면 폰에서 스크롤이 안 됨) */
-.ix-chip{display:inline-flex;align-items:center;min-height:40px;max-width:100%;padding:6px 12px;font:inherit;font-size:1rem;font-weight:600;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 낱말 조각: 누르기만 (끌기 없음, 11-26). manipulation = 폰에서 스크롤 되고 두 번 탭 확대 없음 */
+.ix-chip{display:inline-flex;align-items:center;min-height:40px;max-width:100%;padding:6px 12px;font:inherit;font-size:1rem;font-weight:600;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ix-chip.in{min-height:34px;padding:4px 10px;border-color:var(--line);background:var(--paper)}
 .ix-chip.sel{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .ix-chip:hover:not(.sel){border-color:var(--accent)}
