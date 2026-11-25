@@ -450,24 +450,31 @@
     modes: [['sniff', '스니핑'], ['spoof', '스푸핑'], ['sql', 'SQL 삽입'], ['xss', 'XSS'], ['buf', '버퍼 오버플로']],
     init: function (stage, m) {
       var pic = {
-        sniff: person(90, 120, 'var(--c2)') + person(420, 120, 'var(--c2)') +
-          '<path d="M120 120 h280" stroke="var(--line)" stroke-width="2.5"/>' +
-          '<rect x="240" y="110" width="30" height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-          person(255, 180, 'var(--bad)') + '<path d="M255 162 v-28" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/>' +
-          '<text x="255" y="210" text-anchor="middle" class="mut">도청자</text>',
-        spoof: person(260, 110, 'var(--bad)') + '<path d="M250 96 q10 -14 20 0" fill="none" stroke="var(--on-c)" stroke-width="2"/>' +
-          '<rect x="236" y="92" width="48" height="16" rx="8" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-          '<text x="260" y="170" text-anchor="middle" class="mut">가면(위장)</text>',
+        sniff: person(70, 100, 'var(--c2)', 1.2) + '<text x="70" y="140" text-anchor="middle" font-weight="700">A</text>' + person(450, 100, 'var(--c2)', 1.2) + '<text x="450" y="140" text-anchor="middle" font-weight="700">B</text>' +
+          '<path d="M100 100 h320" stroke="var(--line)" stroke-width="3"/>' + '<path d="M260 100 v58" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/>' +
+          person(260, 190, 'var(--bad)', 1.2) + '<text x="260" y="230" text-anchor="middle" class="mut">도청자</text>' +
+          '<g class="s5-g" id="s5pk"><rect x="96" y="86" width="64" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="128" y="105" text-anchor="middle" font-weight="700" font-size="12">PW 1234</text></g>' +
+          '<g class="s5-g s5-off" id="s5cp"><rect x="290" y="166" width="64" height="28" rx="4" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/><text x="322" y="185" text-anchor="middle" font-weight="700" font-size="12">복사본</text></g>',
+        spoof: '<rect x="380" y="70" width="110" height="110" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/><text x="435" y="100" text-anchor="middle" font-weight="700">서버</text>' +
+          '<text x="435" y="124" text-anchor="middle" class="mut">"10.0.0.5만</text><text x="435" y="142" text-anchor="middle" class="mut">믿음"</text>' +
+          person(70, 80, 'var(--c2)', 1.1) + '<text x="70" y="116" text-anchor="middle" font-weight="700">A</text><text x="70" y="132" text-anchor="middle" class="mut">10.0.0.5</text>' +
+          person(70, 190, 'var(--bad)', 1.1) + '<text x="70" y="228" text-anchor="middle" class="mut">공격자 10.0.0.66</text>' +
+          '<g class="s5-f s5-off" id="s5mask"><rect x="52" y="172" width="36" height="12" rx="6" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/></g>' +
+          '<g class="s5-g s5-off" id="s5fk"><rect x="110" y="176" width="130" height="28" rx="4" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/><text x="175" y="195" text-anchor="middle" font-weight="700" font-size="12">보낸 이: 10.0.0.5</text></g>' +
+          '<g class="s5-f s5-off" id="s5ok"><path d="M418 160 l8 9 l16 -19" fill="none" stroke="var(--bad)" stroke-width="4" stroke-linecap="round"/><text x="435" y="200" text-anchor="middle" font-weight="700" style="fill:var(--bad)">속아서 통과</text></g>',
+        xss: '<rect x="170" y="40" width="180" height="150" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
+          '<text x="186" y="62" class="mut">게시판</text><rect x="186" y="72" width="148" height="22" rx="4" fill="var(--paper)" stroke="var(--line)"/><text x="194" y="88" font-size="12">공지: 점검 안내</text>' +
+          '<g class="s5-f" id="s5post"><rect x="186" y="102" width="148" height="40" rx="4" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/><text x="194" y="118" font-size="12">이벤트 당첨 확인!</text><text x="194" y="135" font-family="monospace" font-size="12" style="fill:var(--bad)">&lt;script&gt;…</text></g>' +
+          person(80, 120, 'var(--bad)', 1.1) + '<text x="80" y="160" text-anchor="middle" class="mut">공격자</text>' +
+          person(440, 120, 'var(--c2)', 1.1) + '<text x="440" y="160" text-anchor="middle" class="mut">열람자</text>' +
+          '<g class="s5-f s5-off" id="s5run"><rect x="366" y="172" width="140" height="36" rx="5" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/><text x="436" y="195" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--bad)">내 브라우저서 실행</text>' +
+          '<path d="M340 125 L410 125" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="5 4"/></g>' +
+          '<g class="s5-g s5-off" id="s5ck"><rect x="400" y="200" width="70" height="26" rx="13" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/><text x="435" y="218" text-anchor="middle" font-size="12" font-weight="700">쿠키</text></g>',
         sql: '<rect x="150" y="90" width="220" height="30" rx="5" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
           '<text id="s5sqltxt" x="162" y="110" font-family="monospace" font-size="12">아이디 입력…</text>' +
           '<rect x="200" y="150" width="120" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
           '<text x="260" y="180" text-anchor="middle" font-weight="700">DB</text>' +
           '<path id="s5sqldoor" d="M378 105 h30" stroke="var(--bad)" stroke-width="2.5" marker-end="url(#s5a9)" class="s5-f s5-off"/>',
-        xss: '<rect x="150" y="60" width="220" height="120" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
-          '<text x="166" y="84" class="mut" font-size="12">게시판</text>' +
-          '<rect x="166" y="96" width="188" height="24" rx="4" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/>' +
-          '<text x="176" y="112" font-family="monospace" font-size="11" fill="var(--bad)">&lt;script&gt;…</text>' +
-          person(90, 150, 'var(--c2)') + '<text x="90" y="200" text-anchor="middle" class="mut">열람자</text>',
         buf: '<rect x="210" y="70" width="60" height="110" rx="4" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>' +
           '<rect id="s5water" x="212" y="150" width="56" height="28" fill="var(--c2-soft)" class="s5-box" style="transition:y .6s,height .6s"/>' +
           '<path id="s5spill" class="s5-f s5-off" d="M210 70 q-14 10 -14 30 M270 70 q14 10 14 30" stroke="var(--bad)" stroke-width="3" fill="none"/>' +
@@ -476,24 +483,30 @@
       stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' + pic +
         '<defs><marker id="s5a9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--bad)"/></marker></defs></svg>';
       var seqs = {
-        sniff: [['<b>스니핑</b>은 전화 도청 같습니다. 오가는 패킷을 몰래 엿봅니다.'],
-          ['데이터는 정상적으로 흐르지만, 중간에서 조용히 복사만 합니다 → <b>수동적 공격</b>.'],
-          ['정리: 스니핑 = 도청(엿보기). 능동적으로 위장하는 스푸핑과 구별하세요.']],
-        spoof: [['<b>스푸핑</b>은 가면을 쓴 사람입니다. 남인 척 <b>위장</b>합니다.'],
-          ['IP 스푸핑, ARP 스푸핑(MAC 위조), DNS 스푸핑 등 종류가 있습니다.'],
-          ['정리: 스푸핑 = 신분 위장. 세션을 통째로 뺏으면 세션 하이재킹입니다.']],
+        sniff: [['<b>스니핑</b>은 전화 도청 같습니다. A가 B에게 비밀번호를 보냅니다.'],
+          ['패킷은 B에게 <b>그대로 도착</b>하지만, 도청자가 지나가는 것을 <b>몰래 복사</b>합니다.'],
+          ['정리: 스니핑 = 도청(엿보기). 아무것도 바꾸지 않는 <b>수동적 공격</b>이라 눈치채기 어렵습니다.']],
+        spoof: [['서버는 <b>10.0.0.5(A)</b>에서 온 것만 믿습니다.'],
+          ['<b>스푸핑</b>: 공격자가 가면을 쓰고 보낸 이 주소를 <b>10.0.0.5로 위조</b>해 보냅니다.'],
+          ['서버는 주소만 보고 A인 줄 알고 통과시킵니다 = 신분 <b>위장</b>.'],
+          ['정리: IP·ARP(MAC 위조)·DNS 스푸핑 등. 세션을 통째로 뺏으면 세션 하이재킹입니다.']],
         sql: [['<b>SQL 삽입</b>: 입력칸에 글자가 아닌 <b>SQL 코드</b>를 넣습니다.'],
           ["예: <b>\\' OR 1=1 --</b> 를 넣으면 조건이 항상 참이 되어 문이 열립니다."],
           ['정리: 입력칸으로 DB를 조작합니다. 방어는 입력값 검증·WAF입니다.']],
-        xss: [['<b>XSS</b>: 게시글 속에 악성 <b>스크립트</b>를 심어 둡니다.'],
-          ['다른 사람이 글을 <b>열람하면 그 브라우저</b>에서 스크립트가 실행됩니다.'],
-          ['정리: 함정 글 = XSS. 사용자 의지와 무관히 요청시키면 CSRF입니다.']],
+        xss: [['<b>XSS</b>: 공격자가 게시글 속에 악성 <b>스크립트</b>를 심어 둡니다.'],
+          ['다른 사람이 글을 <b>열람하면 그 사람 브라우저</b>에서 스크립트가 실행됩니다.'],
+          ['스크립트가 열람자의 <b>쿠키(로그인 정보)</b>를 공격자에게 보냅니다.'],
+          ['정리: 함정 글 = XSS(서버가 아니라 <b>열람자 브라우저</b>가 당함). 사용자 의지와 무관히 요청시키면 CSRF입니다.']],
         buf: [['<b>버퍼 오버플로</b>: 컵(버퍼)에 담을 수 있는 양이 정해져 있습니다.'],
           ['<b>넘치는 입력</b>을 부으면 물이 흘러 옆 메모리를 덮어씁니다.'],
           ['정리: 넘침 = 오버플로. 방어: 스택가드(카나리)·스택쉴드·ASLR(주소 무작위화).']]
       };
       var seq = seqs[m];
       return { n: seq.length, draw: function (i) {
+        var q = function (id) { return stage.querySelector(id); };
+        if (m === 'sniff') { q('#s5pk').style.transform = i >= 1 ? 'translate(260px,0)' : 'none'; q('#s5cp').classList.toggle('s5-off', i < 1); }
+        if (m === 'spoof') { q('#s5mask').classList.toggle('s5-off', i < 1); q('#s5fk').classList.toggle('s5-off', i < 1); q('#s5fk').style.transform = i >= 2 ? 'translate(150px,-60px)' : 'none'; q('#s5ok').classList.toggle('s5-off', i < 2); }
+        if (m === 'xss') { q('#s5run').classList.toggle('s5-off', i < 1); q('#s5ck').classList.toggle('s5-off', i < 2); q('#s5ck').style.transform = i >= 2 ? 'translate(-290px,-50px)' : 'none'; }
         if (m === 'sql') { var t = stage.querySelector('#s5sqltxt'); t.textContent = i >= 1 ? "' OR 1=1 --" : '아이디 입력…'; t.setAttribute('fill', i >= 1 ? 'var(--bad)' : 'var(--ink)'); stage.querySelector('#s5sqldoor').classList.toggle('s5-off', i < 1); }
         if (m === 'buf') { var w = stage.querySelector('#s5water'); var over = i >= 1; w.setAttribute('y', over ? '62' : '150'); w.setAttribute('height', over ? '116' : '28'); w.setAttribute('fill', over ? 'var(--bad-soft)' : 'var(--c2-soft)'); stage.querySelector('#s5spill').classList.toggle('s5-off', !over); }
         return seq[i][0];
