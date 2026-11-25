@@ -782,7 +782,7 @@
         var ks = sub(k), xs = ks.map(function (q) { return P[q][0]; }), ys = ks.map(function (q) { return P[q][1]; });
         var x0 = Math.min.apply(null, xs) - 30, x1 = Math.max.apply(null, xs) + 30, y0 = Math.min.apply(null, ys) - 30, y1 = Math.max.apply(null, ys) + 30;
         box.setAttribute('x', x0); box.setAttribute('y', y0); box.setAttribute('width', x1 - x0); box.setAttribute('height', y1 - y0);
-        bl.setAttribute('x', x0 + 4); bl.setAttribute('y', y0 - 4 < 14 ? y1 + 15 : y0 - 4); bl.textContent = k + ' 서브트리';
+        bl.setAttribute('x', x0 + 4); bl.setAttribute('y', y0 - 4 < 14 ? y0 + 14 : y0 - 4); bl.textContent = k + ' 서브트리';
       }
       return {
         n: ord.length + 1, draw: function (i) {
