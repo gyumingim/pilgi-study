@@ -23,35 +23,74 @@
   var SKIP = 'h3,.lesson-no,svg,pre,code,button,input,textarea,select,summary,.anim,.quiz,.freq,.gl,.done-box,.vz-head,.tag,script,style';
   var HOVER = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  // 차시 글: 애니(.anim)·쪽지(.quiz) 안은 건너뜀 — 그 안의 애니 캡션과 쪽지 해설만 아래 LIVE 가 따로 밑줄
+  // 쪽지 질문·보기에는 절대 긋지 않음(답이 샘). SVG 안도 안 됨.
+  var LIVE = '.anim-cap, .cbt-exp';
+  // 아주 흔한 기초 낱말은 카드(또는 캡션·해설) 하나에서 첫 번째만 밑줄 — 온 화면이 밑줄로 덮이지 않게
+  var BASIC = {};
+  ['인터페이스', '모듈', '객체', '클래스', '메서드', '속성', '레코드', '도메인', '스키마', '트랜잭션', '조인', 'NULL', 'return', '반환값',
+    '매개변수', '플래그', '전역 변수', '함수 호출', '생성자'].forEach(function (k) { BASIC[k] = 1; });
+  var SKIP_LIVE = 'svg,pre,code,button,input,textarea,select,.gl,script,style,.qz-text,.qz-opts,.ix-pool';
   function mark(card) {
     if (!card || card.dataset.gl) return;
     card.dataset.gl = '1';
-    var sec = card.closest('section.subj'), sid = sec ? sec.id : 'all';
+    var sec = card.closest('section.subj');
+    markIn(card, sec ? sec.id : 'all', SKIP);
+    [].forEach.call(card.querySelectorAll(LIVE), markLive);
+  }
+  function markLive(el) {
+    var sec = el.closest('section.subj');
+    markIn(el, sec ? sec.id : 'all', SKIP_LIVE, el);
+  }
+  function markIn(root, sid, skip, stop) {
     dictFor(sid); var RE = REGEX[sid]; if (!RE) return;
-    var w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        var p = n.parentElement;
-        return p && !p.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        var p = n.parentElement, x = p && p.closest(skip);
+        // stop: 이 요소 안쪽만 본다 (바깥의 .anim/.quiz 는 따지지 않음)
+        return p && (!x || (stop && !stop.contains(x))) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       }
     });
     var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    var seen = {};
+    [].forEach.call(root.querySelectorAll('.gl'), function (g) { seen[g.textContent] = 1; });
     nodes.forEach(function (n) {
       var s = n.nodeValue; RE.lastIndex = 0;
       if (!RE.test(s)) return;
       RE.lastIndex = 0;
       var f = document.createDocumentFragment(), last = 0, m;
+      var any = false;
       while ((m = RE.exec(s))) {
+        if (BASIC[m[0]] && seen[m[0]]) continue;
+        seen[m[0]] = 1; any = true;
         if (m.index > last) f.appendChild(document.createTextNode(s.slice(last, m.index)));
         var sp = document.createElement('span');
         sp.className = 'gl'; sp.tabIndex = 0; sp.textContent = m[0];
         f.appendChild(sp);
         last = m.index + m[0].length;
       }
+      if (!any) return;
       if (last < s.length) f.appendChild(document.createTextNode(s.slice(last)));
       n.parentNode.replaceChild(f, n);
     });
   }
+  // 애니 캡션은 단계마다, 쪽지 해설은 답을 고를 때마다 새로 그려짐 → 바뀔 때 다시 밑줄
+  var pend = [], tick = 0;
+  function queue(el) { if (pend.indexOf(el) < 0) pend.push(el); if (!tick) tick = setTimeout(flush, 0); }
+  function flush() { tick = 0; var l = pend; pend = []; l.forEach(function (el) { if (el.isConnected) markLive(el); }); }
+  if (window.MutationObserver) new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      var t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!t || !t.closest) return;
+      var live = t.closest(LIVE);
+      if (live) { if (!(m.addedNodes.length === 1 && m.addedNodes[0].nodeType === 1 && m.addedNodes[0].classList.contains('gl'))) queue(live); return; }
+      [].forEach.call(m.addedNodes, function (a) {
+        if (a.nodeType !== 1) return;
+        if (a.matches(LIVE)) queue(a);
+        [].forEach.call(a.querySelectorAll(LIVE), queue);
+      });
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
   var st = document.createElement('style');
   st.textContent =
@@ -103,7 +142,10 @@
     if (hiddenKey(g)) return;               // 첫 누름은 핵심어 열기(app.js)
     if (cur === g && !HOVER) hide(); else show(g);
   });
-  document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('gl')) show(e.target); });
+  // 키보드(Tab)로 왔을 때만 focus 로 띄움. 손가락으로 누르면 focus 가 먼저 와서 click 이 바로 닫아 버리므로 click 에 맡긴다
+  var ptrAt = 0;
+  document.addEventListener('pointerdown', function () { ptrAt = Date.now(); }, true);
+  document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('gl') && Date.now() - ptrAt > 800) show(e.target); });
   document.addEventListener('focusout', function (e) { if (e.target.classList && e.target.classList.contains('gl')) hide(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
   window.addEventListener('scroll', place, true);
