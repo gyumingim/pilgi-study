@@ -349,45 +349,59 @@
     title: 'DAC · MAC · RBAC', speed: 1900,
     modes: [['dac', 'DAC'], ['mac', 'MAC'], ['rbac', 'RBAC']],
     init: function (stage, m) {
-      var conf = {
-        dac: { who: '집주인(소유자)', title: 'DAC · 임의적 접근 통제',
-          S: [['집(데이터)의 <b>주인</b>이 직접 정합니다.', 0],
-            ['주인이 손님에게 <b>열쇠를 건넵니다</b>. 주고 말고는 주인 마음(임의적).', 1],
-            ['기준은 <b>사용자 신원</b>. 결정자는 <b>데이터 소유자</b>입니다.', 2]],
-          key: '열쇠' },
-        mac: { who: '시스템(관리자)', title: 'MAC · 강제적 접근 통제',
-          S: [['군대처럼 <b>보안 등급</b>이 미리 정해져 있습니다.', 0],
-            ['등급에 맞는 <b>출입증</b>이 있어야 통과, 소유자 마음대로 못 바꿉니다(강제적).', 1],
-            ['기준은 주체·객체의 <b>보안 등급</b>. 결정자는 <b>시스템(관리자)</b>.', 2]],
-          key: '등급증' },
-        rbac: { who: '중앙 관리자', title: 'RBAC · 역할 기반 접근 통제',
-          S: [['직급·직무에 따라 권한을 묶어 둡니다.', 0],
-            ['사람이 아니라 <b>역할(사원증)</b>에 권한을 줍니다. 같은 역할이면 같은 권한.', 1],
-            ['기준은 사용자의 <b>역할(직무)</b>. 결정자는 <b>중앙 관리자</b>.', 2]],
-          key: '사원증' }
-      }[m];
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
-        '<text x="20" y="26" class="mut">' + conf.title + '</text>' +
-        // 결정자
-        person(90, 110, 'var(--c2)', 1.4) + '<text x="90" y="160" text-anchor="middle" class="mut">' + conf.who + '</text>' +
-        // 문/자원
-        '<rect x="330" y="70" width="90" height="110" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>' +
-        '<circle cx="405" cy="125" r="5" fill="var(--muted)"/><text x="375" y="200" text-anchor="middle" class="mut">자원</text>' +
-        // 손님
-        person(260, 130, 'var(--c4)', 1.2) + '<text x="260" y="175" text-anchor="middle" class="mut">사용자</text>' +
-        // 열쇠/증
-        '<g class="s5-f s5-off" id="s5key"><rect x="150" y="104" width="70" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-        '<text x="185" y="122" text-anchor="middle" font-weight="700" font-size="12">' + conf.key + '</text>' +
-        '<path d="M148 117 h-20" stroke="var(--line)" stroke-width="2" marker-end="url(#s5a5)"/></g>' +
-        // 통과 체크
-        '<g class="s5-f s5-off" id="s5ok"><path d="M300 110 h24" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#s5a6)"/></g>' +
-        '<defs><marker id="s5a5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--line)"/></marker>' +
-        '<marker id="s5a6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--ok)"/></marker></defs></svg>';
-      var key = stage.querySelector('#s5key'), ok = stage.querySelector('#s5ok');
-      return { n: conf.S.length, draw: function (i) {
-        key.classList.toggle('s5-off', conf.S[i][1] < 1);
-        ok.classList.toggle('s5-off', conf.S[i][1] < 2);
-        return conf.S[i][0];
+      // data-s="a-b": a~b 단계에서 보임
+      function V(r, inner) { return '<g class="s5-f" data-s="' + r + '">' + inner + '</g>'; }
+      function tx(x, y, t, o) { o = o || ''; return '<text x="' + x + '" y="' + y + '" text-anchor="middle"' + o + '>' + t + '</text>'; }
+      function door(x, y, lab) { return '<rect x="' + x + '" y="' + y + '" width="70" height="92" rx="5" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/><circle cx="' + (x + 58) + '" cy="' + (y + 50) + '" r="4" fill="var(--muted)"/>' + tx(x + 35, y + 112, lab, ' class="mut"'); }
+      function okm(x, y) { return '<path d="M' + (x - 9) + ' ' + y + ' l6 7 l13 -15" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round"/>'; }
+      function nom(x, y) { return '<path d="M' + (x - 9) + ' ' + (y - 9) + ' l18 18 M' + (x + 9) + ' ' + (y - 9) + ' l-18 18" stroke="var(--bad)" stroke-width="4" stroke-linecap="round"/>'; }
+      function key(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="8" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M' + (x + 8) + ' ' + y + ' h18 m-6 0 v7 m-6 -7 v5" stroke="var(--accent)" stroke-width="3" fill="none"/>'; }
+      var svg = '', S;
+      if (m === 'dac') {
+        svg = '<text x="20" y="26" class="mut">DAC · 임의적 접근 통제</text>' +
+          person(80, 110, 'var(--c2)', 1.4) + tx(80, 160, '파일 주인', ' font-weight="700"') + door(410, 70, '내 파일') +
+          person(250, 82, 'var(--c4)', 1.1) + tx(250, 120, '친구 A', ' class="mut"') + person(250, 190, 'var(--c4)', 1.1) + tx(250, 226, '모르는 B', ' class="mut"') +
+          '<g class="s5-g" id="s5dk">' + key(104, 96) + '</g>' +
+          V('2-', okm(310, 80) + '<path d="M276 82 H400" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>') + V('2-', nom(310, 186)) +
+          V('3', '<rect x="140" y="150" width="210" height="0"/>' + tx(250, 150, '"주고 말고는 주인 마음"', ' font-weight="700" style="fill:var(--accent)"'));
+        S = [['파일(자원)의 <b>주인</b>이 있습니다. 누구에게 열어 줄지 주인이 정합니다.', 0],
+          ['주인이 친구 A에게 <b>열쇠를 건넵니다</b>. B에게는 안 줍니다.', 1],
+          ['열쇠 받은 A는 통과, B는 막힘. 기준은 그 사람이 <b>누구인가(신원)</b>입니다.', 2],
+          ['정리: <b>DAC</b> = 기준 <b>사용자 신원</b>, 결정자 <b>데이터 소유자</b>. 주인 마음대로(임의적) 권한을 줍니다.', 3]];
+      } else if (m === 'mac') {
+        var lv = [['1급', 90], ['2급', 250], ['3급', 410]];
+        svg = '<text x="20" y="26" class="mut">MAC · 강제적 접근 통제</text>' +
+          '<rect x="190" y="40" width="140" height="44" rx="6" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2.5"/>' + tx(260, 60, '문서 등급', ' class="mut"') + tx(260, 78, '2급 비밀', ' font-weight="700"') +
+          lv.map(function (l) { return person(l[1], 170, 'var(--c4)', 1.2) + '<rect x="' + (l[1] - 42) + '" y="196" width="84" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' + tx(l[1], 213, l[0] + ' 출입증', ' font-weight="700" font-size="12"'); }).join('') +
+          V('1-', '<path d="M90 140 L220 90" stroke="var(--ok)" stroke-width="2.5"/>' + okm(150, 118) + '<path d="M250 140 V90" stroke="var(--ok)" stroke-width="2.5"/>' + okm(270, 118)) +
+          V('2-', '<path d="M410 140 L300 90" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4"/>' + nom(360, 116)) +
+          V('3', tx(260, 238, '주인도 등급을 바꿀 수 없음 = 시스템이 강제', ' font-weight="700" style="fill:var(--accent)"'));
+        S = [['문서와 사람 모두에 <b>보안 등급</b>이 미리 붙어 있습니다. 문서는 2급 비밀.', 0],
+          ['등급이 같거나 높은 1급·2급 출입증은 통과합니다.', 1],
+          ['3급 출입증은 막힙니다. 누가 주인이든 <b>등급 비교</b>로만 결정됩니다.', 2],
+          ['정리: <b>MAC</b> = 기준 <b>주체·객체의 보안 등급</b>, 결정자 <b>시스템(관리자)</b>. 소유자 마음대로 못 바꿈(강제적).', 3]];
+      } else {
+        var ppl = [['김', 60], ['이', 140], ['박', 140]], role = [['인사팀', 80], ['개발팀', 160]], perm = [['급여 조회', 80], ['코드 배포', 160]];
+        svg = '<text x="20" y="26" class="mut">RBAC · 역할 기반 접근 통제</text>' + tx(70, 46, '사람', ' font-weight="700"') + tx(260, 46, '역할', ' font-weight="700"') + tx(440, 46, '권한', ' font-weight="700"') +
+          person(70, 76, 'var(--c4)', 1.1) + tx(100, 82, '김', ' font-weight="700"') + person(70, 156, 'var(--c4)', 1.1) + tx(100, 162, '이', ' font-weight="700"') +
+          V('3-', person(70, 222, 'var(--ok)', 1.1) + tx(110, 226, '박(신입)', ' font-weight="700" style="fill:var(--ok)"')) +
+          role.map(function (r) { return '<rect x="205" y="' + (r[1] - 22) + '" width="110" height="40" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2.5"/>' + tx(260, r[1] + 3, r[0], ' font-weight="700"'); }).join('') +
+          perm.map(function (p) { return '<rect x="385" y="' + (p[1] - 22) + '" width="112" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' + tx(441, p[1] + 3, p[0], ' font-weight="700"'); }).join('') +
+          V('1-', '<path d="M118 72 L203 78" stroke="var(--c2)" stroke-width="2.5"/><path d="M118 152 L203 158" stroke="var(--c2)" stroke-width="2.5"/>') +
+          V('2-', '<path d="M317 80 H383" stroke="var(--accent)" stroke-width="2.5"/><path d="M317 160 H383" stroke="var(--accent)" stroke-width="2.5"/>') +
+          V('3-', '<path d="M150 218 L203 166" stroke="var(--ok)" stroke-width="3"/>' + okm(470, 204) + tx(440, 230, '코드 배포 자동', ' font-size="12" style="fill:var(--ok)"'));
+        S = [['사람(김·이)과 권한(급여 조회·코드 배포)이 있습니다. 사람에게 권한을 하나씩 주지 않습니다.', 0],
+          ['사람을 <b>역할</b>에 넣습니다: 김 → 인사팀, 이 → 개발팀.', 1],
+          ['권한은 <b>역할</b>에 붙입니다: 인사팀 → 급여 조회, 개발팀 → 코드 배포.', 2],
+          ['신입 박을 개발팀에 넣기만 하면 <b>코드 배포 권한이 저절로</b> 따라옵니다.', 3],
+          ['정리: <b>RBAC</b> = 기준 <b>사용자의 역할(직무)</b>, 결정자 <b>중앙 관리자</b>. 사람 → 역할 → 권한.', 4]];
+      }
+      stage.innerHTML = '<svg viewBox="0 0 520 244" class="svg s5">' + svg + '</svg>';
+      var gs = [].slice.call(stage.querySelectorAll('[data-s]')), dk = stage.querySelector('#s5dk');
+      return { n: S.length, draw: function (i) {
+        gs.forEach(function (g) { var r = g.getAttribute('data-s').split('-'), lo = +r[0], hi = r.length > 1 ? (r[1] === '' ? 99 : +r[1]) : lo; g.classList.toggle('s5-off', i < lo || i > hi); });
+        if (dk) dk.style.transform = i >= 1 ? 'translate(100px,-14px)' : 'none';
+        return S[i][0];
       } };
     }
   });
