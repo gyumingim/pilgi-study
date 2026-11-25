@@ -349,7 +349,25 @@
   /* ===== 5. Python: 기차 칸 자르기 ===== */
   reg('Python 핵심', {
     title: '기차 칸 자르기 = 슬라이싱', speed: 2000,
-    init: function (stage) {
+    modes: [['slice', '슬라이싱'], ['ops', 'append · insert · pop']],
+    init: function (stage, mode) {
+      if (mode === 'ops') {
+        // 칸(값)마다 그룹 하나, 단계마다 자리만 바꿈
+        var CX = function (k) { return 30 + 90 * k; };
+        var vals = [1, 2, 3, 4, 9], cells = vals.map(function (v) {
+          return G('v' + v, R(0, 0, 76, 50, v === 9 ? 'c4' : v === 4 ? 'ok' : 'c2', { rx: 8, cls: 's4-b' }) + T(38, 33, v, { s: 20, w: 700 }), { x: CX(vals.indexOf(v)), y: 100 });
+        }).join('');
+        var idx = [0, 1, 2, 3, 4].map(function (k) { return T(CX(k) + 38, 84, k, { s: 13, f: 'var(--accent)', mono: 1, w: 700 }); }).join('');
+        stage.innerHTML = svg(210, idx + cells + T(260, 32, 'a = [1, 2, 3]', { s: 16, w: 700, mono: 1, t: 'res' }) + G('popped', T(392, 172, '꺼낸 값 →', { s: 14, f: 'var(--ok)', w: 700, a: 'end' })), '', '리스트 칸');
+        function at(list, extra) { var o = {}; vals.forEach(function (v) { var k = list.indexOf(v); o['v' + v] = k > -1 ? [CX(k), 100] : (extra && extra[v]) || [CX(5), -80]; }); return o; }
+        return eng(stage, [
+          { on: 'v1 v2 v3', mv: at([1, 2, 3], { 4: [CX(5), 100], 9: [CX(0), -80] }), tx: { res: 'a = [1, 2, 3]' }, t: '리스트 a = [1, 2, 3]. 칸 번호는 0부터입니다.' },
+          { on: 'v1 v2 v3 v4', mv: at([1, 2, 3, 4], { 9: [CX(0), -80] }), tx: { res: 'a.append(4)  →  [1, 2, 3, 4]' }, t: '<b>append(4)</b> = <b>맨 끝</b>에 4를 붙입니다.' },
+          { on: 'v1 v2 v3 v4 v9', mv: at([9, 1, 2, 3, 4]), tx: { res: 'a.insert(0, 9)  →  [9, 1, 2, 3, 4]' }, t: '<b>insert(0, 9)</b> = <b>0번 자리</b>에 9를 끼웁니다. 원래 칸들은 한 칸씩 뒤로 밀립니다.' },
+          { on: 'v1 v2 v3 v4 v9 popped', mv: at([9, 1, 2, 3], { 4: [CX(4) + 20, 140] }), tx: { res: 'x = a.pop()  →  x = 4, a = [9, 1, 2, 3]' }, t: '<b>pop()</b> = <b>맨 끝</b> 칸(4)을 빼서 돌려줍니다. a 에는 [9, 1, 2, 3]이 남습니다.' },
+          { on: 'v1 v2 v3 v9', mv: at([9, 1, 2, 3]), tx: { res: 'append 끝에 · insert(자리, 값) · pop 끝에서' }, t: '정리: append = 끝에 붙이기, insert(i, x) = i번 자리에 끼우기, pop() = 끝에서 빼서 돌려주기.' }
+        ]);
+      }
       var X = function (k) { return 61 + 82 * k; };
       var cars = [1, 2, 3, 4, 5].map(function (v, k) {
         return G('c' + k, R(0, 0, 70, 44, 'c2', { rx: 8, cls: 's4-b' }) + R(8, 7, 20, 13, 'c2', { rx: 3, fill: 'var(--surface)' }) + R(42, 7, 20, 13, 'c2', { rx: 3, fill: 'var(--surface)' }) +
@@ -361,7 +379,7 @@
           '<circle cx="' + (x - 6) + '" cy="62" r="5" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="' + (x + 6) + '" cy="62" r="5" fill="none" stroke="var(--bad)" stroke-width="2"/>' +
           L(x - 3, 66, x + 4, 80, 'var(--bad)', null, { w: 2 }) + L(x + 3, 66, x - 4, 80, 'var(--bad)', null, { w: 2 }));
       }
-      stage.innerHTML = svg(210, '<line x1="40" y1="167" x2="490" y2="167" stroke="var(--muted)" stroke-width="3"/>' + cut('k1', X(1) - 6) + cut('k2', X(4) - 6) + cars + idx +
+      stage.innerHTML = svg(210, '<line x1="40" y1="167" x2="490" y2="167" stroke="var(--muted)" stroke-width="3"/>' + cut('k1', X(1) - 6) + cut('k2', X(4) - 6) + cut('k3', X(2) - 6) + cars + idx +
         T(28, 92, '번호', { s: 12, f: 'var(--accent)' }) + T(28, 192, '뒤에서', { s: 12, f: 'var(--muted)' }) +
         T(260, 32, 'a = [1, 2, 3, 4, 5]', { s: 16, w: 700, mono: 1, t: 'res' }), '', '기차 칸');
       function up(ks) { var o = {}; ks.forEach(function (k) { o['c' + k] = [X(k), 112 - 14]; }); return o; }
@@ -370,8 +388,11 @@
         { on: '', t: '리스트 a = 기차 5칸. 칸 번호(인덱스)는 <b>0부터</b>, 뒤에서 셀 땐 <b>-1부터</b>입니다.' },
         { on: 'k1 k2', hl: 'c1 c2 c3', mv: up([1, 2, 3]), tx: { res: 'a[1:4]  →  [2, 3, 4]' }, t: '<b>a[1:4]</b> = 1번 칸 앞과 4번 칸 앞을 자릅니다. 끝 번호인 4번 칸은 <b>빠집니다</b> → [2, 3, 4].' },
         { on: '', hl: 'c3', mv: up([3]), tx: { res: 'a[-2]  →  4' }, t: '<b>a[-2]</b> = 뒤에서 두 번째 칸 → <b>4</b>.' },
+        { on: 'k3', hl: 'c2 c3 c4', mv: up([2, 3, 4]), tx: { res: 'a[-3:]  →  [3, 4, 5]' }, t: '<b>a[-3:]</b> = 뒤에서 세 번째(-3) 칸부터 <b>끝까지</b> → [3, 4, 5]. 끝을 비우면 마지막 칸까지.' },
+        { on: 'k1 k2', hl: 'c1 c2 c3', mv: up([1, 2, 3]), tx: { res: 'a[-4:-1]  →  [2, 3, 4]' }, t: '<b>a[-4:-1]</b> = -4번(=1번) 칸부터 -1번(=4번) 칸 <b>앞까지</b> → [2, 3, 4]. a[1:4]와 같습니다.' },
         { on: '', hl: 'c0 c2 c4', mv: up([0, 2, 4]), tx: { res: 'a[::2]  →  [1, 3, 5]' }, t: '<b>a[::2]</b> = 처음부터 끝까지 <b>2칸씩 건너뛰며</b> → [1, 3, 5].' },
         { on: '', mv: rev, tx: { res: 'a[::-1]  →  [5, 4, 3, 2, 1]' }, t: '<b>a[::-1]</b> = 간격 -1, 기차를 뒤에서부터 다시 엮습니다 → [5, 4, 3, 2, 1].' },
+        { on: 'k1', hl: 'c4 c2', mv: up([4, 2]), tx: { res: 'a[5:1:-2]  →  [5, 3]' }, t: '<b>a[5:1:-2]</b> = 거꾸로 2칸씩. 시작 5는 끝을 넘어 마지막 칸(4번)부터 → 4번(5), 2번(3), 1번 칸 앞에서 멈춤 → <b>[5, 3]</b>.' },
         { on: '', tx: { res: 'a[시작 : 끝 : 간격]' }, t: '기차 칸 = 원소, 칸 번호 = 인덱스, 자르기 = <b>슬라이싱 [시작:끝:간격]</b> (끝은 미포함). 리스트 [ ]는 칸을 바꿀 수 있고, 튜플 ( )은 못 바꿉니다.' }
       ]);
     }
