@@ -325,6 +325,16 @@
         // 역방향 금지
         '<g class="s5-f s5-off" id="s5noback"><path d="M370 150 h-40" stroke="var(--bad)" stroke-width="2.5" marker-end="url(#s5a4)"/>' +
         '<line x1="340" y1="138" x2="360" y2="162" stroke="var(--bad)" stroke-width="3"/><text x="300" y="166" class="mut" fill="var(--bad)">복원 불가</text></g>' +
+        '<g class="s5-f s5-off" id="s5two"><rect x="10" y="44" width="500" height="150" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+        [['김', 'x7'], ['이', 'k2']].map(function (u, k) {
+          var y = 92 + k * 62;
+          return person(40, y, 'var(--c2)') + '<text x="66" y="' + (y + 5) + '" font-weight="700">' + u[0] + '</text>' +
+            '<rect x="90" y="' + (y - 16) + '" width="70" height="30" rx="4" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="125" y="' + (y + 4) + '" text-anchor="middle" font-family="monospace">1234</text>' +
+            '<g class="s5-f s5-st"><rect x="168" y="' + (y - 16) + '" width="56" height="30" rx="4" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/><text x="196" y="' + (y + 4) + '" text-anchor="middle" font-family="monospace">+' + u[1] + '</text></g>' +
+            '<path d="M232 ' + y + ' h50" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a3)"/><text x="257" y="' + (y - 8) + '" text-anchor="middle" font-size="12" class="mut">해시</text>' +
+            '<rect class="s5-hb" x="292" y="' + (y - 18) + '" width="96" height="34" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/><text class="s5-hv" data-a="a1f9…" data-b="' + (k ? 'e05d…' : '7c3b…') + '" x="340" y="' + (y + 5) + '" text-anchor="middle" font-weight="700" font-family="monospace">a1f9…</text>';
+        }).join('') +
+        '<text class="s5-verd" x="452" y="128" text-anchor="middle" font-weight="700" font-size="17"></text></g>' +
         '<defs><marker id="s5a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--line)"/></marker>' +
         '<marker id="s5a4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--bad)"/></marker></defs></svg>';
       var fruit = stage.querySelector('#s5fruit'), hash = stage.querySelector('#s5hash');
@@ -333,12 +343,21 @@
         ['<b>해시</b>는 믹서기 같습니다. 무엇을 넣든 갈아서 일정한 길이의 값을 냅니다. MD5·SHA-256 등.', 'var(--c3)', 'a1f9…', [0, 0, 0, 0]],
         ['비밀번호를 넣고 갈면 고정 길이 해시가 나옵니다. <b>같은 입력이면 항상 같은 결과</b>입니다.', 'var(--c3)', 'a1f9…', [1, 1, 0, 0]],
         ['갈린 주스를 과일로 되돌릴 수 없듯, 해시는 <b>복호화가 불가능</b>합니다(단방향). 무결성 검증용.', 'var(--c3)', 'a1f9…', [1, 1, 0, 1]],
-        ['문제는 같은 비밀번호면 해시도 같다는 것. 그래서 <b>솔트</b>(임의 값)를 먼저 붙입니다.', 'var(--c3)', 'a1f9…', [1, 1, 1, 0]],
-        ['정리: 믹서기=해시(단방향), 주스=해시값, 소금=솔트. 같은 비밀번호도 <b>다른 해시</b>가 됩니다.', 'var(--c2)', '7c3b…', [1, 1, 1, 0]]
+        ['문제: 김과 이가 둘 다 비밀번호 <b>1234</b>를 쓰면 해시도 <b>똑같이 a1f9…</b>. 하나를 알면 둘 다 뚫립니다(레인보우 테이블).', 'var(--c3)', 'a1f9…', [0, 0, 0, 0], 1],
+        ['사람마다 다른 <b>솔트</b>(임의 값 x7, k2)를 붙여 갈면 같은 1234도 <b>7c3b… / e05d…</b>로 달라집니다.', 'var(--c3)', 'a1f9…', [0, 0, 0, 0], 2],
+        ['정리: 믹서기=해시(단방향), 주스=해시값, 소금=<b>솔트</b>. 같은 비밀번호도 사람마다 <b>다른 해시</b>가 됩니다.', 'var(--c3)', 'a1f9…', [1, 1, 1, 0], 0]
       ];
+      var two = stage.querySelector('#s5two'), hv = [].slice.call(stage.querySelectorAll('.s5-hv')), sts = [].slice.call(stage.querySelectorAll('.s5-st')), hb = [].slice.call(stage.querySelectorAll('.s5-hb')), verd = stage.querySelector('.s5-verd');
       return { n: S.length, draw: function (i) {
         var s = S[i]; fruit.setAttribute('fill', s[1]); hash.textContent = s[2];
         show('#s5arin', s[3][0]); show('#s5out', s[3][1]); show('#s5salt', s[3][2]); show('#s5noback', s[3][3]);
+        var t2 = s[4] || 0;
+        two.classList.toggle('s5-off', !t2);
+        sts.forEach(function (e) { e.classList.toggle('s5-off', t2 !== 2); });
+        hv.forEach(function (e) { e.textContent = t2 === 2 ? e.getAttribute('data-b') : e.getAttribute('data-a'); });
+        hb.forEach(function (e) { e.setAttribute('fill', t2 === 1 ? 'var(--bad-soft)' : 'var(--ok-soft)'); e.setAttribute('stroke', t2 === 1 ? 'var(--bad)' : 'var(--ok)'); });
+        verd.textContent = t2 === 1 ? '같음 → 위험' : t2 === 2 ? '다름 → 안전' : '';
+        verd.style.fill = t2 === 1 ? 'var(--bad)' : 'var(--ok)';
         return s[0];
       } };
     }
@@ -784,30 +803,42 @@
           var x = 60 + k * 86;
           return '<rect class="s5-box" id="s5bx-' + k + '" x="' + x + '" y="170" width="54" height="0" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" style="transition:y .6s,height .6s"/>' +
             '<text x="' + (x + 27) + '" y="190" text-anchor="middle" class="mut">' + d + '</text>';
-        }).join('') + '</svg>';
+        }).join('') +
+        '<g class="s5-f s5-off" id="s5fail"><path d="M476 92 l-12 18 h10 l-8 18 l20 -24 h-10 l8 -12 z" fill="var(--bad)"/><text x="470" y="84" text-anchor="middle" font-weight="700" style="fill:var(--bad)">장애</text></g>' +
+        '<g class="s5-f s5-off" id="s5need"><text x="260" y="220" text-anchor="middle" font-weight="700" style="fill:var(--ok)">복구에 필요한 백업: ' + { full: 1, incr: 5, diff: 2 }[m] + '개</text></g></svg>';
       var labels = {
         full: ['<b>전체 백업</b>: 월요일에 전부 백업합니다.',
           '매일 <b>전부 다시</b> 백업합니다. 상자가 늘 큽니다.',
           '복구가 가장 단순하지만 시간·용량이 많이 듭니다.',
-          '정리: 전체 백업 = 매번 통째로. 가장 안전하고 가장 무겁습니다.'],
+          '금요일 백업 뒤 장애! 복구에는 <b>금요일 전체 백업 1개</b>면 됩니다.',
+          '정리: 전체 백업 = 매번 통째로. 복구는 가장 단순하지만 가장 무겁습니다.'],
         incr: ['월요일에 <b>전체 백업</b>을 한 번 합니다.',
           '화요일부터는 <b>마지막 백업 이후 바뀐 것만</b> 담습니다.',
           '매일 상자가 작습니다. 백업은 빠르지만 복구 때 여러 개가 필요합니다.',
-          '정리: <b>증분</b> = 마지막 백업 이후 변경분. 상자 작음, 복구 복잡.'],
+          '금요일 백업 뒤 장애! 월 전체 + 화·수·목·금 증분을 <b>차례로 모두</b> = <b>5개</b>가 필요합니다.',
+          '정리: <b>증분</b> = 마지막 백업 이후 변경분. 상자 작음, 복구 복잡(전체 1 + 증분 전부).'],
         diff: ['월요일에 <b>전체 백업</b>을 합니다.',
           '이후엔 <b>마지막 전체 백업 이후</b> 바뀐 것을 담습니다.',
           '누적되므로 상자가 점점 커집니다.',
-          '정리: <b>차등</b> = 마지막 전체 이후 누적. 복구는 전체+마지막 차등 2개면 됩니다.']
+          '금요일 백업 뒤 장애! 월 전체 + <b>금요일 차등 하나</b> = <b>2개</b>면 됩니다(금요일 차등에 화~금 변경이 다 들어 있음).',
+          '정리: <b>차등</b> = 마지막 전체 이후 누적. 상자는 커지지만 복구는 전체 + 마지막 차등 2개.']
       }[m];
-      var show = [1, 2, 5, 5]; // days revealed per step (5 = all)
+      var show = [1, 2, 5, 5, 5]; // days revealed per step (5 = all)
+      var need = { full: [4], incr: [0, 1, 2, 3, 4], diff: [0, 4] }[m];
+      var fl = stage.querySelector('#s5fail'), nd = stage.querySelector('#s5need');
       return { n: labels.length, draw: function (i) {
-        var upto = show[i];
+        var upto = show[i], rec = i === 3;
         for (var k = 0; k < 5; k++) {
           var b = stage.querySelector('#s5bx-' + k);
           var on = k < upto;
           b.setAttribute('height', on ? sizes[k] : 0);
           b.setAttribute('y', on ? 170 - sizes[k] : 170);
+          var nk = need.indexOf(k) > -1;
+          b.setAttribute('fill', rec && nk ? 'var(--ok-soft)' : 'var(--accent-soft)');
+          b.setAttribute('stroke', rec && nk ? 'var(--ok)' : 'var(--accent)');
+          b.style.opacity = rec && !nk ? 0.25 : 1;
         }
+        fl.classList.toggle('s5-off', !rec); nd.classList.toggle('s5-off', !rec);
         return labels[i];
       } };
     }
