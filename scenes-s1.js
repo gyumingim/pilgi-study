@@ -471,7 +471,7 @@
       var ord = { 1: ['클래스', '객체', '컴포넌트', '배치', '패키지', '복합 구조'], 0: ['유스케이스', '시퀀스', '상태', '활동', '커뮤니케이션', '상호작용 개요', '타이밍'] };
       var trap = ['시퀀스', '상태', '활동', '패키지', '배치', '컴포넌트'];
       var inner =
-        R(10, 92, 244, 162, 'surface', 'c2', 12) + R(266, 92, 244, 162, 'surface', 'accent', 12) +
+        R(10, 92, 244, 182, 'surface', 'c2', 12) + R(266, 92, 244, 182, 'surface', 'accent', 12) +
         // 설계도 그림
         R(22, 102, 46, 36, 'c2-soft', 'c2', 3) + D('M30,122 l15,-12 l15,12 v10 h-30z', 'none', 'c2', ' stroke-width="1.5"') +
         L(22, 114, 68, 114, 'c2', ' stroke-width=".7" opacity=".5"') + L(45, 102, 45, 138, 'c2', ' stroke-width=".7" opacity=".5"') +
@@ -482,12 +482,12 @@
         T(334, 116, '행위 (동적)', 'b', 'accent', ' text-anchor="start"') + T(334, 133, '= 움직임 동영상', 's', 'muted', ' text-anchor="start"') +
         K.map(function (c, k) {
           var r0 = k < 7 ? 0 : 1, c0 = k < 7 ? k : k - 7;
-          var home = (r0 ? 40 : 4) + c0 * 73 + ',' + (14 + r0 * 30);
+          var home = (r0 ? 40 : 4) + c0 * 73 + ',' + (10 + r0 * 40);
           var idx = ord[c[1]].indexOf(c[0]);
-          var bx = (c[1] ? 18 : 274) + (idx % 3) * 76, by = 150 + Math.floor(idx / 3) * 30;
+          var bx = (c[1] ? 18 : 274) + (idx % 3) * 76, by = 150 + Math.floor(idx / 3) * 40;
           var isTrap = trap.indexOf(c[0]) > -1;
           return G('class="s1-card" data-tr="0:' + home + '|' + c[2] + ':' + bx + ',' + by + '" data-c="' + (c[1] ? 's1-cs' : 's1-cb') + '@' + c[2] + '-' + (isTrap ? ';s1-blink@6' : ';s1-dim@6') + '"',
-            R(0, 0, 70, 24, 'surface', 'line', 5) + T(35, 16, c[0], 'c s', null, c[0].length > 5 ? ' style="font-size:10px"' : ''));
+            R(0, 0, 70, 36, 'surface', 'line', 5) + (c[0] === '상호작용 개요' ? T(35, 15, '상호작용', 'c b', null, ' font-size="15"') + T(35, 31, '개요', 'c b', null, ' font-size="15"') : c[0] === '커뮤니케이션' ? T(35, 15, '커뮤니', 'c b', null, ' font-size="15"') + T(35, 31, '케이션', 'c b', null, ' font-size="15"') : T(35, 23, c[0], 'c s')));
         }).join('');
       var S = [
         'UML 다이어그램 13장이 섞여 있습니다. <b>설계도</b>(무엇이 있나) 상자와 <b>동영상</b>(어떻게 움직이나) 상자에 나눠 담습니다.',
@@ -498,7 +498,7 @@
         '<b>커뮤니케이션·상호작용 개요·타이밍</b>도 행위입니다. 구조 6개, 행위 7개.',
         '함정 정리: 깜빡이는 카드를 보세요. <b>시퀀스·상태·활동 = 행위</b>, <b>패키지·배치·컴포넌트 = 구조</b>.'
       ];
-      return make(stage, 520, 262, inner, S);
+      return make(stage, 520, 280, inner, S);
     }
   });
 
