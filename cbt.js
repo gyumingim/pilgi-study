@@ -103,7 +103,7 @@
     var EX = exams(), src = load(LS.src, 'all');
     var own = allQ().filter(function (x) { return !x.exam; }).length, past = allQ().filter(function (x) { return x.exam && !x.old; }).length;
     panel.innerHTML =
-      (run ? '<div class="cbt-resume"><b>이어서 풀기</b><span>' + esc(run.label) + ' · ' + run.items.filter(function (x) { return x.ans > -1; }).length + ' / ' + run.items.length + ' 답함' + (run.left != null ? ' · 남은 시간 ' + Math.ceil(run.left / 60000) + '분' : '') + '</span>' +
+      (run ? '<div class="cbt-resume"><b>이어서 풀기</b><span>' + esc(run.label) + ' · ' + run.items.filter(function (x) { return x.ans > -1; }).length + ' / ' + run.items.length + ' 답함' + (run.left != null ? ' · 남은 시간 ' + Math.ceil(run.left / 60000) + '분' : '') + '<br><small>다른 시험을 시작하면 여기서 답한 문제만 기록하고 닫힙니다.</small></span>' +
         '<button type="button" class="primary cbt-go-on">이어서 풀기</button><button type="button" class="cbt-drop">버리기</button></div>' : '') +
       '<div class="cbt-head"><h2>CBT 모의고사</h2><p>' + (EX.length ? '자체 제작 <b>' + own + '</b>문제 + 내 PDF 기출 <b>' + past + '</b>문제 (2020년 개편 이후). 지금 출제 범위 <b>' + B.length + '</b>문제.' : '이 페이지 내용으로 새로 만든 연습 문제입니다 (실제 기출문제 아님). 총 <b>' + B.length + '</b>문제.') + '</p>' +
       (EX.length ? '<div class="cbt-src" role="group" aria-label="문제 출처">' + [['all', '전체'], ['own', '자체 제작만'], ['past', '기출만']].map(function (o) {
@@ -162,6 +162,7 @@
   /* ---------- 출제 ---------- */
   function pick(list, n) { return shuffle(list).slice(0, n); }
   function start(mode, sub) {
+    flushSaved();
     var B = bank(), groups = [], instant = true, minutes = 0, label;
     function of(ss) { return B.filter(function (x) { return ss.indexOf(x.s) > -1; }); }
     if (mode === 'cur') {
@@ -215,6 +216,7 @@
     if (st.mode !== 'exam' || !st.arg || !st.arg.d) return;
     var n = st.items.filter(function (x) { return x.ans > -1; }).length; if (!n) return;
     var P = load(PROG, {}), k = st.arg.a + '-' + st.arg.b, e = P[st.arg.d] = P[st.arg.d] || {};
+    if (e[k] && e[k].n > n) return;   // 다 푼 구간을 다시 열어 조금만 풀고 그만둬도 ✓ 는 유지
     e[k] = { n: n, c: st.items.filter(function (x) { return x.ans > -1 && okA(x.q, x.ans); }).length, tot: st.items.length, t: Date.now() };
     save(PROG, P);
   }
@@ -249,13 +251,32 @@
   }
   function loadRun() { var r = load(RUN, null); return r && r.v === 1 && Array.isArray(r.items) && r.items.length ? r : null; }
   function clearRun() { try { localStorage.removeItem(RUN); } catch (e) {} }
+  function fromRun(r) {
+    var m = byId(), items = r.items.map(function (x) { var q = m[x.id]; return q ? { q: permute(q, x.p), g: x.g, ans: x.ans, checked: x.checked } : null; }).filter(Boolean);
+    if (!items.length) return null;
+    // 시간은 닫혀 있던 동안 멈춘 것으로 (남은 시간부터 다시)
+    return { mode: r.mode, arg: r.arg, label: r.label, groups: r.groups.map(function (g) { return { name: g.name, qs: [] }; }), items: items, cur: Math.min(r.cur || 0, items.length - 1),
+      instant: r.instant, end: r.left != null ? Date.now() + r.left : 0, started: Date.now() - (r.used || 0), submitArmed: false };
+  }
+  // 이어 풀기가 남아 있는데 새 시험을 시작할 때: 그 시험에서 답한 것은 기록하고 닫는다 (말없이 버리지 않음)
+  function flushSaved() {
+    var r = loadRun(); if (!r) return;
+    var st = fromRun(r); clearRun();
+    if (st) keep(st);
+  }
+  // 답한 문제 기록 (바로 채점 모드는 풀 때 이미 기록함) + 진단 + 회차 구간 진도
+  function keep(st) {
+    if (!st.instant) {
+      record(st.items);
+      if (st.mode === 'diag') diagSave(st.items);
+    }
+    saveProg(st);
+  }
   function resume() {
     var r = loadRun(); if (!r) return home();
-    var m = byId(), items = r.items.map(function (x) { var q = m[x.id]; return q ? { q: permute(q, x.p), g: x.g, ans: x.ans, checked: x.checked } : null; }).filter(Boolean);
-    if (!items.length) { clearRun(); return home(); }
-    // 시간은 닫혀 있던 동안 멈춘 것으로 (남은 시간부터 다시)
-    state = { mode: r.mode, arg: r.arg, label: r.label, groups: r.groups.map(function (g) { return { name: g.name, qs: [] }; }), items: items, cur: Math.min(r.cur || 0, items.length - 1),
-      instant: r.instant, end: r.left != null ? Date.now() + r.left : 0, started: Date.now() - (r.used || 0), submitArmed: false };
+    var st = fromRun(r);
+    if (!st) { clearRun(); return home(); }
+    state = st;
     render();
     if (state.end) { stopTimer(); timer = setInterval(tick, 1000); tick(); }
     window.scrollTo(0, 0);
@@ -263,14 +284,9 @@
   // 그만하기: 답한 문제는 기록하고 (안 푼 문제는 건너뜀) 처음 화면으로
   function quit() {
     var st = state; stopTimer();
-    if (st) {
-      if (!st.instant) {
-        record(st.items);
-        if (st.mode === 'diag') diagSave(st.items);
-      }
-      saveProg(st);
-    }
-    clearRun(); home();
+    clearRun();
+    if (st && !st.over) keep(st);
+    home();
   }
   function diagSave(items) {
     var dl = [];
@@ -403,17 +419,17 @@
   // 진단: 합격 대신 다음 행동
   function diagNext(items) {
     var ok = 0, no = 0, seen = {};
-    items.forEach(function (x) { var t = owner(x.q.topic); if (!t || seen[t]) return; seen[t] = 1; if (okA(x.q, x.ans)) ok++; else no++; });
-    return '<div class="res-diag"><p>맞힌 차시 <b>' + ok + '개</b>는 학습 계획 뒤로 미뤘습니다 · 틀린 차시 <b>' + no + '개</b>는 먼저 공부합니다.</p>' +
+    var skip = 0;
+    items.forEach(function (x) { var t = owner(x.q.topic); if (!t || seen[t]) return; seen[t] = 1; if (x.ans < 0) skip++; else if (okA(x.q, x.ans)) ok++; else no++; });
+    return '<div class="res-diag"><p>맞힌 차시 <b>' + ok + '개</b>는 학습 계획 뒤로 미뤘습니다 · 틀린 차시 <b>' + no + '개</b>는 먼저 공부합니다.' + (skip ? ' 안 푼 ' + skip + '개는 기록하지 않았습니다.' : '') + '</p>' +
       '<a href="#s6-1" class="cbt-topic rf-plan">학습 계획 보기 →</a></div>';
   }
   function finish(timeout) {
     stopTimer();
-    var st = state; if (!st) return;
+    var st = state; if (!st || st.over) return;
+    st.over = true;   // 채점 끝: 다시 제출·키보드 이동 막기
     clearRun();
-    if (!st.instant) record(st.items);
-    if (st.mode === 'diag') diagSave(st.items);
-    saveProg(st);
+    keep(st);
     var per = st.groups.map(function (g, gi) {
       var its = st.items.filter(function (x) { return x.g === gi; }), c = its.filter(function (x) { return okA(x.q, x.ans); }).length;
       return { name: g.name, n: its.length, c: c, score: Math.round(c / its.length * 100) };
@@ -462,7 +478,7 @@
     close();
   });
   document.addEventListener('keydown', function (e) {
-    if (!state || panel.hidden || e.target.tagName === 'INPUT') return;
+    if (!state || state.over || panel.hidden || e.target.tagName === 'INPUT') return;
     var k = '1234'.indexOf(e.key);
     if (k > -1 && panel.querySelector('.opt')) choose(k);
     if (e.key === 'ArrowRight' && state.cur < state.items.length - 1) { state.cur++; render(); }
