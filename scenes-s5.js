@@ -621,33 +621,37 @@
     init: function (stage) {
       var layers = [['주방·오븐', 'var(--line)'], ['재료(인프라)', 'var(--c2)'], ['도우(플랫폼)', 'var(--c4)'], ['완성 피자(SW)', 'var(--accent)']];
       stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
-        '<text x="20" y="26" class="mut">누가 어디까지 맡아줄까 (내가 직접 = ■)</text>' +
+        '<rect x="24" y="14" width="18" height="16" rx="3" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><text x="48" y="27">사업자가 맡음</text>' +
+        '<rect x="170" y="14" width="18" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="194" y="27">내가 직접</text>' +
         // 4 columns: 온프레미스 / IaaS / PaaS / SaaS
         [['직접', 0], ['IaaS', 1], ['PaaS', 2], ['SaaS', 3]].map(function (col, c) {
-          var x = 40 + c * 120;
+          var x = 24 + c * 124;
           var cells = layers.map(function (ly, r) {
-            var y = 180 - r * 34;
-            return '<g class="s5-hl" id="s5pz-' + c + '-' + r + '"><rect x="' + x + '" y="' + y + '" width="90" height="30" rx="4" ' +
+            var y = 168 - r * 36;
+            return '<g class="s5-hl" id="s5pz-' + c + '-' + r + '"><rect x="' + x + '" y="' + y + '" width="104" height="30" rx="4" ' +
               'fill="var(--surface)" stroke="' + ly[1] + '" stroke-width="2"/>' +
-              '<text x="' + (x + 45) + '" y="' + (y + 20) + '" text-anchor="middle" font-size="10.5">' + ly[0] + '</text></g>';
+              '<text x="' + (x + 52) + '" y="' + (y + 20) + '" text-anchor="middle">' + ly[0] + '</text></g>';
           }).join('');
-          return cells + '<text x="' + (x + 45) + '" y="212" text-anchor="middle" font-weight="700" font-size="12">' + col[0] + '</text>';
+          return cells + '<text x="' + (x + 52) + '" y="226" text-anchor="middle" font-weight="700">' + col[0] + '</text>';
         }).join('') + '</svg>';
-      // provider fills from bottom up: direct none, iaas r0, paas r0-1, saas r0-2 (user keeps top)
+      // 사업자가 아래부터 맡음: 직접 없음, IaaS 주방+재료(인프라), PaaS +도우(플랫폼), SaaS 전부(완성 SW)
       function paint(col, providerUpTo) {
         for (var r = 0; r < 4; r++) {
           var g = stage.querySelector('#s5pz-' + col + '-' + r);
           var prov = r <= providerUpTo;
-          g.querySelector('rect').setAttribute('fill', prov ? 'var(--ok-soft)' : 'var(--accent-soft)');
+          g.querySelector('rect').setAttribute('fill', prov ? 'var(--ok)' : 'var(--accent-soft)');
+          g.querySelector('rect').setAttribute('stroke', prov ? 'var(--ok)' : 'var(--accent)');
+          g.querySelector('text').setAttribute('fill', prov ? 'var(--on-c)' : 'var(--ink)');
+          g.querySelector('text').setAttribute('font-weight', prov ? '700' : '400');
         }
       }
       var S = [
         ['클라우드는 <b>피자 먹는 방법</b>과 같습니다. 어디까지 남이 해주느냐의 차이입니다.', [-1, -1, -1, -1]],
         ['<b>직접(온프레미스)</b>: 주방부터 재료·도우까지 전부 내가. 아무것도 안 맡깁니다.', [-1, -1, -1, -1]],
-        ['<b>IaaS</b>: 주방·재료(서버·스토리지)를 빌리고, 요리는 내가. 인프라만 제공.', [-1, 0, -1, -1]],
-        ['<b>PaaS</b>: 도우(개발 플랫폼)까지 받고 토핑만 올립니다.', [-1, 0, 1, -1]],
-        ['<b>SaaS</b>: 완성된 배달 피자(소프트웨어)를 그냥 씁니다.', [-1, 0, 1, 2]],
-        ['정리: IaaS=인프라, PaaS=플랫폼, SaaS=완성 SW. SDN은 네트워크를 소프트웨어로 제어합니다.', [-1, 0, 1, 2]]
+        ['<b>IaaS</b>: 주방·재료(서버·스토리지)를 빌리고, 요리는 내가. 인프라만 제공.', [-1, 1, -1, -1]],
+        ['<b>PaaS</b>: 도우(개발 플랫폼)까지 받고 토핑만 올립니다.', [-1, 1, 2, -1]],
+        ['<b>SaaS</b>: 완성된 배달 피자(소프트웨어)를 그냥 씁니다. 전부 사업자가 맡습니다.', [-1, 1, 2, 3]],
+        ['정리: IaaS=인프라, PaaS=플랫폼, SaaS=완성 SW. SDN은 네트워크를 소프트웨어로 제어합니다.', [-1, 1, 2, 3]]
       ];
       return { n: S.length, draw: function (i) {
         for (var c = 0; c < 4; c++) paint(c, S[i][1][c]);
