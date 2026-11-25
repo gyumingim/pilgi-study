@@ -153,6 +153,7 @@
           if (q.ix) return ixLi(q, i);
           var a = ans[i], show = a > -1;
           return '<li class="qz-q' + (show ? (a === q.a ? ' ok' : ' no') : '') + '"><div class="qz-text">' + (q.level === '응용' ? '<span class="qz-lv">응용</span> ' : '') + q.q + '</div>' + (q.code ? '<pre class="cbt-code">' + esc(q.code) + '</pre>' : '') +
+            (q.hint ? '<p class="qz-hint">' + esc(q.hint) + '</p>' : '') +   // 문제 아래 한 줄 힌트 (서식·기호 읽는 법, 답은 아님)
             '<div class="qz-opts">' + q.o.map(function (o, k) {
               var c = 'opt' + (a === k ? ' sel' : '') + (show && k === q.a ? ' right' : '') + (show && a === k && k !== q.a ? ' wrong' : '');
               return '<button type="button" class="' + c + '" data-i="' + i + '" data-k="' + k + '"' + (show ? ' disabled' : '') + '><span class="on">' + NUM[k] + '</span><span>' + o + '</span></button>';

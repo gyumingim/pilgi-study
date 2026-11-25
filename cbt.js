@@ -338,7 +338,7 @@
       '<button type="button" class="cbt-quit">그만하기</button>' + (st.instant ? '' : '<button type="button" class="cbt-submit">' + (st.submitArmed ? '정말 제출할까요? 한 번 더 누르면 채점' : '답안 제출') + '</button>') + '</div>' +
       '<div class="cbt-body"><article class="cbt-q">' +
       '<div class="cbt-qmeta">' + st.groups[it.g].name + ' · <b>' + (st.cur + 1) + '번</b>' + (q.mine ? ' · 내 문제' : '') + (q.exam ? ' · 기출 ' + q.exam.replace(/-/g, '.') + ' ' + q.n + '번' : '') + '</div>' +
-      '<div class="cbt-qtext">' + q.q + '</div>' + (q.code ? '<pre class="cbt-code">' + esc(q.code) + '</pre>' : '') + (q.img ? [].concat(q.img).map(function (u) { return '<img class="cbt-img" src="' + u + '" alt="문제 그림">'; }).join('') : '') +
+      '<div class="cbt-qtext">' + q.q + '</div>' + (q.code ? '<pre class="cbt-code">' + esc(q.code) + '</pre>' : '') + (q.hint ? '<p class="qz-hint">' + esc(q.hint) + '</p>' : '') + (q.img ? [].concat(q.img).map(function (u) { return '<img class="cbt-img" src="' + u + '" alt="문제 그림">'; }).join('') : '') +
       '<div class="cbt-opts" role="radiogroup" aria-label="보기">' + q.o.map(function (o, k) {
         var cls = 'opt' + (it.ans === k ? ' sel' : '') + (reveal && okA(q, k) ? ' right' : '') + (reveal && it.ans === k && !okA(q, k) ? ' wrong' : '');
         return '<button type="button" role="radio" aria-checked="' + (it.ans === k) + '" class="' + cls + '" data-k="' + k + '"' + (reveal ? ' disabled' : '') + '><span class="on">' + NUM[k] + '</span><span>' + o + '</span></button>';
@@ -459,7 +459,7 @@
       '<div class="res-filter"><label><input type="checkbox" id="res-wrong" checked> 틀린 문제만 보기</label></div><ol class="res-list">' +
       st.items.map(function (x, i) {
         var ok = okA(x.q, x.ans);
-        return '<li class="' + (ok ? 'ok' : 'no') + '"><div class="rl-q"><b>' + (i + 1) + '.</b> ' + x.q.q + '</div>' + (x.q.code ? '<pre class="cbt-code">' + esc(x.q.code) + '</pre>' : '') + (x.q.img ? [].concat(x.q.img).map(function (u) { return '<img class="cbt-img" src="' + u + '" alt="문제 그림" loading="lazy">'; }).join('') : '') +
+        return '<li class="' + (ok ? 'ok' : 'no') + '"><div class="rl-q"><b>' + (i + 1) + '.</b> ' + x.q.q + '</div>' + (x.q.code ? '<pre class="cbt-code">' + esc(x.q.code) + '</pre>' : '') + (x.q.hint ? '<p class="qz-hint">' + esc(x.q.hint) + '</p>' : '') + (x.q.img ? [].concat(x.q.img).map(function (u) { return '<img class="cbt-img" src="' + u + '" alt="문제 그림" loading="lazy">'; }).join('') : '') +
           '<div class="rl-a">내 답 <b>' + (x.ans > -1 ? NUM[x.ans] + ' ' + x.q.o[x.ans] : '안 씀') + '</b>' + (ok ? '' : ' · 정답 <b class="r">' + NUM[x.q.a] + ' ' + x.q.o[x.q.a] + '</b>') + '</div>' +
           '<p class="rl-e">' + x.q.e + '</p>' + topicLink(x.q.topic) + '</li>';
       }).join('') + '</ol>';
