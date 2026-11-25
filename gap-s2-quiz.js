@@ -41,7 +41,7 @@
       code: '',
       o: ['PL/SQL 은 EXCEPTION 부에서 WHEN 오류 THEN 으로 처리한다',
           'MySQL 의 CONTINUE HANDLER 는 오류를 처리한 뒤 다음 문장을 계속 실행한다',
-          'EXCEPTION 부는 블록에 반드시 있어야 하며 생략하면 컴파일 오류가 난다',
+          'EXCEPTION 부는 BEGIN 실행부처럼 필수라 생략하면 컴파일 오류가 난다',
           'RAISE·SIGNAL 로 사용자가 직접 오류를 일으킬 수 있다'],
       a: 2,
       e: 'EXCEPTION 부는 선택 사항입니다. 필수는 BEGIN … END 실행부이고(DECLARE 선언부는 선언할 것이 있을 때), 처리하지 않은 오류는 블록을 중단시킵니다.' },
