@@ -353,17 +353,17 @@
       stage.innerHTML = svg(240,
         L(10, 222, 510, 222, 'var(--line)', null, { w: 2 }) +
         G('guest', man('a', '손님'), { m: 1, x: 40, y: 206 }) +
-        G('book', paper(8, 30, 96, 56, 'c2', 0) + T(56, 52, '전화번호부', { s: 11, w: 700, f: 'var(--c2)' }) +
-          T(56, 72, 'shop.kr→1.2.3.4', { s: 9.5, mono: 1 }) + T(56, 104, 'DNS', { s: 12, w: 700, f: 'var(--c2)' })) +
+        G('book', paper(8, 30, 96, 56, 'c2', 0) + T(56, 50, '전화번호부', { s: 13, w: 700, f: 'var(--c2)' }) +
+          T(56, 66, 'shop.kr', { s: 12, mono: 1 }) + T(56, 80, '→ 1.2.3.4', { s: 12, mono: 1 }) + T(56, 104, 'DNS', { s: 13, w: 700, f: 'var(--c2)' })) +
         G('road', '<path d="M70,180 C120,120 150,200 200,150" fill="none" stroke="var(--muted)" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#' + m.m + ')"/>' +
-          '<circle cx="132" cy="160" r="12" fill="var(--surface)" stroke="var(--muted)" stroke-width="2" class="g3-b"/>' + T(132, 190, '라우터', { s: 11, f: 'var(--muted)' })) +
+          '<circle cx="132" cy="160" r="12" fill="var(--surface)" stroke="var(--muted)" stroke-width="2" class="g3-b"/>' + T(132, 196, '라우터', { s: 13, f: 'var(--muted)' })) +
         R(210, 40, 296, 182, 'm', { fill: 'var(--paper)' }) + T(358, 60, '식당 (서버)', { s: 13, w: 700, f: 'var(--muted)' }) +
         G('hall', '<g transform="translate(250,198)">' + man('c4', '홀=웹서버') + '</g>', { m: 1 }) +
         G('chef', '<g transform="translate(360,198)">' + man('ok', '주방=WAS') + '</g>', { m: 1 }) +
-        G('store', R(440, 140, 56, 70, 'c2') + T(468, 170, '창고', { s: 12, w: 700, f: 'var(--c2)' }) + T(468, 188, 'DB', { s: 12, w: 700, f: 'var(--c2)' }), { m: 1 }) +
-        G('menu', R(0, 0, 44, 30, 'c4', { rx: 4 }) + T(22, 20, '메뉴판', { s: 10.5, w: 700, f: 'var(--c4)' }), { x: 230, y: 120 }) +
-        G('dish', '<ellipse cx="22" cy="14" rx="24" ry="11" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2" class="g3-b"/>' + T(22, 18, '요리', { s: 11, w: 700, f: 'var(--ok)' }), { x: 340, y: 110 }) +
-        G('fetch', L(436, 170, 392, 170, 'var(--c2)', m.c) + T(414, 160, '재료', { s: 11, f: 'var(--c2)' })),
+        G('store', R(440, 140, 56, 70, 'c2') + T(468, 168, '창고', { s: 14, w: 700, f: 'var(--c2)' }) + T(468, 190, 'DB', { s: 14, w: 700, f: 'var(--c2)' }), { m: 1 }) +
+        G('menu', R(0, 0, 44, 30, 'c4', { rx: 4 }) + T(22, 21, '메뉴판', { s: 12, w: 700, f: 'var(--c4)' }), { x: 230, y: 120 }) +
+        G('dish', '<ellipse cx="22" cy="14" rx="24" ry="11" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2" class="g3-b"/>' + T(22, 19, '요리', { s: 13, w: 700, f: 'var(--ok)' }), { x: 340, y: 110 }) +
+        G('fetch', L(436, 170, 392, 170, 'var(--c2)', m.c) + T(414, 160, '재료', { s: 13, f: 'var(--c2)' })),
         m.defs, '식당 비유');
       return eng(stage, [
         { on: '', c: '손님(브라우저)은 식당 이름만 압니다. 인터넷은 이런 식당(서버)들이 <b>TCP/IP</b> 라는 공통 길로 이어진 망입니다.' },
