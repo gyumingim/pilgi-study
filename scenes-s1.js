@@ -8,6 +8,7 @@
     '.s1-sc .s{font-size:11.5px}.s1-sc .l{font-size:15px}.s1-sc .xl{font-size:22px}.s1-sc .xxl{font-size:30px}',
     '.s1-sc [data-v],.s1-sc [data-tr],.s1-sc [data-c]{transition:opacity .5s ease,transform .75s cubic-bezier(.45,0,.2,1),fill .4s,stroke .4s}',
     '.s1-na *{transition:none!important}',
+    '.s1-sc .m{font-size:16.5px}.s1-sc .m2{font-size:18px}',
     '.s1-sc .s1-dim{opacity:.22}',
     '.s1-sc .s1-off{opacity:0;pointer-events:none}',
     '.s1-sc .s1-ln{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease,opacity .5s,stroke .4s}',
@@ -56,6 +57,8 @@
 
   /* ---------- 그리기 도우미 ---------- */
   var uid = 0, cur = 's1x';
+  // 폰(화면 600 이하): 장면 init 때 정함. 폰 전용 배치·큰 글자를 고르는 데 쓴다
+  function isPH() { return !!(window.matchMedia && window.matchMedia('(max-width:600px)').matches); }
   function begin() { cur = 's1k' + (++uid); }
   function C(n) { return n === 'none' || n == null ? 'none' : 'var(--' + n + ')'; }
   function T(x, y, s, cls, col, ex) {
@@ -83,9 +86,16 @@
     w = w || (s.length * 12 + 18);
     return G('class="s1-chip ' + (cls || '') + '"', R(x - w / 2, y - 12, w, 24, 'surface', 'line', 12) + T(x, y + 4, s, 'c s'));
   }
-  function pill(x, y, s, col) {
-    var w = s.length * 12 + 16;
-    return R(x - w / 2, y - 11, w, 22, col || 'accent', 'none', 11) + T(x, y + 4, s, 'c s b', 'on-c');
+  // 글자 폭 어림 (한글 1, 그 밖 0.6)
+  function tw(s, fs) { var w = 0; for (var i = 0; i < s.length; i++) w += /[\u3131-\uD79D]/.test(s[i]) ? fs : fs * 0.6; return w; }
+  // big: true = 글자 13 (폰), 숫자 = 그 글자 크기 (폰에서 520 폭 그림용)
+  function pill(x, y, s, col, big) {
+    if (typeof big === 'number') {
+      var wn = tw(s, big) + 22, hn = big + 10;
+      return R(x - wn / 2, y - hn / 2, wn, hn, col || 'accent', 'none', hn / 2) + '<text x="' + x + '" y="' + (y + big * 0.36) + '" class="c b" style="fill:var(--on-c);font-size:' + big + 'px">' + s + '</text>';
+    }
+    var w = s.length * (big ? 13 : 12) + 16;
+    return R(x - w / 2, y - (big ? 12 : 11), w, big ? 24 : 22, col || 'accent', 'none', big ? 12 : 11) + T(x, y + (big ? 5 : 4), s, big ? 'c b' : 'c s b', 'on-c');
   }
   function okMark(x, y) { return O(x, y, 11, 'ok-soft', 'ok') + D('M' + (x - 5) + ',' + y + ' l4,4 l7,-8', 'none', 'ok', ' stroke-width="2.5"'); }
   function noMark(x, y) { return O(x, y, 11, 'bad-soft', 'bad') + D('M' + (x - 4) + ',' + (y - 4) + ' l8,8 M' + (x + 4) + ',' + (y - 4) + ' l-8,8', 'none', 'bad', ' stroke-width="2.5"'); }
@@ -114,7 +124,8 @@
     return best ? best[1] : null;
   }
   function make(stage, W, H, inner, S, fn, extraDefs) {
-    stage.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="svg s1-sc s1-na" role="img">' + defs(extraDefs) + inner + '</svg>';
+    // H 를 문자열로 주면 viewBox 그대로 ("x y w h")
+    stage.innerHTML = '<svg viewBox="' + (typeof H === 'string' ? H : '0 0 ' + W + ' ' + H) + '" class="svg s1-sc s1-na" role="img">' + defs(extraDefs) + inner + '</svg>';
     var root = stage.querySelector('svg');
     function all(sel) { return [].slice.call(root.querySelectorAll(sel)); }
     var vs = all('[data-v]'), cs = all('[data-c]'), trs = all('[data-tr]'), txs = all('[data-tx]');
@@ -154,7 +165,7 @@
     title: '나선형 모델: 달팽이 껍데기처럼 돌며 키우기', speed: 2000,
     init: function (stage) {
       begin();
-      var cx = 150, cy = 128;
+      var cx = 150, cy = 128, PH = isPH();
       function pt(ph) { var a = ph * Math.PI / 180, r = 8 + (ph - 180) / 720 * 96; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
       var pts = [], len = [0], ph, k;
       for (ph = 180; ph <= 900; ph += 4) pts.push(pt(ph));
@@ -167,8 +178,10 @@
       var inner =
         q.map(function (p, j) { return R(p[0], p[1], 110, 110, 'accent-soft', 'none', 0, ' class="s1-q" data-c="s1-on@' + qs[j] + '"'); }).join('') +
         L(40, cy, 260, cy, 'line', ' stroke-dasharray="4 4"') + L(cx, 18, cx, 238, 'line', ' stroke-dasharray="4 4"') +
-        T(46, 34, '① 계획 및 정의', 's b', null, ' text-anchor="start"') + T(254, 34, '② 위험 분석', 'e s b') +
-        T(254, 232, '③ 공학적 개발', 'e s b') + T(46, 232, '④ 고객 평가', 's b') +
+        (PH ? T(42, 36, '① 계획 및 정의', 'm b', null, ' text-anchor="start"') + T(258, 36, '② 위험 분석', 'e m b') +
+          T(258, 258, '③ 공학적 개발', 'e m b') + T(42, 258, '④ 고객 평가', 'm b')
+        : T(46, 34, '① 계획 및 정의', 's b', null, ' text-anchor="start"') + T(254, 34, '② 위험 분석', 'e s b') +
+          T(254, 232, '③ 공학적 개발', 'e s b') + T(46, 232, '④ 고객 평가', 's b')) +
         '<path d="' + d + '" fill="none" stroke="' + C('line') + '" stroke-width="2.5"/>' +
         '<path class="s1-trail" d="' + d + '" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" fill="none" stroke="' + C('accent') + '" stroke-width="3" stroke-linecap="round"/>' +
         G('class="s1-dot"', O(0, 0, 12, 'accent-soft', 'none') + O(0, 0, 6.5, 'accent', 'surface')) +
@@ -184,8 +197,10 @@
           T(px, 166, '위험을 먼저 찾아 줄입니다', 'c b') + T(px, 186, '나선형의 핵심', 'c s', 'accent')) +
         G('data-v="3"', D('M' + (px - 34) + ',70 l34,-16 l34,16 v48 l-34,16 l-34,-16 z', 'c2-soft', 'c2') + D('M' + (px - 34) + ',70 l34,16 l34,-16 M' + px + ',86 v48', 'none', 'c2') +
           T(px, 170, '실제로 만들고 시험합니다', 'c')) +
-        G('data-v="4"', P(px - 40, 140, 'c3') + R(px - 16, 46, 100, 40, 'paper', 'c3', 10) + D('M' + (px - 6) + ',86 l-14,14 l2,-14', 'paper', 'c3') +
-          T(px + 34, 63, '좋아요,', 'c s') + T(px + 34, 78, '여기만 고쳐요', 'c s') + T(px, 170, '고객이 써 보고 의견을 줍니다', 'c')) +
+        G('data-v="4"', P(px - 40, 140, 'c3') + (PH ? R(px - 26, 36, 130, 54, 'paper', 'c3', 10) + D('M' + (px - 6) + ',90 l-14,12 l2,-12', 'paper', 'c3') +
+          T(px + 39, 58, '좋아요,', 'c m') + T(px + 39, 80, '여기만 고쳐요', 'c m')
+          : R(px - 16, 46, 100, 40, 'paper', 'c3', 10) + D('M' + (px - 6) + ',86 l-14,14 l2,-14', 'paper', 'c3') +
+          T(px + 34, 63, '좋아요,', 'c s') + T(px + 34, 78, '여기만 고쳐요', 'c s')) + T(px, 170, '고객이 써 보고 의견을 줍니다', 'c')) +
         G('data-v="5"', D('M' + (px - 70) + ',112 l16,-8 l16,8 v20 l-16,8 l-16,-8 z', 'c2-soft', 'c2') + T(px - 54, 160, '1바퀴', 'c s', 'muted') +
           A(px - 28, 120, px - 2, 120, 'accent') +
           D('M' + (px + 10) + ',96 l34,-16 l34,16 v44 l-34,16 l-34,-16 z', 'c2-soft', 'c2') + D('M' + (px + 10) + ',96 l34,16 l34,-16 M' + (px + 44) + ',112 v44', 'none', 'c2') +
@@ -209,7 +224,7 @@
         dot.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ',' + xy[1].toFixed(1) + ')');
         trail.setAttribute('stroke-dashoffset', (1 - frac(Math.round(p / 4) * 4)).toFixed(4));
       }
-      return make(stage, 520, 250, inner, S, function (i, root, first) {
+      return make(stage, 520, PH ? 266 : 250, inner, S, function (i, root, first) {
         dot = dot || root.querySelector('.s1-dot'); trail = trail || root.querySelector('.s1-trail');
         var to = stops[i], from = curPh;
         cancelAnimationFrame(raf);
@@ -228,6 +243,59 @@
   /* =====================================================================
      2. 애자일 — 스크럼 스프린트 고리
      ===================================================================== */
+  // 폰 배치(폭 360): 백로그·스프린트 고리를 위에, 번다운·완성 선반·사람을 아래에 쌓음
+  function scrumPH(names) {
+    var ccx = 250, ccy = 120, cr = 62;
+    function cp(a) { a = a * Math.PI / 180; return (ccx + cr * Math.cos(a)).toFixed(1) + ',' + (ccy + cr * Math.sin(a)).toFixed(1); }
+    var slot = function (s) { return '17,' + (48 + s * 28); };
+    var TR = [
+      '0:' + slot(0) + '|1:142,92|2:200,78|3:233,270',
+      '0:' + slot(1) + '|1:142,120|2:200,106|3:233,274',
+      '0:' + slot(2) + '|1:' + slot(0) + '|4:233,236',
+      '0:' + slot(3) + '|1:' + slot(1) + '|4:233,240',
+      '0:' + slot(4) + '|1:' + slot(2) + '|4:' + slot(0),
+      '0:' + slot(5) + '|1:' + slot(3) + '|4:' + slot(1)
+    ];
+    var VV = ['0-2', '0-2', '0-3', '0-3', '0-', '0-'];
+    var main =
+      T(67, 28, '제품 백로그', 'c b') + R(10, 38, 114, 180, 'none', 'line', 8, ' stroke-dasharray="4 4"') +
+      D('M' + cp(-80) + ' A' + cr + ',' + cr + ' 0 1 1 ' + cp(258), 'none', 'c2', ' stroke-width="3" marker-end="url(#' + cur + '-c2)"') +
+      T(ccx, 156, '스프린트 1', 'c b', 'c2', ' data-tx="0:스프린트 1|4:스프린트 2"') + T(ccx, 174, '2~4주', 'c', 'muted') +
+      G('data-v="2-4"', G('class="s1-spin" style="transform-origin:' + ccx + 'px ' + ccy + 'px"', O(ccx, ccy - cr, 5, 'accent', 'surface'))) +
+      G('data-c="s1-blink@2"', O(328, 50, 25, 'c2-soft', 'c2') + T(328, 46, '매일', 'c b') + T(328, 63, '15분', 'c b')) +
+      T(312, 14, '일일 스크럼', 'c b', 'muted') +
+      G('data-v="4-"', L(20, 236, 20, 300, 'muted') + L(20, 300, 140, 300, 'muted') +
+        LN('M24,242 L52,256 L80,266 L108,284 L134,296', 'accent', '4-') + T(80, 320, '번다운 차트', 'c b')) +
+      T(275, 214, '작동하는', 'c b') + T(275, 230, '소프트웨어', 'c b') + L(205, 304, 345, 304, 'ink', ' stroke-width="3"') +
+      G('data-v="3-"', R(235, 272, 80, 30, 'ok-soft', 'ok', 6) + T(275, 292, 'v1', 'c b', 'ok')) +
+      G('data-v="4-"', R(235, 238, 80, 30, 'ok-soft', 'ok', 6) + T(275, 258, 'v2', 'c b', 'ok')) +
+      names.map(function (n, k) {
+        return G('data-tr="' + TR[k] + '" data-v="' + VV[k] + '"', R(0, 0, 100, 24, 'c4-soft', 'c4', 4) + T(50, 17, (k + 1) + '. ' + n, 'c'));
+      }).join('') +
+      P(30, 384, 'c4') + T(48, 376, 'PO', 'b', null, ' text-anchor="start"') +
+      P(125, 384, 'c3') + T(143, 376, 'SM', 'b', null, ' text-anchor="start"') +
+      P(210, 384, 'c2') + P(238, 384, 'c2') + P(266, 384, 'c2') + T(284, 376, '개발팀', 'b', null, ' text-anchor="start"');
+    var cmp = G('data-v="5"',
+      R(6, 10, 348, 340, 'surface', 'line', 14) + T(180, 42, '결과물을 언제 손에 쥐나?', 'c l b') +
+      T(22, 86, '폭포수', 'l b', 'c2', ' text-anchor="start"') + T(22, 112, '요구 → 설계 → 구현 → 시험', '', 'muted', ' text-anchor="start"') +
+      LN('M22,140 L250,140', 'c2', '5', true) +
+      G('class="s1-pop" data-c="s1-go@5" style="animation-delay:.8s"', R(262, 120, 80, 40, 'c2-soft', 'c2', 6) + T(302, 145, '완성', 'c b')) +
+      T(22, 204, '애자일', 'l b', 'accent', ' text-anchor="start"') +
+      [0, 1, 2].map(function (j) {
+        var x = 22 + j * 110;
+        return LN('M' + x + ',240 L' + (x + 40) + ',240', 'accent', '5', true) +
+          G('class="s1-pop" data-c="s1-go@5" style="animation-delay:' + (0.3 + j * 0.35) + 's"', R(x + 48, 222, 50, 36, 'ok-soft', 'ok', 6) + T(x + 73, 245, 'v' + (j + 1), 'c b', 'ok'));
+      }).join('') + T(180, 298, '애자일은 스프린트마다', 'c', 'muted') + T(180, 318, '작동하는 것을 내놓습니다', 'c', 'muted'));
+    var mani = G('data-v="6"',
+      R(6, 10, 348, 372, 'surface', 'line', 14) + T(180, 40, '애자일 선언: 왼쪽을 더 중시', 'c l b') +
+      [['개인과 상호작용', '프로세스·도구'], ['작동하는 소프트웨어', '문서'], ['고객 협업', '계약'], ['변화 대응', '계획']].map(function (r, j) {
+        var y = 84 + j * 36;
+        return T(168, y, r[0], 'e l b', 'accent') + T(182, y, '>', 'c l b', 'muted') + T(196, y, r[1], 'l', 'muted', ' text-anchor="start"');
+      }).join('') +
+      T(180, 250, 'XP 5가치', 'c l b') + T(180, 276, '용기 · 단순성 · 의사소통 · 피드백 · 존중', 'c l') +
+      T(180, 334, '함정: 폭포수 · 나선형은 애자일이 아님', 'c l b', 'bad'));
+    return G('data-v="0-4"', main) + cmp + mani;
+  }
   reg('애자일 (Agile)', {
     title: '스크럼: 스프린트 고리를 돌며 조금씩 내놓기', speed: 2100,
     init: function (stage) {
@@ -292,6 +360,7 @@
         '폭포수는 끝에 한 번에 내놓고, 애자일은 스프린트마다 조금씩 내놓습니다. 그래서 <b>변화에 유연</b>합니다.',
         '정리: 애자일 선언 네 가지와 XP 5가치. 폭포수·나선형은 애자일이 <b>아닙니다</b>.'
       ];
+      if (isPH()) return make(stage, 360, 392, scrumPH(names, cur), S);
       return make(stage, 520, 270, G('data-c="s1-dim@5-"', main) + cmp + mani, S);
     }
   });
@@ -303,7 +372,9 @@
     title: '자판기로 보는 기능 vs 비기능 요구사항', speed: 2000,
     init: function (stage) {
       begin();
+      var PH = isPH();
       function note(x, y, a, b, col, steps) {
+        if (PH) return G('data-v="' + steps + '" class="s1-pop" data-c="s1-go@' + steps + '"', R(x, y, 164, 46, col + '-soft', col, 6) + T(x + 82, y + 19, a, 'c b') + T(x + 82, y + 38, b, 'c', 'muted'));
         return G('data-v="' + steps + '" class="s1-pop" data-c="s1-go@' + steps + '"', R(x, y, 134, 38, col + '-soft', col, 6) + T(x + 67, y + 16, a, 'c s b') + T(x + 67, y + 31, b, 'c s', 'muted'));
       }
       var cans = '';
@@ -313,15 +384,25 @@
       var inner =
         R(30, 20, 130, 214, 'c2-soft', 'c2', 12) + R(40, 34, 84, 100, 'surface', 'line', 6) + cans +
         O(140, 46, 6, 'surface', 'c2') + O(140, 66, 6, 'surface', 'c2') + O(140, 86, 6, 'surface', 'c2') +
-        R(134, 148, 12, 22, 'ink', 'none', 3) + T(140, 184, '동전', 'c s', 'muted') +
+        R(134, 148, 12, 22, 'ink', 'none', 3) + T(PH ? 136 : 140, PH ? 186 : 184, '동전', PH ? 'c' : 'c s', 'muted') +
         R(44, 190, 80, 30, 'paper', 'ink', 6) +
         G('data-tr="0:0,0|1:0,96"', R(72, 92, 18, 34, 'c2', 'none', 5)) +
-        G('data-v="0-1" data-tr="0:212,190|1:140,152"', O(0, 0, 9, 'c4', 'surface') + T(0, 4, '원', 'c s', 'on-c')) +
+        G('data-v="0-1" data-tr="0:212,190|1:140,152"', (PH ? O(0, 0, 11, 'c4', 'surface') + T(0, 5, '원', 'c', 'on-c') : O(0, 0, 9, 'c4', 'surface') + T(0, 4, '원', 'c s', 'on-c'))) +
         G('data-v="2-" data-tr="0:150,206|2:108,206"', O(0, 0, 7, 'c4', 'surface')) +
         P(210, 236, 'c4') + L(198, 196, 210, 192, 'c4', ' stroke-width="4"') +
         G('data-v="3-"', G('data-c="s1-blink@3"', O(186, 40, 14, 'surface', 'c2') + L(186, 40, 186, 31, 'c2') + L(186, 40, 193, 44, 'c2') + R(182, 22, 8, 5, 'c2', 'c2', 2))) +
         G('data-v="4-"', R(70, 160, 26, 20, 'c4', 'c4', 4) + D('M75,160 v-6 a8,8 0 0 1 16,0 v6', 'none', 'c4', ' stroke-width="2.5"')) +
-        T(305, 28, '기능 · 무엇을', 'c b', 'accent') + T(445, 28, '비기능 · 어떻게', 'c b', 'c2') +
+        '';
+      var side = PH ? T(94, 274, '기능 · 무엇을', 'c b', 'accent') + T(268, 274, '비기능 · 어떻게', 'c b', 'c2') +
+        L(180, 260, 180, 432, 'line', ' stroke-dasharray="4 4"') +
+        note(8, 286, '음료가 나온다', '돈 넣고 버튼 → 음료', 'accent', '1-') +
+        note(8, 338, '거스름돈을 준다', '계산해서 돌려줌', 'accent', '2-') +
+        note(188, 286, '3초 안에 나온다', '성능', 'c2', '3-') +
+        note(188, 338, '돈통은 잠겨 있다', '보안', 'c2', '4-') +
+        note(188, 390, '고장 없이 오래', '품질', 'c2', '4-') +
+        G('data-v="5"', T(180, 458, '요구사항 다루는 순서', 'c', 'muted') +
+          ['도출', '분석', '명세', '확인'].map(function (s, j) { return G('class="s1-chip s1-done"', R(24 + j * 84, 468, 60, 28, 'surface', 'line', 14) + T(54 + j * 84, 487, s, 'c')) + (j < 3 ? A(86 + j * 84, 482, 106 + j * 84, 482, 'muted') : ''); }).join(''))
+      : T(305, 28, '기능 · 무엇을', 'c b', 'accent') + T(445, 28, '비기능 · 어떻게', 'c b', 'c2') +
         L(375, 16, 375, 186, 'line', ' stroke-dasharray="4 4"') +
         note(238, 42, '음료가 나온다', '돈 넣고 버튼 → 음료', 'accent', '1-') +
         note(238, 88, '거스름돈을 준다', '계산해서 돌려줌', 'accent', '2-') +
@@ -338,7 +419,8 @@
         '돈통 잠금은 <b>보안</b>, 고장 없이 오래가는 것은 <b>품질</b>. 모두 비기능입니다.',
         '정리: 하는 일 = 기능, 얼마나 잘 = 비기능(성능·보안·품질·제약). 요구사항은 <b>도출 → 분석 → 명세 → 확인</b> 순서로 다룹니다.'
       ];
-      return make(stage, 520, 248, inner, S);
+      if (PH) return make(stage, 360, 504, G('transform="translate(70,0)"', inner) + side, S);
+      return make(stage, 520, 248, inner + side, S);
     }
   });
 
@@ -387,6 +469,35 @@
         '<code>{ }</code> = <b>반복</b>. 토핑은 몇 개든 여러 번 붙을 수 있습니다.',
         '정리: 사각형=단말, 원=프로세스, 화살표=자료 흐름, 평행선=저장소. 자료사전 기호 <code>=</code> 정의 · <code>+</code> 연결 · <code>( )</code> 생략 · <code>[ | ]</code> 선택 · <code>{ }</code> 반복 · <code>* *</code> 주석.'
       ];
+      if (isPH()) {
+        // 폰 배치(폭 390): 손님·주방 상자와 화살표를 줄이고, 자료사전 칸은 아래로
+        var pp = function (x, y, t) { var w = t.length * 14 + 16; return R(x - w / 2, y - 12, w, 24, 'accent', 'none', 12) + T(x, y + 5, t, 'c b', 'on-c'); };
+        inner =
+          G('data-c="s1-dim@0"', R(8, 82, 84, 62, 'c2-soft', 'c2', 4) + P(30, 138, 'c2') + T(66, 118, '손님', 'c b') +
+            R(298, 82, 84, 62, 'c4-soft', 'c4', 4) + R(310, 112, 28, 18, 'c4', 'none', 4) + L(306, 112, 342, 112, 'c4', ' stroke-width="3"') +
+            D('M318,104 q-4,-6 0,-12 M330,104 q-4,-6 0,-12', 'none', 'muted') + T(362, 118, '주방', 'c b')) +
+          G('data-c="s1-dim@0-1"', O(195, 113, 46, 'accent-soft', 'accent', ' stroke-width="2.5"') + T(195, 108, '주문', 'c b') + T(195, 126, '받기', 'c b')) +
+          G('data-c="s1-dim@0-2"', A(94, 100, 147, 100, 'ink') + T(120, 92, '주문', 'c b') +
+            A(147, 128, 94, 128, 'ink') + T(120, 146, '영수증', 'c b') +
+            A(243, 113, 294, 113, 'ink') + T(268, 104, '조리 요청', 'c b') +
+            A(195, 160, 195, 200, 'ink') + T(203, 184, '주문 기록', 'b', null, ' text-anchor="start"')) +
+          G('data-c="s1-dim@0-3"', L(131, 206, 259, 206, 'ink', ' stroke-width="2.5"') + L(131, 236, 259, 236, 'ink', ' stroke-width="2.5"') + T(195, 226, '주문 장부', 'c b')) +
+          paper('0:92,93|3:128,93', '3') + paper('0:243,98|3:274,98', '3') + paper('0:186,150|4:186,186', '4') +
+          G('data-v="1-" data-c="s1-blink@1"', pp(50, 64, '단말') + pp(340, 64, '단말')) +
+          G('data-v="2-" data-c="s1-blink@2"', pp(265, 52, '프로세스')) +
+          G('data-v="3-" data-c="s1-blink@3"', pp(120, 52, '자료 흐름')) +
+          G('data-v="4-" data-c="s1-blink@4"', pp(318, 222, '자료 저장소')) +
+          G('data-v="5" class="s1-pop" data-c="s1-go@5"', R(8, 248, 374, 66, 'surface', 'c2', 8) + T(195, 272, '자료사전(DD)', 'c b', 'c2') +
+            T(195, 298, '주문 = 메뉴 + 수량 + (요청사항)', 'c')) +
+          G('data-v="6" class="s1-pop" data-c="s1-go@6"', R(8, 150, 374, 166, 'surface', 'c2', 8) + T(195, 182, '결제 = [ 카드 | 현금 ]', 'c l b') +
+            G('class="s1-pick"', R(56, 202, 90, 36, 'ok-soft', 'ok', 8) + T(101, 225, '카드', 'c b', 'ok')) + T(195, 225, '또는', 'c', 'muted') +
+            G('class="s1-pick s1-pick2"', R(244, 202, 90, 36, 'ok-soft', 'ok', 8) + T(289, 225, '현금', 'c b', 'ok')) + T(195, 280, '하나만 고름', 'c l b', 'c2')) +
+          G('data-v="7" class="s1-pop" data-c="s1-go@7"', R(8, 150, 374, 166, 'surface', 'c2', 8) + T(195, 182, '주문 = 메뉴 + { 토핑 }', 'c l b') +
+            R(18, 202, 70, 36, 'c2-soft', 'c2', 8) + T(53, 225, '메뉴', 'c b') + T(103, 225, '+', 'c b') +
+            [0, 1, 2].map(function (j) { return G('class="s1-pop" style="animation-delay:' + (0.4 + j * 0.45) + 's"', R(118 + j * 88, 202, 78, 36, 'c4-soft', 'c4', 18) + T(157 + j * 88, 225, '토핑', 'c b')); }).join('') +
+            T(195, 280, '여러 번 반복', 'c l b', 'c2'));
+        return make(stage, 390, 322, inner, S);
+      }
       return make(stage, 520, 246, inner, S);
     }
   });
@@ -427,7 +538,7 @@
           R(375, 78, 100, 44, 'paper', 'ink', 6) + T(425, 105, '동물', 'c b') + T(425, 150, '동물 (부모)', 'c s b'), 'is-a 상속'],
         ['de', '의존 (Dependency)', '점선 화살표', '비 올 때만 우산을 잠깐 씀 → 짧은 시간 사용',
           P(95, 128, 'c2') + T(95, 150, '사람', 'c s b'),
-          D('M383,100 Q425,52 467,100 Z', 'c2-soft', 'c2') + D('M425,100 L425,132 q0,8 -8,6', 'none', 'ink') + T(425, 150, '우산', 'c s b'), '잠깐 사용'],
+          D('M383,100 Q425,52 467,100 Z', 'c2-soft', 'c2') + D('M425,100 L425,132 q0,8 -8,6', 'none', 'ink') + T(425, isPH() ? 151 : 150, '우산', isPH() ? 'c m2 b' : 'c s b'), '잠깐 사용'],
         ['re', '실체화 (Realization)', '점선 + 빈 삼각형', '스마트폰이 충전 규격(인터페이스)을 실제로 구현',
           R(75, 60, 40, 74, 'surface', 'ink', 8) + R(80, 68, 30, 52, 'c2-soft', 'none', 3) + O(95, 127, 2.5, 'ink', 'none') + T(95, 150, '스마트폰', 'c s b'),
           R(365, 72, 120, 56, 'paper', 'ink', 6) + T(425, 94, '«interface»', 'c s', 'muted') + T(425, 115, '충전 규격', 'c b') + T(425, 150, '규격', 'c s b'), '인터페이스 구현']
@@ -470,7 +581,26 @@
         ['컴포넌트', 1, 2], ['타이밍', 0, 5], ['객체', 1, 1], ['커뮤니케이션', 0, 5], ['복합 구조', 1, 2], ['상호작용 개요', 0, 5]];
       var ord = { 1: ['클래스', '객체', '컴포넌트', '배치', '패키지', '복합 구조'], 0: ['유스케이스', '시퀀스', '상태', '활동', '커뮤니케이션', '상호작용 개요', '타이밍'] };
       var trap = ['시퀀스', '상태', '활동', '패키지', '배치', '컴포넌트'];
-      var inner =
+      var PH = isPH();
+      var inner = PH ?
+        // 폰 배치(폭 360): 위에 카드 5열, 아래에 두 상자를 나란히 (카드 2열)
+        R(4, 130, 174, 228, 'surface', 'c2', 12) + R(182, 130, 174, 228, 'surface', 'accent', 12) +
+        G('transform="translate(-10,36)"', R(22, 102, 46, 36, 'c2-soft', 'c2', 3) + D('M30,122 l15,-12 l15,12 v10 h-30z', 'none', 'c2', ' stroke-width="1.5"') +
+          L(22, 114, 68, 114, 'c2', ' stroke-width=".7" opacity=".5"') + L(45, 102, 45, 138, 'c2', ' stroke-width=".7" opacity=".5"')) +
+        T(66, 152, '구조 (정적)', 'b', 'c2', ' text-anchor="start"') + T(66, 170, '= 건물 설계도', '', 'muted', ' text-anchor="start"') +
+        G('transform="translate(-88,36)"', R(278, 102, 46, 36, 'accent-soft', 'accent', 3) + [0, 1, 2, 3].map(function (j) { return R(282 + j * 11, 104, 5, 4, 'accent', 'none', 1) + R(282 + j * 11, 132, 5, 4, 'accent', 'none', 1); }).join('') +
+          D('M296,112 l12,8 l-12,8z', 'accent', 'none')) +
+        T(244, 152, '행위 (동적)', 'b', 'accent', ' text-anchor="start"') + T(244, 170, '= 움직임 동영상', '', 'muted', ' text-anchor="start"') +
+        K.map(function (c, k) {
+          var r0 = Math.floor(k / 5), c0 = k % 5 + (r0 === 2 ? 1 : 0);
+          var home = (4 + c0 * 71) + ',' + (6 + r0 * 40);
+          var idx = ord[c[1]].indexOf(c[0]);
+          var bx = (c[1] ? 14 : 192) + (idx % 2) * 80, by = 184 + Math.floor(idx / 2) * 42;
+          var isTrap = trap.indexOf(c[0]) > -1;
+          var two = c[0] === '상호작용 개요' ? ['상호작용', '개요'] : c[0] === '커뮤니케이션' ? ['커뮤니', '케이션'] : null;
+          return G('class="s1-card" data-tr="0:' + home + '|' + c[2] + ':' + bx + ',' + by + '" data-c="' + (c[1] ? 's1-cs' : 's1-cb') + '@' + c[2] + '-' + (isTrap ? ';s1-blink@6' : ';s1-dim@6') + '"',
+            R(0, 0, 70, 36, 'surface', 'line', 5) + (two ? T(35, 15, two[0], 'c b') + T(35, 31, two[1], 'c b') : T(35, 23, c[0], 'c')));
+        }).join('') :
         R(10, 92, 244, 182, 'surface', 'c2', 12) + R(266, 92, 244, 182, 'surface', 'accent', 12) +
         // 설계도 그림
         R(22, 102, 46, 36, 'c2-soft', 'c2', 3) + D('M30,122 l15,-12 l15,12 v10 h-30z', 'none', 'c2', ' stroke-width="1.5"') +
@@ -498,7 +628,7 @@
         '<b>커뮤니케이션·상호작용 개요·타이밍</b>도 행위입니다. 구조 6개, 행위 7개.',
         '함정 정리: 깜빡이는 카드를 보세요. <b>시퀀스·상태·활동 = 행위</b>, <b>패키지·배치·컴포넌트 = 구조</b>.'
       ];
-      return make(stage, 520, 280, inner, S);
+      return PH ? make(stage, 360, 362, inner, S) : make(stage, 520, 280, inner, S);
     }
   });
 
@@ -509,32 +639,55 @@
     title: '같은 화면이 뼈대에서 진짜처럼 되기까지', speed: 2100,
     init: function (stage) {
       begin();
+      var PH = isPH(), sc = PH ? 'c' : 'c s', sb = PH ? 'c b' : 'c s b', cx = PH ? 248 : 340;
       var clip = '<clipPath id="' + cur + '-clip"><rect x="50" y="34" width="104" height="186" rx="4"/></clipPath>';
       var wire =
         R(56, 40, 92, 12, 'none', 'muted', 3, ' stroke-dasharray="3 3"') +
         R(58, 62, 88, 60, 'none', 'muted', 4) + L(58, 62, 146, 122, 'muted', ' stroke-width="1.2"') + L(146, 62, 58, 122, 'muted', ' stroke-width="1.2"') +
         R(58, 132, 60, 8, 'line', 'none', 4) + R(58, 146, 36, 8, 'line', 'none', 4) + R(58, 160, 84, 5, 'line', 'none', 3) + R(58, 170, 70, 5, 'line', 'none', 3) +
-        R(58, 186, 88, 24, 'none', 'muted', 8) + T(102, 202, '버튼', 'c s', 'muted');
+        R(58, 186, 88, 24, 'none', 'muted', 8) + T(102, 202, '버튼', sc, 'muted');
       var mock =
-        R(50, 34, 104, 186, 'paper', 'none', 4) + R(50, 34, 104, 22, 'accent', 'none', 0) + T(102, 49, '카페 메뉴', 'c s b', 'on-c') +
+        R(50, 34, 104, 186, 'paper', 'none', 4) + R(50, 34, 104, 22, 'accent', 'none', 0) + T(102, PH ? 50 : 49, '카페 메뉴', sb, 'on-c') +
         R(58, 62, 88, 60, 'c4-soft', 'none', 4) + D('M86,76 h32 l-4,34 h-24 z', 'surface', 'c4') + D('M118,84 q10,0 8,10 q-2,7 -10,7', 'none', 'c4') +
         D('M95,72 q-3,-4 0,-8 M105,72 q-3,-4 0,-8', 'none', 'muted', ' stroke-width="1.5"') +
-        T(58, 140, '아메리카노', 's b', null, ' text-anchor="start"') + T(58, 156, '3,000원', 's', 'accent', ' text-anchor="start"') +
-        T(58, 172, '진하고 고소한 맛', 's', null, ' text-anchor="start" style="font-size:10px;fill:var(--muted)"') +
-        R(58, 186, 88, 24, 'accent', 'none', 8) + T(102, 202, '주문하기', 'c s b', 'on-c');
+        T(58, 140, '아메리카노', PH ? 'b' : 's b', null, ' text-anchor="start"') + T(58, 156, '3,000원', PH ? '' : 's', 'accent', ' text-anchor="start"') +
+        (PH ? T(56, 174, '진하고 고소한 맛', '', 'muted', ' text-anchor="start"') : T(58, 172, '진하고 고소한 맛', 's', null, ' text-anchor="start" style="font-size:10px;fill:var(--muted)"')) +
+        R(58, 186, 88, 24, 'accent', 'none', 8) + T(102, 202, '주문하기', sb, 'on-c');
       var pay =
-        R(50, 34, 104, 186, 'surface', 'none', 0) + R(50, 34, 104, 22, 'ok', 'none', 0) + T(102, 49, '결제', 'c s b', 'on-c') +
-        T(102, 86, '아메리카노', 'c s b') + T(102, 104, '3,000원', 'c s', 'accent') +
+        R(50, 34, 104, 186, 'surface', 'none', 0) + R(50, 34, 104, 22, 'ok', 'none', 0) + T(102, PH ? 50 : 49, '결제', sb, 'on-c') +
+        T(102, 86, '아메리카노', sb) + T(102, 104, '3,000원', sc, 'accent') +
         R(70, 120, 64, 40, 'c2-soft', 'c2', 6) + R(70, 130, 64, 8, 'c2', 'none', 0) +
-        R(58, 186, 88, 24, 'ok', 'none', 8) + T(102, 202, '결제하기', 'c s b', 'on-c');
-      var inner =
+        R(58, 186, 88, 24, 'ok', 'none', 8) + T(102, 202, '결제하기', sb, 'on-c');
+      var dev =
         R(40, 14, 124, 226, 'surface', 'ink', 18) + L(88, 24, 116, 24, 'muted', ' stroke-width="3"') + R(50, 34, 104, 186, 'paper', 'line', 4) +
         G('data-v="1-"', wire) + G('data-v="3-"', mock) +
         G('clip-path="url(#' + cur + '-clip)"', G('data-v="4-" data-tr="0:110,0|4:0,0"', pay)) +
-        G('data-v="3-4" data-tr="0:150,240|3:124,204"', O(0, 0, 14, 'none', 'c4', ' class="s1-ripple"') + O(0, 0, 9, 'c4-soft', 'c4')) +
-        T(340, 36, '', 'c l b', null, ' data-tx="0:같은 화면을 점점 완성|1:① 와이어프레임|2:② 스토리보드|3:③ 목업|4:④ 프로토타입|5:정리"') +
-        T(340, 58, '', 'c s', 'muted', ' data-tx="0:카페 앱 메뉴 화면 하나|1:선과 상자로 배치만 (뼈대)|2:뼈대 + 설명 + 다음 화면 흐름|3:실물처럼 보이지만 멈춘 그림|4:누르면 진짜처럼 움직임|5:도구와 원칙"') +
-        G('data-v="0"', T(340, 120, '같은 화면이 4단계를 거치며', 'c') + T(340, 140, '점점 진짜처럼 됩니다', 'c')) +
+        G('data-v="3-4" data-tr="0:150,240|3:124,204"', O(0, 0, 14, 'none', 'c4', ' class="s1-ripple"') + O(0, 0, 9, 'c4-soft', 'c4'));
+      var head =
+        T(cx, 36, '', 'c l b', null, ' data-tx="0:같은 화면을 점점 완성|1:① 와이어프레임|2:② 스토리보드|3:③ 목업|4:④ 프로토타입|5:정리"') +
+        T(cx, 58, '', sc, 'muted', ' data-tx="0:카페 앱 메뉴 화면 하나|1:선과 상자로 배치만 (뼈대)|2:뼈대 + 설명 + 다음 화면 흐름|3:실물처럼 보이지만 멈춘 그림|4:누르면 진짜처럼 움직임|5:도구와 원칙"') +
+        G('data-v="0"', T(cx, 120, '같은 화면이 4단계를 거치며', 'c') + T(cx, 140, '점점 진짜처럼 됩니다', 'c'));
+      var inner = PH ?
+        // 폰 배치(폭 360): 기기를 왼쪽으로 붙이고 글자를 키움. 정리 단계는 기기를 감추고 전체 폭 사용
+        G('data-v="0-4"', G('transform="translate(-36,0)"', dev) +
+          G('data-v="2"',
+            [['① 메뉴 사진', 78, 110, 92], ['② 이름 · 가격', 134, 82, 140], ['③ 누르면 결제로', 194, 110, 198]].map(function (n) {
+              return L(n[2], n[3], 140, n[1], 'muted', ' stroke-dasharray="3 3" stroke-width="1.5"') + R(140, n[1] - 14, 118, 28, 'c4-soft', 'c4', 4) + T(199, n[1] + 5, n[0], 'c b');
+            }).join('') +
+            A(260, 194, 282, 170, 'accent') +
+            R(284, 76, 72, 140, 'surface', 'ink', 12) + R(290, 86, 60, 20, 'ok', 'none', 2) + T(320, 101, '결제', 'c b', 'on-c') + R(296, 114, 48, 6, 'line', 'none', 3) + R(296, 126, 36, 6, 'line', 'none', 3) + R(296, 186, 48, 18, 'none', 'muted', 6) +
+            T(320, 234, '다음 화면', 'c', 'muted')) +
+          G('data-v="3"', T(214, 214, '눌러도 반응 없음', 'c b', 'bad') + A(156, 210, 112, 206, 'bad') + T(cx, 120, '색 · 글자 · 그림이', 'c') + T(cx, 140, '실제와 같음', 'c') + T(cx, 166, '= 정적 모형', 'c b')) +
+          G('data-v="4"', T(cx, 120, '버튼을 누르면', 'c') + T(cx, 140, '결제 화면으로 넘어감', 'c') + T(cx, 166, '= 동적 시뮬레이션', 'c b'))) +
+        G('data-v="0-4"', head) +
+        G('data-v="5"', T(180, 32, '정리: 도구와 원칙', 'c l b') +
+          [['와이어프레임', '= 뼈대(레이아웃)'], ['스토리보드', '= 뼈대+설명+흐름 (최종 산출물)'], ['목업', '= 실물 같은 정적 모형'], ['프로토타입', '= 동적 효과 시뮬레이션']].map(function (r, j) {
+            return O(16, 66 + j * 30, 4, 'accent', 'none') + T(26, 71 + j * 30, '<tspan class="b">' + r[0] + '</tspan> ' + r[1], '', null, ' text-anchor="start"');
+          }).join('') +
+          T(180, 196, 'UI 설계 원칙', 'c', 'muted') + ['직관성', '유효성', '학습성', '유연성'].map(function (s, j) {
+            return G('class="s1-chip s1-done"', R(14 + j * 84, 208, 76, 30, 'surface', 'line', 15) + T(52 + j * 84, 228, s, 'c'));
+          }).join(''))
+      : dev + head +
         G('data-v="2"',
           [['① 메뉴 사진', 78, 146, 92], ['② 이름 · 가격', 134, 118, 140], ['③ 누르면 결제로', 194, 146, 198]].map(function (n) {
             return L(n[2], n[3], 196, n[1], 'muted', ' stroke-dasharray="3 3" stroke-width="1.5"') + R(196, n[1] - 13, 120, 26, 'c4-soft', 'c4', 4) + T(256, n[1] + 4, n[0], 'c s b');
@@ -557,7 +710,7 @@
         '<b>프로토타입</b>: 동적 효과를 넣은 시뮬레이션. 누르면 결제 화면으로 넘어갑니다.',
         '정리: 와이어프레임(뼈대) · 스토리보드(설명+흐름) · 목업(정적) · 프로토타입(동적). 원칙은 <b>직관성·유효성·학습성·유연성</b>.'
       ];
-      return make(stage, 520, 244, inner, S, null, clip);
+      return make(stage, PH ? 360 : 520, 244, inner, S, null, clip);
     }
   });
 
@@ -568,11 +721,12 @@
     title: '식당으로 보는 MVC, 정수기로 보는 파이프-필터', speed: 2100, modes: [['mvc', 'MVC 식당'], ['pipe', '파이프-필터']],
     init: function (stage, mode) {
       begin();
+      var PH = isPH(), sc = PH ? 'c m' : 'c s', sb = PH ? 'c m b' : 'c s b';
       if (mode === 'pipe') {
         var pipe = function (x1, x2) { return R(x1, 99, x2 - x1, 14, 'line', 'muted', 3); };
         var filt = function (x, a, b) {
           return R(x, 66, 80, 80, 'surface', 'ink', 10) + [0, 1, 2, 3, 4].map(function (j) { return L(x + 14 + j * 13, 76, x + 14 + j * 13, 136, 'muted', ' stroke-width="1.5"'); }).join('') +
-            T(x + 40, 164, a, 'c b') + T(x + 40, 181, b, 'c s', 'muted');
+            T(x + 40, 164, a, PH ? 'c m b' : 'c b') + T(x + 40, PH ? 184 : 181, b, sc, 'muted');
         };
         var inp =
           R(14, 54, 72, 96, 'c4-soft', 'c4', 8) + D('M22,80 q8,-6 16,0 t16,0 t16,0 t12,0', 'none', 'c4') + T(50, 172, '흙탕물', 'c b') +
@@ -580,8 +734,8 @@
           D('M432,92 L446,182 H490 L504,92', 'none', 'ink', ' stroke-width="2.5"') +
           G('data-v="3-"', D('M438,130 L446,180 H490 L498,130 Z', 'c2-soft', 'none')) + T(468, 204, '깨끗한 물', 'c b') +
           G('class="s1-drop" data-tr="0:50,106|1:190,106|2:336,106|3:468,156" data-c="s1-d1@1;s1-d2@2-"', '<circle r="11" stroke="' + C('surface') + '" stroke-width="2"/>') +
-          G('data-v="4"', [118, 263, 404].map(function (x) { return pill(x, 82, '파이프', 'c2'); }).join('') + pill(190, 50, '필터') + pill(336, 50, '필터') +
-            R(80, 210, 360, 28, 'surface', 'line', 14) + T(260, 229, '명령1 | 명령2 | 명령3   ( | 가 파이프 )', 'c s b'));
+          G('data-v="4"', [118, 263, 404].map(function (x) { return pill(x, 82, '파이프', 'c2', PH); }).join('') + pill(190, 50, '필터', null, PH) + pill(336, 50, '필터', null, PH) +
+            R(80, 210, 360, 28, 'surface', 'line', 14) + T(260, 229, '명령1 | 명령2 | 명령3   ( | 가 파이프 )', sb));
         var S2 = [
           '<b>파이프-필터</b>는 정수기와 같습니다. 흙탕물(데이터)이 관을 따라 필터를 차례로 지납니다.',
           '첫 필터가 모래를 거릅니다. 필터는 자기 일 하나만 하고 다음으로 넘깁니다.',
@@ -599,18 +753,18 @@
         G('data-c="s1-blink@4"', R(346, 20, 10, 115, 'muted', 'none', 2) + R(346, 182, 10, 44, 'muted', 'none', 2)) +
         // 손님 + 테이블 + 메뉴판
         P(42, 196, 'c2') + R(18, 172, 150, 10, 'c4', 'none', 3) + L(30, 182, 30, 226, 'c4', ' stroke-width="3"') + L(156, 182, 156, 226, 'c4', ' stroke-width="3"') +
-        R(78, 128, 34, 44, 'surface', 'accent', 4) + T(95, 144, '메뉴', 'c s b', 'accent') + L(85, 152, 105, 152, 'muted', ' stroke-width="1.5"') + L(85, 160, 101, 160, 'muted', ' stroke-width="1.5"') +
+        R(78, 128, 34, 44, 'surface', 'accent', 4) + T(95, PH ? 145 : 144, '메뉴', PH ? 'c b' : 'c s b', 'accent') + L(85, 152, 105, 152, 'muted', ' stroke-width="1.5"') + L(85, 160, 101, 160, 'muted', ' stroke-width="1.5"') +
         // 주방
         chef + R(372, 172, 50, 12, 'ink', 'none', 3) + R(376, 152, 30, 20, 'muted', 'none', 4) +
         G('data-c="s1-blink@2"', D('M384,146 q-4,-6 0,-12 M396,146 q-4,-6 0,-12', 'none', 'muted')) +
-        R(466, 84, 42, 120, 'c2-soft', 'c2', 6) + L(466, 124, 508, 124, 'c2') + T(487, 108, '재료', 'c s b', 'c2') + T(487, 164, '데이터', 'c s', 'muted') +
+        R(466, 84, 42, 120, 'c2-soft', 'c2', 6) + L(466, 124, 508, 124, 'c2') + T(487, 108, '재료', sb, 'c2') + (PH ? T(487, 221, '데이터', 'c m', 'muted') : T(487, 164, '데이터', 'c s', 'muted')) +
         // 웨이터
-        G('data-tr="0:220,0|1:190,0|2:316,0|3:190,0|4:250,0"', P(0, 220, 'c3') + D('M-5,186 l5,4 l5,-4 l-5,-4z', 'surface', 'surface', ' stroke-width="1"') + L(10, 196, 20, 186, 'c3', ' stroke-width="4"') + G('data-v="1-"', pill(0, 150, '컨트롤러', 'c3'))) +
+        G('data-tr="0:220,0|1:190,0|2:316,0|3:190,0|4:250,0"', P(0, 220, 'c3') + D('M-5,186 l5,4 l5,-4 l-5,-4z', 'surface', 'surface', ' stroke-width="1"') + L(10, 196, 20, 186, 'c3', ' stroke-width="4"') + G('data-v="1-"', pill(0, 150, '컨트롤러', 'c3', PH))) +
         // 주문 쪽지
         G('data-v="1-2" data-tr="0:120,140|1:204,166|2:362,140"', R(0, 0, 16, 20, 'surface', 'c4', 2) + L(4, 6, 12, 6, 'c4', ' stroke-width="1.5"') + L(4, 11, 12, 11, 'c4', ' stroke-width="1.5"')) +
         // 요리 접시
         G('data-v="2-" data-tr="0:392,148|2:392,148|3:138,170"', E(0, 0, 20, 4, 'surface', 'ink') + D('M-13,-2 a13,11 0 0 1 26,0 z', 'c4-soft', 'c4')) +
-        G('data-v="1-"', pill(95, 112, '뷰 (View)')) + G('data-v="2-"', pill(436, 64, '모델 (Model)', 'c2'));
+        G('data-v="1-"', pill(95, 112, '뷰 (View)', null, PH)) + G('data-v="2-"', pill(PH ? 434 : 436, 64, '모델 (Model)', 'c2', PH));
       var S = [
         '식당으로 보는 <b>MVC</b>. 손님이 보는 메뉴판·접시, 주문을 나르는 웨이터, 요리하는 주방이 나뉘어 있습니다.',
         '손님이 메뉴판(화면 = <b>뷰</b>)을 보고 주문합니다. 웨이터(<b>컨트롤러</b>)가 그 <b>입력</b>을 받습니다.',
@@ -647,7 +801,7 @@
           D('M390,90 l-9,14 h18 z', 'surface', 'ink') + L(390, 104, 390, 116, 'ink') +
           R(300, 116, 180, 60, 'c4-soft', 'c4', 6) + T(390, 136, '강아지', 'c s b') + G('data-c="s1-hot@4"', T(390, 160, '울기() { "멍멍" }', 'c s b', 'c4', mono)) +
           G('data-v="4-"', R(310, 206, 170, 30, 'accent-soft', 'accent', 15) + T(395, 226, '강아지.울기() → 멍멍', 'c s b', 'accent', mono)) +
-          G('data-v="3-"', T(492, 140, '같은', 'c s b', 'bad') + T(492, 156, '모양', 'c s b', 'bad'));
+          G('data-v="3-"', isPH() ? T(390, 194, '같은 모양', 'c m b', 'bad') : T(492, 140, '같은', 'c s b', 'bad') + T(492, 156, '모양', 'c s b', 'bad'));
         var inner0 = G('data-c="s1-dim@3-4"', ovl) + G('data-c="s1-dim@1-2"', ovr);
         var S0 = [
           '이름이 비슷한 두 개념, <b>오버로딩</b>과 <b>오버라이딩</b>을 나란히 봅니다.',
@@ -660,7 +814,8 @@
         return make(stage, 520, 244, inner0, S0);
       }
       var fills = ['팥', '슈크림', '팥'], slots = ['42,150', '89,170', '136,150'];
-      var inner =
+      var PH = isPH();
+      var p1 =
         G('data-c="s1-dim@2-4"',
           R(6, 18, 166, 206, 'surface', 'line', 12) + T(89, 38, '붕어빵', 'c b') +
           R(39, 50, 100, 56, 'line', 'muted', 12) + G('transform="translate(89,78)"', D('M-24,0 Q-10,-16 14,-8 L28,-16 L24,0 L28,16 L14,8 Q-10,16 -24,0Z', 'paper', 'muted', ' stroke-dasharray="4 3"')) +
@@ -668,7 +823,8 @@
           fills.map(function (f, k) {
             return G('data-v="1-" data-tr="0:89,78,0.5|1:' + slots[k] + ',0.8"', fish() + T(0, 30, f, 'c s b'));
           }).join('') +
-          G('data-v="1-"', T(89, 216, '붕어빵 = 인스턴스', 'c s b', 'c4'))) +
+          G('data-v="1-"', T(89, 216, '붕어빵 = 인스턴스', 'c s b', 'c4')));
+      var p2 =
         G('data-v="2-" data-c="s1-dim@3-4;s1-lit@2-"',
           R(178, 18, 166, 206, 'surface', 'line', 12) + T(261, 38, '리모컨', 'c b') +
           R(194, 52, 46, 132, 'c2-soft', 'c2', 14) + O(217, 70, 7, 'bad', 'none') +
@@ -676,14 +832,16 @@
           G('data-c="s1-blink@2"', D('M246,64 q6,6 0,12 M252,58 q11,12 0,24', 'none', 'accent')) +
           R(262, 54, 72, 50, 'surface', 'ink', 6) + '<rect class="s1-scr" x="268" y="60" width="60" height="38" rx="3"/>' + L(298, 104, 298, 112, 'ink') + L(284, 112, 312, 112, 'ink') +
           R(256, 126, 80, 56, 'paper', 'muted', 6, ' stroke-dasharray="4 3"') + D('M266,140 h16 v14 h20 v-8 h24 M276,170 h40', 'none', 'muted', ' stroke-width="1.5"') + R(292, 150, 16, 12, 'muted', 'none', 2) +
-          T(296, 196, '속은 숨김', 'c s', 'muted') + T(261, 216, '버튼만 보임 = 캡슐화', 'c s b', 'c2')) +
+          T(296, 196, '속은 숨김', 'c s', 'muted') + T(261, 216, '버튼만 보임 = 캡슐화', 'c s b', 'c2'));
+      var p3 =
         G('data-v="3-" data-c="s1-dim@2"',
           R(350, 18, 164, 206, 'surface', 'line', 12) + T(432, 38, '동물 가족', 'c b') +
           R(388, 48, 90, 42, 'paper', 'ink', 6) + T(433, 66, '동물', 'c b') + T(433, 82, '울기()', 'c s', 'muted') +
           D('M433,90 l-9,14 h18 z', 'surface', 'ink') + L(433, 104, 433, 116, 'ink') + L(390, 116, 476, 116, 'ink') + L(390, 116, 390, 130, 'ink') + L(476, 116, 476, 130, 'ink') +
           G('transform="translate(394,154) scale(.85)"', dog('c4', 'c4-soft')) + G('transform="translate(480,154) scale(.85)"', cat('c2', 'c2-soft')) +
           T(390, 192, '강아지', 'c s b') + T(476, 192, '고양이', 'c s b') +
-          G('data-v="4-" class="s1-pop" data-c="s1-go@4"', pill(390, 210, '멍멍!', 'c4')) + G('data-v="4-" class="s1-pop" data-c="s1-go@4" style="animation-delay:.25s"', pill(476, 210, '야옹!', 'c2'))) +
+          G('data-v="4-" class="s1-pop" data-c="s1-go@4"', pill(390, 210, '멍멍!', 'c4')) + G('data-v="4-" class="s1-pop" data-c="s1-go@4" style="animation-delay:.25s"', pill(476, 210, '야옹!', 'c2')));
+      var inner = p1 + p2 + p3 +
         G('data-v="5"', T(89, 244, '클래스 · 인스턴스', 'c s b', 'accent') + T(261, 244, '캡슐화 · 정보 은닉', 'c s b', 'accent') + T(432, 244, '상속 · 다형성', 'c s b', 'accent'));
       var S = [
         '<b>붕어빵 틀</b>이 하나 있습니다. 어떤 모양·속을 가질지 정해 둔 설계도, 즉 <b>클래스</b>입니다.',
@@ -693,6 +851,16 @@
         '같은 "울어!" 메시지에 강아지는 멍멍, 고양이는 야옹. 같은 명령, 다른 동작 = <b>다형성</b> (물려받은 것을 재정의 = <b>오버라이딩</b>).',
         '정리: 틀=클래스, 붕어빵=인스턴스, 리모컨=캡슐화, 동물 가족=상속·다형성. 같은 이름에 매개변수만 다르면 <b>오버로딩</b>입니다.'
       ];
+      if (PH) {
+        // 폰: 세 칸을 한 번에 하나씩 크게 (폭 240). 정리 단계는 세 줄 요약
+        var sm = [['붕어빵 틀 · 붕어빵', '클래스 · 인스턴스'], ['리모컨', '캡슐화 · 정보 은닉'], ['동물 가족', '상속 · 다형성']];
+        return make(stage, 240, 232,
+          G('data-v="0-1"', G('transform="translate(31,0)"', p1)) + G('data-v="2"', G('transform="translate(-141,0)"', p2)) +
+          G('data-v="3-4"', G('transform="translate(-312,0)"', p3)) +
+          G('data-v="5"', T(120, 30, '정리', 'c l b') + sm.map(function (r, k) {
+            return R(20, 46 + k * 60, 200, 52, 'surface', 'line', 8) + T(120, 67 + k * 60, r[0], 'c b') + T(120, 87 + k * 60, r[1], 'c b', 'accent');
+          }).join('')), S);
+      }
       return make(stage, 520, 252, inner, S);
     }
   });
@@ -705,8 +873,11 @@
     init: function (stage) {
       begin();
       var cards = [['S', '단일 책임'], ['O', '개방-폐쇄'], ['L', '리스코프 치환'], ['I', '인터페이스 분리'], ['D', '의존 역전']];
+      var PH = isPH(), two = [['단일', '책임'], ['개방-', '폐쇄'], ['리스코프', '치환'], ['인터페이스', '분리'], ['의존', '역전']];
       var top = cards.map(function (c, k) {
         var x = 12 + k * 100;
+        // 폰: 이름을 두 줄로 나눠 글자를 키움 (카드가 24 더 길어짐)
+        if (PH) return G('class="s1-chip" data-c="s1-on@' + (k + 1) + ';s1-done@6"', R(x, 6, 92, 74, 'surface', 'line', 8) + T(x + 46, 29, c[0], 'c xl b') + T(x + 46, 51, two[k][0], 'c m') + T(x + 46, 70, two[k][1], 'c m'));
         return G('class="s1-chip" data-c="s1-on@' + (k + 1) + ';s1-done@6"', R(x, 8, 92, 48, 'surface', 'line', 8) + T(x + 46, 32, c[0], 'c xl b') + T(x + 46, 50, c[1], 'c s', null, c[1].length > 6 ? ' style="font-size:10.5px"' : ''));
       }).join('');
       var plug = function (col) { return L(0, -18, 0, -50, 'ink', ' stroke-width="2.5"') + R(-12, -18, 24, 22, col + '-soft', col, 5) + R(-7, 4, 3, 8, 'ink', 'none', 1) + R(4, 4, 3, 8, 'ink', 'none', 1); };
@@ -753,10 +924,14 @@
         R(296, 100, 40, 130, 'line', 'muted', 4) + R(310, 132, 34, 50, 'surface', 'ink', 8) + O(320, 150, 2.5, 'ink', 'none') + O(334, 150, 2.5, 'ink', 'none') +
         D('M344,150 q30,0 46,40', 'none', 'ink', ' stroke-width="2.5"') + lamp(400, 222) +
         D('M344,160 q40,10 70,-30', 'none', 'ink', ' stroke-width="2.5"') + O(450, 118, 20, 'c2-soft', 'c2') + D('M450,118 l0,-16 M450,118 l14,8 M450,118 l-14,8', 'none', 'c2', ' stroke-width="3"') + L(450, 138, 450, 222, 'c2', ' stroke-width="3"') +
-        T(420, 244, '전등도 선풍기도 같은 규격', 'c s', 'muted'));
+        (PH ? T(402, 246, '전등도 선풍기도 같은 규격', 'c m', 'muted') : T(420, 244, '전등도 선풍기도 같은 규격', 'c s', 'muted')));
       var sum = G('data-v="6"',
         [['전용 도구', '책임 하나'], ['멀티탭', '확장 O 변경 X'], ['충전식 AA', '부모 자리 대체'], ['간단 리모컨', '안 쓰는 것 분리'], ['콘센트', '추상에 의존']].map(function (r, k) {
           var x = 58 + k * 100;
+          if (PH) {
+            var w2 = [['책임 하나'], ['확장 O', '변경 X'], ['부모 자리', '대체'], ['안 쓰는 것', '분리'], ['추상에', '의존']][k];
+            return R(x - 47, 66, 94, 84, 'surface', 'line', 8) + T(x, 90, r[0], 'c m b', 'accent') + w2.map(function (t, q) { return T(x, 114 + q * 20, t, 'c m'); }).join('');
+          }
           return R(x - 44, 72, 88, 64, 'surface', 'line', 8) + T(x, 98, r[0], 'c s b', 'accent') + T(x, 120, r[1], 'c s', null, r[1].length > 6 ? ' style="font-size:10.5px"' : '');
         }).join('') +
         T(260, 176, 'SOLID = 바꾸기 쉽고 튼튼한', 'c b') + T(260, 198, '객체지향 설계 다섯 원칙', 'c b'));
@@ -769,6 +944,7 @@
         '<b>DIP 의존 역전</b>: 구체(벽 속 전선)가 아니라 <b>추상</b>(콘센트 규격)에 의존합니다.',
         '정리: S 책임 하나, O 확장 열림·변경 닫힘, L 자식이 부모 대체, I 인터페이스 쪼개기, D 추상에 의존.'
       ];
+      if (PH) return make(stage, 520, 278, top + G('transform="translate(0,24)"', g1 + g2 + g3 + g4 + g5 + sum), S);
       return make(stage, 520, 252, top + g1 + g2 + g3 + g4 + g5 + sum, S);
     }
   });
@@ -811,6 +987,24 @@
             chip(222, 160, '고무줄', '', 70).replace('<g ', '<g transform="rotate(-10,222,160)" '), '아무 관련 없음 (잡동사니)']
         ];
         var verdict = ['가장 강함 · 최고', '강함', '조금 강함', '중간', '조금 약함', '약함', '가장 약함 · 최악'];
+        var box = null;
+        if (isPH()) {
+          // 폰 배치(폭 340): 설명 칸을 상자 아래로, 눈금 막대를 좁게
+          box =
+            D('M30,80 L48,60 H292 L310,80 Z', 'c4-soft', 'c4') + D('M140,60 v-14 h60 v14', 'none', 'c4', ' stroke-width="4"') +
+            R(20, 80, 300, 118, 'c4-soft', 'c4', 10) + R(30, 90, 280, 98, 'paper', 'none', 6) + T(170, 75, '모듈 상자', 'c b', 'c4') +
+            lv.map(function (l, k) {
+              return G('data-v="' + k + '" data-c="s1-go@' + k + '"', G('class="s1-pop"', l[0]) + T(170, 182, l[1], 'c', 'muted'));
+            }).join('') +
+            G('data-v="7"', T(170, 130, '상자 하나 = 일 하나', 'c l b', 'ok') + T(170, 156, '응집도는 높게!', 'c b')) +
+            R(20, 206, 300, 64, 'surface', 'line', 12) +
+            T(95, 248, '', 'c xl b', null, ' data-tx="' + N.map(function (n, k) { return k + ':' + n; }).join('|') + '|7:응집도"') +
+            T(232, 232, '', 'c b', null, ' data-tx="' + N.map(function (n, k) { return k + ':' + (k === 2 ? '(통신) 응집도' : '응집도'); }).join('|') + '|7:강할수록 좋음"') +
+            T(232, 256, '', 'c', 'muted', ' data-tx="' + verdict.map(function (n, k) { return k + ':' + n; }).join('|') + '|7:결합도는 낮게"') +
+            meter(N, cc, 290, 20, 43, 7).replace(/class="c s"/g, 'class="c"') +
+            T(20, 332, '← 강함 (좋음)', '', 'ok', ' text-anchor="start"') + T(318, 332, '약함 (나쁨) →', 'e', 'bad') +
+            G('data-tr="' + N.map(function (n, k) { return k + ':' + (20 + k * 43 + 19.5) + ',0'; }).join('|') + '|7:39.5,0"', D('M0,287 l-6,-9 h12 z', 'ink', 'none'));
+        }
         var inner =
           D('M30,80 L48,60 H292 L310,80 Z', 'c4-soft', 'c4') + D('M140,60 v-14 h60 v14', 'none', 'c4', ' stroke-width="4"') +
           R(20, 80, 300, 118, 'c4-soft', 'c4', 10) + R(30, 90, 280, 98, 'paper', 'none', 6) + T(170, 74, '모듈 상자', 'c s b', 'c4') +
@@ -835,7 +1029,7 @@
           '<b>우연</b>: 아무 관련 없는 잡동사니 서랍. 가장 나쁩니다.',
           '정리: 응집도 <b>기능 &gt; 순차 &gt; 교환 &gt; 절차 &gt; 시간 &gt; 논리 &gt; 우연</b>. 응집도는 높게, 결합도는 낮게.'
         ];
-        return make(stage, 520, 258, inner, S2);
+        return box ? make(stage, 340, '0 38 340 304', box, S2) : make(stage, 520, 258, inner, S2);
       }
       var NC = ['자료', '스탬프', '제어', '외부', '공통', '내용'];
       var cc2 = ['ok-soft', 'ok-soft', 'c4-soft', 'c4-soft', 'bad-soft', 'bad-soft'];
@@ -855,7 +1049,7 @@
         // 3 외부
         G('data-v="3"', R(200, 8, 80, 30, 'paper', 'ink', 8) + T(240, 28, '외부 변수', 'c s b') +
           A(120, 50, 198, 30, 'c4', ' stroke-dasharray="5 4"') + A(360, 50, 282, 30, 'c4', ' stroke-dasharray="5 4"') +
-          T(240, 112, '바깥에 선언된', 'c s', 'muted') + T(240, 128, '변수를 함께 참조', 'c s', 'muted')) +
+          (isPH() ? T(240, 110, '바깥에 선언된', 'c m', 'muted') + T(240, 132, '변수를 함께 참조', 'c m', 'muted') : T(240, 112, '바깥에 선언된', 'c s', 'muted') + T(240, 128, '변수를 함께 참조', 'c s', 'muted'))) +
         // 4 공통
         G('data-v="4"', R(188, 74, 104, 62, 'surface', 'ink', 6) + T(240, 98, '전역 변수', 'c b') + D('M202,114 q10,-8 20,0 t20,0 t20,0 t16,0', 'none', 'muted') +
           R(205, 168, 70, 32, 'paper', 'muted', 6) + T(240, 189, '모듈 C', 'c s b') +
@@ -866,7 +1060,7 @@
         R(30, 50, 120, 110, 'c2-soft', 'c2', 12) + T(90, 72, '모듈 A', 'c b') + R(52, 92, 22, 18, 'surface', 'c2', 3) + R(84, 116, 22, 18, 'surface', 'c2', 3) +
         G('data-v="6"', R(70, 160, 340, 34, 'surface', 'line', 12) + T(240, 182, '결합도는 낮게! (끈은 가늘게)', 'c b', 'ok')) +
         meter(NC, cc2, 214, 30, 70, 6) +
-        T(30, 252, '← 약함 (좋음)', 's', 'ok', ' text-anchor="start"') + T(446, 252, '강함 (나쁨) →', 'e s', 'bad') +
+        T(30, isPH() ? 253 : 252, '← 약함 (좋음)', isPH() ? 'm' : 's', 'ok', ' text-anchor="start"') + T(446, isPH() ? 253 : 252, '강함 (나쁨) →', isPH() ? 'e m' : 'e s', 'bad') +
         G('data-tr="' + NC.map(function (n, k) { return k + ':' + (30 + k * 70 + 33) + ',0'; }).join('|') + '|6:63,0"', D('M0,210 l-6,-9 h12 z', 'ink', 'none')));
       var S = [
         '두 상자(모듈)가 얼마나 단단히 묶였나 = <b>결합도</b>. <b>자료</b> 결합도: 값 하나만 실 한 가닥으로 건넵니다. 가장 좋습니다.',
@@ -877,7 +1071,7 @@
         '<b>내용</b>: A가 B 안으로 손을 넣어 <b>내부를 직접</b> 건드립니다. 가장 나쁩니다.',
         '정리: 결합도 <b>자료 &lt; 스탬프 &lt; 제어 &lt; 외부 &lt; 공통 &lt; 내용</b>. 왼쪽일수록 좋습니다. 결합도는 낮게, 응집도는 높게.'
       ];
-      return make(stage, 520, 258, inner2, S);
+      return make(stage, 520, isPH() ? 264 : 258, inner2, S);
     }
   });
 
@@ -889,6 +1083,7 @@
     modes: [['cls', '23개 나눠 담기'], ['sg', '싱글톤'], ['ad', '어댑터'], ['fc', '퍼사드'], ['ob', '옵저버'], ['dc', '데코레이터']],
     init: function (stage, mode) {
       begin();
+      var PH = isPH(), PF = PH ? 16.5 : false;
       if (mode === 'cls') {
         var GP = [['생성', 'c4', ['싱글톤', '빌더', '프로토타입', '추상 팩토리', '팩토리 메서드']],
           ['구조', 'c2', ['어댑터', '브리지', '컴포지트', '데코레이터', '퍼사드', '플라이웨이트', '프록시']],
@@ -907,6 +1102,19 @@
           var tx = nm.length > 1 ? T(34, 11, nm[0], 'c s') + T(34, 24, nm[1], 'c s') : T(34, 18, c[0], 'c s');
           return G('class="s1-card" data-tr="0:' + hx + ',' + hy + '|' + (c[1] + 1) + ':' + bx + ',' + by + '"', R(0, 0, 68, 28, 'surface', GP[c[1]][1], 5) + tx);
         }).join('');
+        if (PH) {
+          // 폰 배치(폭 360): 4열 카드, 상자도 4열 높이에 맞춤
+          var Y0 = [4, 104, 204], HH = [94, 94, 130];
+          inner = GP.map(function (g, gi) {
+            return G('data-c="s1-dim@0"', R(4, Y0[gi], 352, HH[gi], g[1] + '-soft', g[1], 10) + T(12, Y0[gi] + 17, g[0] + ' ' + g[2].length + '개', 'b', g[1], ' text-anchor="start"'));
+          }).join('') + all.map(function (c, k) {
+            var p = mix.indexOf(k), hx = 6 + (p % 4) * 88, hy = 24 + Math.floor(p / 4) * 42;
+            var bx = 10 + (c[2] % 4) * 86, by = Y0[c[1]] + 24 + Math.floor(c[2] / 4) * 34;
+            var nm = c[0].length > 5 ? c[0].split(' ') : [c[0]];
+            var tx = nm.length > 1 ? T(41, 13, nm[0], 'c', null, ' style="font-size:12.5px"') + T(41, 27, nm[1], 'c', null, ' style="font-size:12.5px"') : T(41, 20, c[0], 'c');
+            return G('class="s1-card" data-tr="0:' + hx + ',' + hy + '|' + (c[1] + 1) + ':' + bx + ',' + by + '"', R(0, 0, 82, 31, 'surface', GP[c[1]][1], 5) + tx);
+          }).join('');
+        }
         var S = [
           'GoF 23개 패턴이 섞여 있습니다. 무엇을 다루느냐로 세 상자에 나눠 담습니다.',
           '<b>생성</b> 5개: 객체를 <b>만드는</b> 방법. 싱글톤·빌더·프로토타입·추상 팩토리·팩토리 메서드.',
@@ -914,9 +1122,13 @@
           '<b>행위</b> 11개: 객체끼리 <b>책임을 나누고 소통</b>하는 방법. 옵저버·전략·템플릿 메서드·커맨드·반복자 등.',
           '정리: 생성 5 · 구조 7 · 행위 11 = 23. 헷갈리는 것: 프로토타입은 <b>생성</b>, 브리지·프록시는 <b>구조</b>, 반복자·중재자는 <b>행위</b>.'
         ];
-        return make(stage, 520, 258, inner, S);
+        return PH ? make(stage, 360, 338, inner, S) : make(stage, 520, 258, inner, S);
       }
-      var badge = function (s) { return R(424, 8, 88, 24, 'accent-soft', 'accent', 12) + T(468, 25, s, 'c s b', 'accent'); };
+      var badge = function (s, x) {
+        x = x || 456;
+        if (PH) return R(x - 56, 6, 112, 28, 'accent-soft', 'accent', 14) + T(x, 26, s, 'c m b', 'accent');
+        return R(424, 8, 88, 24, 'accent-soft', 'accent', 12) + T(468, 25, s, 'c s b', 'accent');
+      };
       var inner, S;
       if (mode === 'ad') {
         var plugG = R(-18, -20, 36, 40, 'c2-soft', 'c2', 6) + R(18, -11, 16, 5, 'ink', 'none', 1) + R(18, 6, 16, 5, 'ink', 'none', 1);
@@ -927,10 +1139,10 @@
           D('M100,210 Q150,224 170,150', 'none', 'ink', ' stroke-width="2.5"') +
           R(440, 50, 76, 170, 'line', 'muted', 6) + O(450, 135, 30, 'surface', 'ink') + O(450, 126, 4.5, 'ink', 'none') + O(450, 144, 4.5, 'ink', 'none') +
           T(478, 238, '우리 콘센트', 'c s', 'muted') +
-          G('data-tr="0:300,135|1:250,135|2:352,135"', plugG + T(0, 40, '해외 플러그', 'c s', 'muted')) +
+          G('data-tr="0:300,135|1:250,135|2:352,135"', plugG + T(0, PH ? 42 : 40, '해외 플러그', PH ? 'c m' : 'c s', 'muted')) +
           G('data-v="0"', G('class="s1-blink"', noMark(370, 102))) +
-          G('data-v="1-" data-tr="0:330,200|1:330,135|2:404,135"', adG + T(0, 36, '돼지코', 'c s b', 'ok')) +
-          G('data-v="3"', pill(150, 40, '어댑터 = 돼지코', 'ok') + T(150, 64, '플러그도 콘센트도 그대로', 'c s', 'muted'));
+          G('data-v="1-" data-tr="0:330,200|1:330,135|2:404,135"', adG + T(0, PH ? -28 : 36, '돼지코', PH ? 'c m b' : 'c s b', 'ok')) +
+          G('data-v="3"', pill(150, PH ? 38 : 40, '어댑터 = 돼지코', 'ok', PF) + T(150, PH ? 68 : 64, '플러그도 콘센트도 그대로', PH ? 'c m' : 'c s', 'muted'));
         S = [
           '해외 플러그(납작한 핀)를 우리 콘센트(동그란 구멍)에 꽂으려니 <b>모양이 안 맞습니다</b>.',
           '가운데에 <b>돼지코</b>를 끼웁니다. 한쪽은 납작 구멍, 다른 쪽은 동그란 핀입니다.',
@@ -940,7 +1152,7 @@
       } else if (mode === 'fc') {
         var dept = function (y, name, icon) { return R(396, y, 110, 48, 'surface', 'ink', 8) + icon + T(474, y + 29, name, 'c s b'); };
         inner = badge('구조 패턴') +
-          R(362, 40, 154, 190, 'none', 'muted', 12, ' stroke-dasharray="5 4"') + T(439, 56, '호텔 안 (복잡)', 'c s', 'muted') +
+          R(362, 40, 154, 190, 'none', 'muted', 12, ' stroke-dasharray="5 4"') + G('data-v="0-2"', T(439, 56, '호텔 안 (복잡)', PH ? 'c m' : 'c s', 'muted', PH ? ' dy="2"' : '')) +
           dept(66, '청소', D('M412,92 h22 l-3,18 h-16z', 'c2-soft', 'c2') + D('M414,92 q9,-10 18,0', 'none', 'c2')) +
           dept(122, '식당', O(424, 146, 10, 'paper', 'c4') + L(410, 136, 410, 156, 'c4')) +
           dept(178, '택시', R(408, 196, 34, 14, 'c4', 'none', 4) + O(416, 212, 4, 'ink', 'none') + O(434, 212, 4, 'ink', 'none')) +
@@ -950,7 +1162,7 @@
           G('data-v="1-" data-c="s1-dim@0"', P(250, 172, 'c3') + R(196, 172, 108, 40, 'c4-soft', 'c4', 6) + T(250, 197, '프런트', 'c b')) +
           G('data-v="1-"', LN('M76,190 L192,190', 'ink', '1-', true) + R(16, 92, 160, 50, 'surface', 'c2', 10) + T(96, 112, '청소랑 택시', 'c s') + T(96, 130, '부탁해요', 'c s')) +
           LN('M304,184 L392,92', 'c2', '2-', true) + LN('M304,190 L392,146', 'c2', '2-', true) + LN('M304,196 L392,202', 'c2', '2-', true) +
-          G('data-v="3"', pill(250, 152, 'Facade = 단순 창구', 'accent') + pill(439, 26, '서브시스템', 'c2'));
+          G('data-v="3"', (PH ? pill(268, 110, 'Facade = 단순 창구', 'accent', 16) : pill(250, 152, 'Facade = 단순 창구', 'accent')) + pill(439, 52, '서브시스템', 'c2', PF));
         S = [
           '손님이 청소·식당·택시 담당을 <b>하나하나 직접</b> 찾아다니면 복잡합니다.',
           '호텔 <b>프런트</b> 한 곳에만 말합니다.',
@@ -963,15 +1175,16 @@
             G('data-c="s1-blink@2"', G('data-v="2-"', D('M398,' + (y + 14) + ' q-7,0 -7,8 v6 h14 v-6 q0,-8 -7,-8z', 'c4', 'c4') + O(398, y + 31, 2, 'c4', 'none'))) +
             P(450, y + 52, c);
         };
-        inner = badge('행위 패턴') +
+        inner = badge('행위 패턴', 256) +
           R(26, 40, 150, 100, 'surface', 'ink', 10) + T(101, 60, '내 채널', 'c b') + P(101, 220, 'accent') + R(118, 168, 22, 14, 'ink', 'none', 3) + O(129, 175, 4, 'surface', 'none') +
           G('data-v="1-" class="s1-pop" data-c="s1-go@1"', R(46, 70, 110, 58, 'accent-soft', 'accent', 6) + D('M92,86 l18,13 l-18,13z', 'accent', 'none')) +
           G('data-v="1"', T(101, 156, '새 영상!', 'c b', 'accent')) +
           sub(24, 'c2') + sub(98, 'c3') + sub(172, 'c4') +
           LN('M376,50 L180,70', 'muted', '0', true) + LN('M376,124 L180,92', 'muted', '0', true) + LN('M376,198 L180,118', 'muted', '0', true) +
-          G('data-v="0"', T(280, 54, '구독', 'c s b', 'muted') + T(280, 104, '구독', 'c s b', 'muted') + T(280, 166, '구독', 'c s b', 'muted')) +
+          G('data-v="0"', PH ? T(280, 50, '구독', 'c m b', 'muted') + T(280, 98, '구독', 'c m b', 'muted') + T(280, 146, '구독', 'c m b', 'muted')
+            : T(280, 54, '구독', 'c s b', 'muted') + T(280, 104, '구독', 'c s b', 'muted') + T(280, 166, '구독', 'c s b', 'muted')) +
           LN('M180,70 L374,48', 'accent', '2-', true) + LN('M180,92 L374,124', 'accent', '2-', true) + LN('M180,118 L374,196', 'accent', '2-', true) +
-          G('data-v="3"', pill(101, 24, '관찰 대상', 'accent') + pill(450, 234, '옵저버(구독자)', 'c2'));
+          G('data-v="3"', pill(101, 24, '관찰 대상', 'accent', PF) + pill(PH ? 436 : 450, PH ? 240 : 234, '옵저버(구독자)', 'c2', PF));
         S = [
           '세 사람이 채널을 <b>구독</b>합니다. 채널의 알림 명단에 이름이 올라갑니다.',
           '채널에 <b>새 영상</b>이 올라옵니다 (상태 변화).',
@@ -1007,13 +1220,14 @@
       } else {
         var req = [[60, 76, 'c2'], [60, 146, 'c3'], [60, 216, 'c4']];
         inner = badge('생성 패턴') +
-          req.map(function (r, k) { return P(r[0], r[1], r[2]) + T(r[0] + 20, r[1] - 34, '대통령 만나요', 's', 'muted', ' text-anchor="start"'); }).join('') +
-          R(210, 76, 76, 110, 'paper', 'ink', 6) + O(274, 134, 3, 'ink', 'none') + R(214, 54, 68, 20, 'c4-soft', 'c4', 4) + T(248, 69, '대통령실', 'c s b') +
+          req.map(function (r, k) { return P(r[0], r[1], r[2]) + (PH ? T(24, r[1] - 52, '대통령 만나요', 'm', 'muted', ' text-anchor="start"') : T(r[0] + 20, r[1] - 34, '대통령 만나요', 's', 'muted', ' text-anchor="start"')); }).join('') +
+          R(210, 76, 76, 110, 'paper', 'ink', 6) + O(274, 134, 3, 'ink', 'none') +
+          (PH ? R(202, 46, 92, 28, 'c4-soft', 'c4', 4) + T(248, 66, '대통령실', 'c m b') : R(214, 54, 68, 20, 'c4-soft', 'c4', 4) + T(248, 69, '대통령실', 'c s b')) +
           LN('M84,56 L206,120', 'c2', '1-', true) + LN('M84,126 L206,130', 'c3', '2-', true) + LN('M84,196 L206,140', 'c4', '2-', true) +
           LN('M290,132 L380,150', 'accent', '1-', true) +
           G('data-v="1-" class="s1-pop" data-c="s1-go@1"', P(410, 196, 'accent') + D('M400,170 l20,20', 'none', 'c4', ' stroke-width="4"') + T(410, 216, '단 한 명', 'c s b', 'accent')) +
           G('data-v="2"', D('M488,196 h-24 v-28 q0,-10 12,-10 q12,0 12,10z M476,148 m-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0', 'none', 'muted', ' stroke-dasharray="3 3"') + noMark(492, 140) + T(480, 216, '또 만들기 X', 'c s', 'bad')) +
-          G('data-v="3"', pill(410, 98, '인스턴스 하나', 'accent'));
+          G('data-v="3"', pill(410, 98, '인스턴스 하나', 'accent', PF));
         S = [
           '여러 부서가 각자 "대통령을 만나게 해 주세요" 합니다. 나라에 대통령은 몇 명이어야 할까요?',
           '첫 요청: 아직 없으니 <b>딱 한 명</b>을 만듭니다 (생성).',
@@ -1021,7 +1235,7 @@
           '정리: 인스턴스를 하나만 만들어 모두가 함께 쓰는 것 = <b>Singleton</b> (생성 패턴).'
         ];
       }
-      return make(stage, 520, 246, inner, S);
+      return make(stage, 520, PH ? 254 : 246, inner, S);
     }
   });
 
@@ -1033,7 +1247,7 @@
     modes: [['p2p', 'Point-to-Point'], ['hub', 'Hub & Spoke'], ['bus', 'Message Bus'], ['hyb', 'Hybrid']],
     init: function (stage, mode) {
       begin();
-      var names = ['인사', '회계', '영업', '물류', '고객', mode === 'hyb' ? '재고' : '새 앱'], hot = mode !== 'hyb';
+      var names = ['인사', '회계', '영업', '물류', '고객', mode === 'hyb' ? '재고' : '새 앱'], hot = mode !== 'hyb', PH = isPH();
       var pos;
       if (mode === 'bus') pos = [[100, 42], [260, 42], [420, 42], [100, 206], [260, 206], [420, 206]];
       else if (mode === 'hyb') pos = [[60, 42], [200, 42], [130, 206], [320, 42], [460, 42], [390, 206]];
@@ -1043,7 +1257,7 @@
         return G('data-v="' + v + '" class="s1-pop" data-c="s1-go@' + v.split('-')[0] + '"',
           R(p[0] - 36, p[1] - 17, 72, 34, k === 5 && hot ? 'accent-soft' : 'surface', k === 5 && hot ? 'accent' : 'ink', 8) +
           R(p[0] - 28, p[1] - 9, 14, 18, 'c2-soft', 'c2', 2) + L(p[0] - 25, p[1] - 3, p[0] - 17, p[1] - 3, 'c2', ' stroke-width="1.5"') + L(p[0] - 25, p[1] + 3, p[0] - 17, p[1] + 3, 'c2', ' stroke-width="1.5"') +
-          T(p[0] + 8, p[1] + 5, names[k], 'c s b'));
+          T(p[0] + 8, p[1] + (PH ? 6 : 5), names[k], PH ? 'c m b' : 'c s b'));
       }
       function seg(a, b, col, v, ex, dc) { return LN('M' + a[0] + ',' + a[1] + ' L' + b[0] + ',' + b[1], col, v, false, ex, dc); }
       var lines = '', hubs = '', apps = '', S, newV = mode === 'hyb' ? '0-' : '2-';
@@ -1057,7 +1271,7 @@
         var H = [260, 124];
         for (var k = 0; k < 6; k++) lines += seg(pos[k], H, k === 5 ? 'accent' : 'c2', k === 5 ? '2-' : '1-', '', 's1-cut@3');
         hubs = G('data-v="1-" data-c="s1-broke@3"', O(260, 124, 28, 'c2-soft', 'c2', ' stroke-width="3"') + T(260, 129, '허브', 'c b')) +
-          G('data-v="3"', D('M248,96 l10,14 l-8,4 l12,16', 'none', 'bad', ' stroke-width="3"') + pill(260, 170, '허브 장애 = 전체 영향', 'bad'));
+          G('data-v="3"', D('M248,96 l10,14 l-8,4 l12,16', 'none', 'bad', ' stroke-width="3"') + pill(260, PH ? 172 : 170, '허브 장애 = 전체 영향', 'bad', PH ? 16.5 : false));
         S = ['회사 안 프로그램 다섯 개를 이어 봅시다.',
           '<b>Hub &amp; Spoke</b>: 가운데 <b>허브</b> 하나에 모두 연결합니다. 자전거 바퀴살 모양입니다.',
           '새 프로그램은 허브에 선 하나만 이으면 됩니다.',
@@ -1073,8 +1287,8 @@
       } else {
         var hA = [130, 124], hB = [390, 124];
         hubs = G('data-v="2-"', R(40, 112, 440, 24, 'c2-soft', 'c2', 12) + T(260, 129, '버스', 'c s b', 'c2')) +
-          G('data-v="1-"', O(hA[0], hA[1], 22, 'c4-soft', 'c4', ' stroke-width="3"') + T(hA[0], hA[1] + 5, '허브', 'c s b') +
-            O(hB[0], hB[1], 22, 'c4-soft', 'c4', ' stroke-width="3"') + T(hB[0], hB[1] + 5, '허브', 'c s b')) +
+          G('data-v="1-"', O(hA[0], hA[1], 22, 'c4-soft', 'c4', ' stroke-width="3"') + T(hA[0], hA[1] + (PH ? 6 : 5), '허브', PH ? 'c m b' : 'c s b') +
+            O(hB[0], hB[1], 22, 'c4-soft', 'c4', ' stroke-width="3"') + T(hB[0], hB[1] + (PH ? 6 : 5), '허브', PH ? 'c m b' : 'c s b')) +
           G('data-v="0-"', T(130, 240, '그룹 1', 'c s', 'muted') + T(390, 240, '그룹 2', 'c s', 'muted'));
         for (var h = 0; h < 6; h++) lines += seg(pos[h], h < 3 ? hA : hB, 'c4', '1-');
         S = ['프로그램 여섯 개가 두 그룹으로 나뉘어 있습니다.',
@@ -1094,7 +1308,7 @@
     title: '번호 옮겨 적기로 보는 코드 오류', speed: 2100,
     init: function (stage) {
       begin();
-      var dx = [355, 385, 415, 445];
+      var dx = [355, 385, 415, 445], PH = isPH();
       var digits = ['1', '2', '3', '4'].map(function (d, k) {
         var ex = '';
         if (k === 3) ex = ' data-tx="0:4|1:7|2:4" data-v="0-2,4-" data-c="s1-err@1-2;s1-swL@2"';
@@ -1102,9 +1316,10 @@
         return T(dx[k], 92, d, 'c xxl b', null, ex);
       }).join('');
       var note = function (v, a, b) {
-        return G('data-v="' + v + '" class="s1-pop" data-c="s1-go@' + v + '"', R(30, 160, 460, 64, 'surface', 'line', 12) + T(260, 186, a, 'c b') + T(260, 210, b, 'c', 'muted'));
+        return G('data-v="' + v + '" class="s1-pop" data-c="s1-go@' + v + '"', R(30, 160, 460, 64, 'surface', 'line', 12) + T(260, PH ? 187 : 186, a, PH ? 'c m b' : 'c b') + T(260, PH ? 213 : 210, b, PH ? 'c m' : 'c', 'muted'));
       };
       var card = function (x, icon, code, name, desc) {
+        if (PH) return R(x, 140, 150, 110, 'surface', 'line', 10) + icon + T(x + 75, 201, code, 'c m2 b', 'accent') + T(x + 75, 222, name, 'c m b') + T(x + 75, 242, desc, 'c m', 'muted');
         return R(x, 140, 150, 104, 'surface', 'line', 10) + icon + T(x + 75, 196, code, 'c l b', 'accent') + T(x + 75, 216, name, 'c s b') + T(x + 75, 234, desc, 'c s', 'muted');
       };
       var inner =
@@ -1123,9 +1338,12 @@
           card(18, R(70, 147, 46, 28, 'c2-soft', 'ink', 4) + L(84, 180, 102, 180, 'ink', ' stroke-width="3"'), 'TV-40', '연상 코드', '이름을 떠올림') +
           card(185, D('M230,166 h56 l10,-6 v6 l-6,6 h-60z', 'c2-soft', 'ink') + D('M256,166 l-8,-12 h8 l12,12', 'c2-soft', 'ink'), 'KE-711', '합성 코드', '2개 이상 조합') +
           card(352, R(392, 150, 12, 32, 'bad-soft', 'bad', 2) + R(406, 154, 12, 28, 'c2-soft', 'c2', 2) + R(420, 150, 12, 32, 'ok-soft', 'ok', 2) + R(434, 156, 12, 26, 'c4-soft', 'c4', 2) + L(386, 182, 452, 182, 'ink'), '000~900', '10진 코드', '도서 분류')) +
+        (PH ? G('data-v="5" class="s1-pop" data-c="s1-go@5"', R(22, 150, 476, 102, 'surface', 'line', 12) + T(260, 175, '전위 = 자리 바뀜 (1234→1243) · 필사 = 옮겨 적기 실수', 'c m b') +
+          T(260, 200, '공통 모듈 재사용 범위', 'c m', 'muted') +
+          ['함수 · 객체', '컴포넌트', '애플리케이션'].map(function (s, j) { return G('class="s1-chip s1-done"', R(42 + j * 148, 213, 140, 30, 'surface', 'line', 15) + T(112 + j * 148, 234, s, 'c m')); }).join('')) :
         G('data-v="5" class="s1-pop" data-c="s1-go@5"', R(30, 154, 460, 82, 'surface', 'line', 12) + T(260, 178, '전위 = 자리 바뀜 (1234→1243) · 필사 = 옮겨 적기 실수', 'c s b') +
           T(260, 202, '공통 모듈 재사용 범위', 'c s', 'muted') +
-          ['함수 · 객체', '컴포넌트', '애플리케이션'].map(function (s, j) { return chip(150 + j * 110, 222, s, 's1-done', 96); }).join(''));
+          ['함수 · 객체', '컴포넌트', '애플리케이션'].map(function (s, j) { return chip(150 + j * 110, 222, s, 's1-done', 96); }).join('')));
       var S = [
         '주문 번호를 종이에서 컴퓨터로 옮겨 적습니다. 코드는 물건을 <b>식별·분류·배열</b>하는 이름표입니다.',
         '<b>필사 오류</b>: 옮겨 적다가 한 자리를 잘못 씁니다 (4 → 7).',
@@ -1134,7 +1352,7 @@
         '코드 종류 예: <b>연상</b> TV-40, <b>합성</b> KE-711(항공편), <b>10진</b> 도서 분류.',
         '정리: 전위 = 자리 바뀜, 필사 = 옮겨 적기 실수. 공통 모듈은 <b>함수·객체 → 컴포넌트 → 애플리케이션</b> 범위로 재사용합니다.'
       ];
-      return make(stage, 520, 250, inner, S);
+      return make(stage, 520, PH ? 256 : 250, inner, S);
     }
   });
 })();

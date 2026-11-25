@@ -8,7 +8,9 @@
     '.s5-hl{transition:fill .4s ease,stroke .4s ease,opacity .4s ease}' +
     '.s5-blink{animation:s5blink 1s ease-in-out infinite}' +
     '@keyframes s5blink{50%{opacity:.35}}' +
-    '.s5 text{font-size:13px;fill:var(--ink)}.s5 .mut{fill:var(--muted);font-size:11.5px}';
+    '.s5 text{font-size:13px;fill:var(--ink)}.s5 .mut{fill:var(--muted);font-size:11.5px}' +
+    // 폰(520 폭 → 약 378px, 배율 0.73): ph 를 단 그림은 모든 글자 17 단위 = 12.4px
+    '.s5.ph text,.s5.ph .mut{font-size:17px}';
   document.head.appendChild(css);
 
   function person(x, y, c, s) {
@@ -17,6 +19,8 @@
       '<circle cx="0" cy="-11" r="6.5" fill="' + c + '"/>' +
       '<rect x="-8" y="-3" width="16" height="20" rx="7" fill="' + c + '"/></g>';
   }
+  // 폰 폭이면 true (장면은 카드를 열 때마다 init 이 다시 불리므로 그때 정해짐)
+  function isPH() { return !!(window.matchMedia && matchMedia('(max-width:600px)').matches); }
   function reg(title, def) {
     window.AnimExtra = window.AnimExtra || [];
     window.AnimExtra.push([title, def]);
@@ -26,34 +30,37 @@
   reg('비용 산정 기법', {
     title: 'LOC로 노력·기간 계산하기', speed: 1800,
     init: function (stage) {
-      var ppl = '';
-      for (var p = 0; p < 10; p++) ppl += person(44 + p * 44, 150, 'var(--c2)');
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+      // 폰: 글자 17 단위(ph), 세 칸 상자를 높이고 사람 줄을 좁혀 「25 개월」 상자와 안 겹치게
+      var PH = isPH(), ppl = '';
+      for (var p = 0; p < 10; p++) ppl += person(PH ? 30 + p * 29 : 44 + p * 44, 150, 'var(--c2)');
+      var by = PH ? 6 : 14, bh = PH ? 70 : 52, cy = PH ? 2 : 10, ch = PH ? 78 : 60, L = PH ? [26, 49, 70] : [31, 47, 62], LC = PH ? [22, 47, 70] : [28, 46, 63];
+      var dy = PH ? 8 : 0;
+      stage.innerHTML = '<svg viewBox="0 0 520 ' + (PH ? 248 : 240) + '" class="svg s5' + (PH ? ' ph' : '') + '">' +
         // 가중 추정 (PERT식 LOC)
         '<g class="s5-g" id="s5c-w">' +
-        '<rect x="14" y="14" width="82" height="52" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-        '<text x="55" y="31" text-anchor="middle" class="mut">낙관</text><text x="55" y="47" text-anchor="middle">38,000</text><text x="55" y="62" text-anchor="middle">×1</text>' +
-        '<rect x="104" y="10" width="90" height="60" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
-        '<text x="149" y="28" text-anchor="middle" class="mut">기대</text><text x="149" y="46" text-anchor="middle" font-weight="700">49,000</text><text x="149" y="63" text-anchor="middle" font-weight="700">×4</text>' +
-        '<rect x="202" y="14" width="82" height="52" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-        '<text x="243" y="31" text-anchor="middle" class="mut">비관</text><text x="243" y="47" text-anchor="middle">66,000</text><text x="243" y="62" text-anchor="middle">×1</text>' +
+        '<rect x="14" y="' + by + '" width="82" height="' + bh + '" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
+        '<text x="55" y="' + L[0] + '" text-anchor="middle" class="mut">낙관</text><text x="55" y="' + L[1] + '" text-anchor="middle">38,000</text><text x="55" y="' + L[2] + '" text-anchor="middle">×1</text>' +
+        '<rect x="104" y="' + cy + '" width="90" height="' + ch + '" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
+        '<text x="149" y="' + LC[0] + '" text-anchor="middle" class="mut">기대</text><text x="149" y="' + LC[1] + '" text-anchor="middle" font-weight="700">49,000</text><text x="149" y="' + LC[2] + '" text-anchor="middle" font-weight="700">×4</text>' +
+        '<rect x="202" y="' + by + '" width="82" height="' + bh + '" rx="5" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
+        '<text x="243" y="' + L[0] + '" text-anchor="middle" class="mut">비관</text><text x="243" y="' + L[1] + '" text-anchor="middle">66,000</text><text x="243" y="' + L[2] + '" text-anchor="middle">×1</text>' +
         '<text x="292" y="45" font-weight="700">÷6</text>' +
         '<path d="M322 40 h26" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a1)"/>' +
-        '<rect x="356" y="18" width="150" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
-        '<text x="431" y="36" text-anchor="middle" class="mut">예측 LOC</text><text x="431" y="54" text-anchor="middle" font-weight="700">50,000줄</text></g>' +
+        '<rect x="356" y="' + (PH ? 10 : 18) + '" width="150" height="' + (PH ? 60 : 44) + '" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
+        '<text x="431" y="' + (PH ? 34 : 36) + '" text-anchor="middle" class="mut">예측 LOC</text><text x="431" y="' + (PH ? 59 : 54) + '" text-anchor="middle" font-weight="700">50,000줄</text></g>' +
         // 노력 계산
-        '<g class="s5-g s5-off" id="s5c-e"><rect x="40" y="86" width="150" height="34" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
-        '<text x="115" y="108" text-anchor="middle">50,000줄 ÷ 200</text>' +
-        '<text x="206" y="108">=</text></g>' +
-        '<g class="s5-g s5-off" id="s5c-r"><rect x="228" y="86" width="120" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
-        '<text x="288" y="108" text-anchor="middle" font-weight="700">250 인월</text>' +
-        '<text x="360" y="108" class="mut">= 노력</text></g>' +
+        '<g class="s5-g s5-off" id="s5c-e"><rect x="' + (PH ? 30 : 40) + '" y="' + (86 + dy) + '" width="' + (PH ? 160 : 150) + '" height="34" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
+        '<text x="' + (PH ? 110 : 115) + '" y="' + (108 + dy) + '" text-anchor="middle">50,000줄 ÷ 200</text>' +
+        '<text x="206" y="' + (108 + dy) + '">=</text></g>' +
+        '<g class="s5-g s5-off" id="s5c-r"><rect x="228" y="' + (86 + dy) + '" width="120" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>' +
+        '<text x="288" y="' + (108 + dy) + '" text-anchor="middle" font-weight="700">250 인월</text>' +
+        '<text x="360" y="' + (108 + dy) + '" class="mut">= 노력</text></g>' +
         // 기간: 10명 → 25개월
-        '<g class="s5-g s5-off" id="s5c-d">' + ppl +
-        '<text x="40" y="196" class="mut">개발자 10명</text>' +
-        '<rect x="330" y="150" width="150" height="40" rx="8" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5"/>' +
-        '<text x="405" y="175" text-anchor="middle" font-weight="700">25 개월</text>' +
-        '<text x="340" y="212" class="mut">250 ÷ 10 = 기간</text></g>' +
+        '<g class="s5-g s5-off" id="s5c-d"><g transform="translate(0,' + dy + ')">' + ppl + '</g>' +
+        '<text x="' + (PH ? 30 : 40) + '" y="' + (196 + dy) + '" class="mut">개발자 10명</text>' +
+        '<rect x="330" y="' + (150 + dy) + '" width="150" height="40" rx="8" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5"/>' +
+        '<text x="405" y="' + (175 + dy) + '" text-anchor="middle" font-weight="700">25 개월</text>' +
+        '<text x="' + (PH ? 330 : 340) + '" y="' + (212 + dy + (PH ? 4 : 0)) + '" class="mut">250 ÷ 10 = 기간</text></g>' +
         '<defs><marker id="s5a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--line)"/></marker></defs></svg>';
       var W = stage.querySelector('#s5c-w'), E = stage.querySelector('#s5c-e'), Rr = stage.querySelector('#s5c-r'), Dd = stage.querySelector('#s5c-d');
       var S = [
@@ -76,19 +83,22 @@
     title: 'COCOMO 건물 · 도구 짝 맞추기', speed: 1900,
     modes: [['coco', 'COCOMO 유형'], ['tool', '모델 ↔ 도구']],
     init: function (stage, m) {
+      var PH = isPH();
       if (m === 'tool') {
-        stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+        // 폰: 글자 17 단위(ph), 상자를 높여 두 줄(이름·설명)이 안 붙게
+        var rh = PH ? 50 : 40, rs = PH ? 62 : 56;
+        stage.innerHTML = '<svg viewBox="0 0 520 ' + (PH ? 250 : 240) + '" class="svg s5' + (PH ? ' ph' : '') + '">' +
           '<text x="20" y="28" font-weight="700">모델</text><text x="300" y="28" font-weight="700">자동화 도구</text>' +
           [['COCOMO', 'LOC 기반', ''],
            ['Putnam', 'Rayleigh 곡선', 'SLIM'],
            ['FP', '기능×가중치', 'ESTIMACS']].map(function (r, k) {
-            var y = 50 + k * 56;
+            var y = (PH ? 44 : 50) + k * rs;
             return '<g class="s5-hl" id="s5m-' + k + '">' +
-              '<rect x="20" y="' + y + '" width="180" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-              '<text x="34" y="' + (y + 20) + '" font-weight="700">' + r[0] + '</text><text x="34" y="' + (y + 35) + '" class="mut">' + r[1] + '</text>' +
-              (r[2] ? '<path class="s5-f s5-off" id="s5l-' + k + '" d="M202 ' + (y + 20) + ' h96" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#s5a2)"/>' +
-                '<rect x="300" y="' + y + '" width="160" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>' +
-                '<text x="380" y="' + (y + 25) + '" text-anchor="middle" font-weight="700">' + r[2] + '</text>' : '') + '</g>';
+              '<rect x="20" y="' + y + '" width="180" height="' + rh + '" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
+              '<text x="34" y="' + (y + (PH ? 21 : 20)) + '" font-weight="700">' + r[0] + '</text><text x="34" y="' + (y + (PH ? 43 : 35)) + '" class="mut">' + r[1] + '</text>' +
+              (r[2] ? '<path class="s5-f s5-off" id="s5l-' + k + '" d="M202 ' + (y + rh / 2) + ' h96" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#s5a2)"/>' +
+                '<rect x="300" y="' + y + '" width="160" height="' + rh + '" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>' +
+                '<text x="380" y="' + (y + (PH ? 31 : 25)) + '" text-anchor="middle" font-weight="700">' + r[2] + '</text>' : '') + '</g>';
           }).join('') +
           '<defs><marker id="s5a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--ok)"/></marker></defs></svg>';
         var S = [
@@ -139,22 +149,24 @@
     title: '간트 차트와 PERT 추정', speed: 1800,
     init: function (stage) {
       // 1주 = 28px. 설계 0~3주, 개발 3~8주(설계 끝에서 시작), 테스트 6.5~10주(개발과 일부 겹침)
+      // 폰: 글자 17 단위(ph), 주 눈금 숫자를 제목에서 조금 내림
+      var PH = isPH(), AY = PH ? 41 : 38;
       var X0 = 84, U = 28, tasks = [['설계', 0, 3, 'var(--c2)'], ['개발', 3, 8, 'var(--accent)'], ['테스트', 6.5, 10, 'var(--c4)']];
       var ax = '';
       for (var wk = 0; wk <= 14; wk += 2) ax += '<line x1="' + (X0 + wk * U) + '" y1="40" x2="' + (X0 + wk * U) + '" y2="150" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>' +
-        '<text x="' + (X0 + wk * U) + '" y="38" text-anchor="middle" class="mut">' + wk + '주</text>';
+        '<text x="' + (X0 + wk * U) + '" y="' + AY + '" text-anchor="middle" class="mut">' + wk + '주</text>';
       var rows = tasks.map(function (t, k) {
         var y = 50 + k * 34, x = X0 + t[1] * U;
         return '<text x="16" y="' + (y + 16) + '" font-weight="700">' + t[0] + '</text>' +
           '<rect x="' + x + '" y="' + y + '" width="' + ((t[2] - t[1]) * U) + '" height="22" rx="4" class="s5-box" id="s5g-' + k + '" fill="' + t[3] + '" style="transform:scaleX(0);transform-origin:' + x + 'px ' + y + 'px"/>';
       }).join('');
-      stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg s5">' +
-        '<text x="16" y="20" font-weight="700">간트 차트 (시간 →)</text>' + ax + rows +
+      stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg s5' + (PH ? ' ph' : '') + '">' +
+        '<text x="16" y="' + (PH ? 18 : 20) + '" font-weight="700">간트 차트 (시간 →)</text>' + ax + rows +
         // 설계 끝 → 개발 시작 (막대만 보면 이어진 것처럼 보일 뿐)
         '<g class="s5-f s5-off" id="s5gl"><line x1="' + (X0 + 3 * U) + '" y1="72" x2="' + (X0 + 3 * U) + '" y2="84" stroke="var(--ink)" stroke-width="2"/></g>' +
         // 관계 표현 약함: 테스트가 개발의 무엇을 기다리나?
         '<g class="s5-f s5-off" id="s5gq"><rect x="' + (X0 + 6.5 * U) + '' + '" y="82" width="' + (1.5 * U) + '" height="58" rx="3" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="5 3"/>' +
-        '<text x="' + (X0 + 10.3 * U) + '" y="100" style="fill:var(--bad)" font-weight="700">겹침: 무엇을</text><text x="' + (X0 + 10.3 * U) + '" y="118" style="fill:var(--bad)" font-weight="700">기다리나?</text></g>' +
+        '<text x="' + (X0 + 10.3 * U) + '" y="' + (PH ? 98 : 100) + '" style="fill:var(--bad)" font-weight="700">겹침: 무엇을</text><text x="' + (X0 + 10.3 * U) + '" y="' + (PH ? 120 : 118) + '" style="fill:var(--bad)" font-weight="700">기다리나?</text></g>' +
         // PERT 영역
         '<g class="s5-f s5-off" id="s5pert"><rect x="16" y="162" width="488" height="80" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>' +
         '<text x="30" y="184" font-weight="700">PERT 예상 시간 = (낙관 + 4×중간 + 비관) / 6</text>' +
@@ -272,21 +284,23 @@
   reg('정보보안 3요소', {
     title: '금고 · 봉인 · 편의점', speed: 1800,
     init: function (stage) {
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+      // 폰: 글자 17 단위(ph), 이름과 설명 줄 사이를 넓힘
+      var PH = isPH(), Y2 = PH ? 224 : 218;
+      stage.innerHTML = '<svg viewBox="0 0 520 ' + (PH ? 236 : 240) + '" class="svg s5' + (PH ? ' ph' : '') + '">' +
         // 금고 (기밀성)
         '<g class="s5-hl" id="s5v-0"><rect x="34" y="70" width="110" height="110" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2.5"/>' +
         '<circle cx="110" cy="125" r="18" fill="none" stroke="var(--c2)" stroke-width="3"/><rect x="107" y="125" width="6" height="22" fill="var(--c2)"/>' +
-        '<text x="89" y="202" text-anchor="middle" font-weight="700">기밀성</text><text x="89" y="218" text-anchor="middle" class="mut">인가자만 접근</text></g>' +
+        '<text x="89" y="202" text-anchor="middle" font-weight="700">기밀성</text><text x="89" y="' + Y2 + '" text-anchor="middle" class="mut">인가자만 접근</text></g>' +
         // 봉인 스티커 (무결성)
         '<g class="s5-hl" id="s5v-1"><rect x="200" y="78" width="110" height="94" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
         '<rect x="236" y="60" width="38" height="60" rx="4" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5" transform="rotate(8 255 90)"/>' +
         '<path d="M242 92 l8 8 l14 -16" fill="none" stroke="var(--c4)" stroke-width="3" transform="rotate(8 255 90)"/>' +
-        '<text x="255" y="202" text-anchor="middle" font-weight="700">무결성</text><text x="255" y="218" text-anchor="middle" class="mut">안 바뀜</text></g>' +
+        '<text x="255" y="202" text-anchor="middle" font-weight="700">무결성</text><text x="255" y="' + Y2 + '" text-anchor="middle" class="mut">안 바뀜</text></g>' +
         // 24시 편의점 (가용성)
         '<g class="s5-hl" id="s5v-2"><rect x="366" y="80" width="120" height="92" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
         '<rect x="366" y="80" width="120" height="22" fill="var(--ok)"/><text x="426" y="96" text-anchor="middle" fill="var(--on-c)" font-weight="700" font-size="12">24h OPEN</text>' +
         '<rect x="416" y="130" width="22" height="42" fill="var(--ok)"/>' +
-        '<text x="426" y="202" text-anchor="middle" font-weight="700">가용성</text><text x="426" y="218" text-anchor="middle" class="mut">언제든 사용</text></g>' +
+        '<text x="426" y="202" text-anchor="middle" font-weight="700">가용성</text><text x="426" y="' + Y2 + '" text-anchor="middle" class="mut">언제든 사용</text></g>' +
         '<text x="20" y="28" class="mut">정보보안 3요소 (CIA)</text></svg>';
       var V = [0, 1, 2].map(function (k) { return stage.querySelector('#s5v-' + k); });
       var S = [
@@ -307,7 +321,9 @@
   reg('암호화 알고리즘', {
     title: '해시 믹서기와 솔트', speed: 1800,
     init: function (stage) {
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+      // 폰: 글자 17 단위(ph). 솔트 상자를 넓히고 「복원 불가」를 믹서기 받침 밖(오른쪽 아래)으로
+      var PH = isPH();
+      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5' + (PH ? ' ph' : '') + '">' +
         // 믹서기
         '<rect x="200" y="70" width="120" height="90" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>' +
         '<rect x="196" y="160" width="128" height="26" rx="4" fill="var(--muted)"/>' +
@@ -317,14 +333,14 @@
         '<g class="s5-f" id="s5in"><circle cx="110" cy="100" r="18" class="s5-hl" id="s5fruit" fill="var(--c3)"/><text x="110" y="135" text-anchor="middle" class="mut">비밀번호</text></g>' +
         '<path class="s5-f s5-off" id="s5arin" d="M150 100 h40" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a3)"/>' +
         // 솔트
-        '<g class="s5-f s5-off" id="s5salt"><rect x="92" y="150" width="46" height="26" rx="4" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/><text x="115" y="168" text-anchor="middle" font-size="11">솔트+</text></g>' +
+        '<g class="s5-f s5-off" id="s5salt"><rect x="' + (PH ? 82 : 92) + '" y="150" width="' + (PH ? 66 : 46) + '" height="' + (PH ? 28 : 26) + '" rx="4" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/><text x="115" y="' + (PH ? 170 : 168) + '" text-anchor="middle" font-size="11">솔트+</text></g>' +
         // 출력 해시
         '<g class="s5-f s5-off" id="s5out"><path d="M330 115 h40" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a3)"/>' +
         '<rect x="378" y="96" width="124" height="38" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
         '<text id="s5hash" x="440" y="120" text-anchor="middle" font-weight="700" font-family="monospace" font-size="13">a1f9…</text></g>' +
         // 역방향 금지
         '<g class="s5-f s5-off" id="s5noback"><path d="M370 150 h-40" stroke="var(--bad)" stroke-width="2.5" marker-end="url(#s5a4)"/>' +
-        '<line x1="340" y1="138" x2="360" y2="162" stroke="var(--bad)" stroke-width="3"/><text x="300" y="166" class="mut" fill="var(--bad)">복원 불가</text></g>' +
+        '<line x1="340" y1="138" x2="360" y2="162" stroke="var(--bad)" stroke-width="3"/><text x="' + (PH ? 336 : 300) + '" y="' + (PH ? 184 : 166) + '" class="mut" fill="var(--bad)">복원 불가</text></g>' +
         '<g class="s5-f s5-off" id="s5two"><rect x="10" y="44" width="500" height="150" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
         [['김', 'x7'], ['이', 'k2']].map(function (u, k) {
           var y = 92 + k * 62;
@@ -468,6 +484,7 @@
     title: '대표 공격 5가지', speed: 1900,
     modes: [['sniff', '스니핑'], ['spoof', '스푸핑'], ['sql', 'SQL 삽입'], ['xss', 'XSS'], ['buf', '버퍼 오버플로']],
     init: function (stage, m) {
+      var PH = isPH(); // 폰: 「10.0.0.5」 만 17 단위로 (나머지는 원래 12px 이상)
       var pic = {
         sniff: person(70, 100, 'var(--c2)', 1.2) + '<text x="70" y="140" text-anchor="middle" font-weight="700">A</text>' + person(450, 100, 'var(--c2)', 1.2) + '<text x="450" y="140" text-anchor="middle" font-weight="700">B</text>' +
           '<path d="M100 100 h320" stroke="var(--line)" stroke-width="3"/>' + '<path d="M260 100 v58" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/>' +
@@ -476,7 +493,7 @@
           '<g class="s5-g s5-off" id="s5cp"><rect x="290" y="166" width="64" height="28" rx="4" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 3"/><text x="322" y="185" text-anchor="middle" font-weight="700" font-size="12">복사본</text></g>',
         spoof: '<rect x="380" y="70" width="110" height="110" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/><text x="435" y="100" text-anchor="middle" font-weight="700">서버</text>' +
           '<text x="435" y="124" text-anchor="middle" class="mut">"10.0.0.5만</text><text x="435" y="142" text-anchor="middle" class="mut">믿음"</text>' +
-          person(70, 80, 'var(--c2)', 1.1) + '<text x="70" y="116" text-anchor="middle" font-weight="700">A</text><text x="70" y="132" text-anchor="middle" class="mut">10.0.0.5</text>' +
+          person(70, 80, 'var(--c2)', 1.1) + '<text x="70" y="116" text-anchor="middle" font-weight="700">A</text><text x="70" y="' + (PH ? 135 : 132) + '" text-anchor="middle" class="mut"' + (PH ? ' style="font-size:17px"' : '') + '>10.0.0.5</text>' +
           person(70, 190, 'var(--bad)', 1.1) + '<text x="70" y="228" text-anchor="middle" class="mut">공격자 10.0.0.66</text>' +
           '<g class="s5-f s5-off" id="s5mask"><rect x="52" y="172" width="36" height="12" rx="6" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/></g>' +
           '<g class="s5-g s5-off" id="s5fk"><rect x="110" y="176" width="130" height="28" rx="4" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/><text x="175" y="195" text-anchor="middle" font-weight="700" font-size="12">보낸 이: 10.0.0.5</text></g>' +
@@ -538,8 +555,10 @@
     title: '악성코드 3종 · 피싱 vs 파밍', speed: 1900,
     modes: [['mal', '웜·바이러스·트로이'], ['soc', '피싱 vs 파밍']],
     init: function (stage, m) {
+      // 폰: 글자 17 단위(ph), 이름 아래 설명 줄을 조금 내림
+      var PH = isPH(), D2 = PH ? 4 : 0;
       if (m === 'soc') {
-        stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+        stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5' + (PH ? ' ph' : '') + '">' +
           person(70, 120, 'var(--c2)') + '<text x="70" y="170" text-anchor="middle" class="mut">사용자</text>' +
           // 진짜 집 / 가짜 집
           '<rect class="s5-hl" id="s5real" x="360" y="70" width="110" height="90" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
@@ -567,22 +586,22 @@
         } };
       }
       // 악성코드 3종
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5' + (PH ? ' ph' : '') + '">' +
         // 웜: 복제 전파
         '<g class="s5-hl" id="s5t-0">' +
         '<circle cx="70" cy="90" r="12" fill="var(--bad)"/>' +
         '<circle class="s5-f s5-off" id="s5w1" cx="110" cy="70" r="12" fill="var(--bad)"/>' +
         '<circle class="s5-f s5-off" id="s5w2" cx="110" cy="112" r="12" fill="var(--bad)"/>' +
-        '<text x="90" y="150" text-anchor="middle" font-weight="700">웜</text><text x="90" y="166" text-anchor="middle" class="mut">스스로 복제</text></g>' +
+        '<text x="90" y="150" text-anchor="middle" font-weight="700">웜</text><text x="90" y="' + (166 + D2) + '" text-anchor="middle" class="mut">스스로 복제</text></g>' +
         // 바이러스: 파일 기생
         '<g class="s5-hl" id="s5t-1"><rect x="220" y="64" width="60" height="76" rx="4" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>' +
         '<path d="M268 64 v16 h12" fill="none" stroke="var(--line)" stroke-width="2.5"/>' +
         '<circle cx="250" cy="104" r="9" fill="var(--bad)"/>' +
-        '<text x="250" y="156" text-anchor="middle" font-weight="700">바이러스</text><text x="250" y="172" text-anchor="middle" class="mut">파일에 기생</text></g>' +
+        '<text x="250" y="156" text-anchor="middle" font-weight="700">바이러스</text><text x="250" y="' + (172 + D2) + '" text-anchor="middle" class="mut">파일에 기생</text></g>' +
         // 트로이목마: 선물상자 속 병사
         '<g class="s5-hl" id="s5t-2"><rect x="400" y="86" width="80" height="56" rx="4" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5"/>' +
         '<rect x="396" y="72" width="88" height="18" rx="3" fill="var(--c4)"/>' + person(440, 118, 'var(--bad)') +
-        '<text x="440" y="158" text-anchor="middle" font-weight="700">트로이 목마</text><text x="440" y="174" text-anchor="middle" class="mut">위장·복제 X</text></g>' +
+        '<text x="440" y="158" text-anchor="middle" font-weight="700">트로이 목마</text><text x="440" y="' + (174 + D2) + '" text-anchor="middle" class="mut">위장·복제 X</text></g>' +
         '<text x="20" y="26" class="mut">악성코드 비교</text></svg>';
       var T = [0, 1, 2].map(function (k) { return stage.querySelector('#s5t-' + k); });
       var S = [
@@ -605,7 +624,9 @@
   reg('보안 솔루션', {
     title: '성으로 보는 보안 장비', speed: 1800,
     init: function (stage) {
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
+      // 폰: 글자 17 단위(ph). IDS 이름표를 카메라 위로 띄우고, 터널 이름표를 곡선 아래로(그림 높이 +18)
+      var PH = isPH();
+      stage.innerHTML = '<svg viewBox="0 0 520 ' + (PH ? 258 : 240) + '" class="svg s5' + (PH ? ' ph' : '') + '">' +
         // 성벽
         '<rect x="60" y="120" width="400" height="90" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>' +
         '<path d="M60 120 h20 v-14 h20 v14 h20 v-14 h20 v14 h20 v-14 h20 v14" fill="none" stroke="var(--line)" stroke-width="2.5"/>' +
@@ -614,12 +635,12 @@
         '<text x="260" y="186" text-anchor="middle" font-weight="700" font-size="12">방화벽</text></g>' +
         // IDS 카메라
         '<g class="s5-f s5-off" id="s5ids"><circle cx="110" cy="100" r="12" fill="none" stroke="var(--c2)" stroke-width="2.5"/><circle cx="110" cy="100" r="4" fill="var(--c2)"/>' +
-        '<text x="110" y="92" text-anchor="middle" class="mut" font-size="11">IDS</text></g>' +
+        '<text x="110" y="' + (PH ? 82 : 92) + '" text-anchor="middle" class="mut" font-size="11">IDS</text></g>' +
         // IPS 경비원
-        '<g class="s5-f s5-off" id="s5ips">' + person(410, 100, 'var(--c3)') + '<text x="410" y="80" text-anchor="middle" class="mut" font-size="11">IPS</text></g>' +
+        '<g class="s5-f s5-off" id="s5ips">' + person(410, 100, 'var(--c3)') + '<text x="410" y="' + (PH ? 76 : 80) + '" text-anchor="middle" class="mut" font-size="11">IPS</text></g>' +
         // VPN 지하 터널
         '<g class="s5-f s5-off" id="s5vpn"><path d="M60 205 q200 40 400 0" fill="none" stroke="var(--c4)" stroke-width="3" stroke-dasharray="6 4"/>' +
-        '<text x="260" y="234" text-anchor="middle" class="mut" font-size="11">VPN 비밀 터널</text></g>' +
+        '<text x="260" y="' + (PH ? 246 : 234) + '" text-anchor="middle" class="mut" font-size="11">VPN 비밀 터널</text></g>' +
         // 허니팟
         '<g class="s5-f s5-off" id="s5hp"><rect x="150" y="150" width="46" height="46" rx="4" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2" stroke-dasharray="5 3"/>' +
         '<text x="173" y="178" text-anchor="middle" font-size="11">가짜</text></g>' +
@@ -694,17 +715,18 @@
     title: '블록체인 사슬', speed: 1800,
     init: function (stage, m) {
       // 블록체인
-      var n = 4;
+      // 폰: 글자 17 단위(ph), 블록 상자를 높여 세 줄 간격을 넓힘
+      var n = 4, PH = isPH(), T = PH ? [86, 80, 110, 134, 157, 126] : [90, 70, 112, 134, 150, 125];
       var blocks = '';
       for (var b = 0; b < n; b++) {
         var x = 30 + b * 118;
-        blocks += '<g class="s5-hl" id="s5bk-' + b + '"><rect x="' + x + '" y="90" width="92" height="70" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
-          '<text x="' + (x + 46) + '" y="112" text-anchor="middle" font-weight="700" font-size="12">블록 ' + (b + 1) + '</text>' +
-          '<text x="' + (x + 46) + '" y="134" text-anchor="middle" class="mut" font-family="monospace" font-size="10">#prev</text>' +
-          '<text id="s5bh-' + b + '" x="' + (x + 46) + '" y="150" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ok)">ok</text></g>' +
-          (b < n - 1 ? '<path d="M' + (x + 92) + ' 125 h26" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a11)"/>' : '');
+        blocks += '<g class="s5-hl" id="s5bk-' + b + '"><rect x="' + x + '" y="' + T[0] + '" width="92" height="' + T[1] + '" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>' +
+          '<text x="' + (x + 46) + '" y="' + T[2] + '" text-anchor="middle" font-weight="700" font-size="12">블록 ' + (b + 1) + '</text>' +
+          '<text x="' + (x + 46) + '" y="' + T[3] + '" text-anchor="middle" class="mut" font-family="monospace" font-size="10">#prev</text>' +
+          '<text id="s5bh-' + b + '" x="' + (x + 46) + '" y="' + T[4] + '" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ok)">ok</text></g>' +
+          (b < n - 1 ? '<path d="M' + (x + 92) + ' ' + T[5] + ' h26" stroke="var(--line)" stroke-width="2.5" marker-end="url(#s5a11)"/>' : '');
       }
-      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' + blocks +
+      stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5' + (PH ? ' ph' : '') + '">' + blocks +
         '<text x="20" y="28" class="mut">블록체인 = 해시로 이어진 사슬</text>' +
         '<defs><marker id="s5a11" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="var(--line)"/></marker></defs></svg>';
       var S = [

@@ -295,6 +295,7 @@
       if (!own) return;
       var r = e.getBoundingClientRect(); if (!r.width) return;
       var cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return;
+      if (vis(e, root) < 0.05) return; // 이 단계에 안 보이는 글자(투명)는 세지 않는다
       var px = parseFloat(cs.fontSize);
       if (e instanceof SVGElement) { var m = e.getScreenCTM(); if (!m) return; px *= Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); }
       if (px < MIN_PX - 0.05) out.push(px.toFixed(1) + 'px ' + e.textContent.trim().slice(0, 24));
@@ -768,12 +769,14 @@
           : (isR ? p + ' 다음은 오른쪽 ' + k + ': <b>' + k + '</b>는 왼쪽 자식이 없어 바로 방문' : leaf ? '왼쪽 끝까지 내려옴: <b>' + k + '</b>는 왼쪽 자식이 없어 바로 방문' : '<b>' + k + '</b>는 왼쪽 자식이 없어 Root인 ' + k + ' 먼저 방문') + (r ? ' → 다음은 오른쪽 ' + r : '');
         return leaf ? '<b>' + k + '</b>는 자식이 없어 바로 방문' : '<b>' + k + '</b>의 ' + (l ? '왼쪽(' + sub(l).join('') + ')' : '') + (l && r ? '·' : '') + (r ? '오른쪽(' + sub(r).join('') + ')' : '') + ' 서브트리를 다 봤으니 마지막에 Root인 ' + k + ' 방문';
       }
+      // 폰(배율 0.76): 순서 숫자·서브트리 이름표를 17 단위로 (12px 이상)
+      var PH = PHONE.matches, FS = PH ? ' style="font-size:17px"' : '', LY = PH ? 18 : 14;
       stage.innerHTML = '<svg viewBox="0 0 500 230" class="svg" role="img" aria-label="이진 트리">' +
         '<rect class="tsub" rx="14" fill="none" stroke="var(--c4)" stroke-width="2.5" stroke-dasharray="7 5" style="transition:x .45s,y .45s,width .45s,height .45s,opacity .3s"/>' +
-        '<text class="tsubl" font-size="13" font-weight="700" fill="var(--c4)" style="transition:opacity .3s"></text>' + E.map(function (e) {
+        '<text class="tsubl" font-size="13" font-weight="700" fill="var(--c4)" style="transition:opacity .3s' + (PH ? ';font-size:17px' : '') + '"></text>' + E.map(function (e) {
         return '<line x1="' + P[e[0]][0] + '" y1="' + P[e[0]][1] + '" x2="' + P[e[1]][0] + '" y2="' + P[e[1]][1] + '" class="edge"/>';
       }).join('') + Object.keys(P).map(function (k) {
-        return '<g class="tnode" data-k="' + k + '" transform="translate(' + P[k][0] + ',' + P[k][1] + ')"><circle r="21"/><text class="lbl" dy="5">' + k + '</text><text class="ord" x="24" y="-16"></text></g>';
+        return '<g class="tnode" data-k="' + k + '" transform="translate(' + P[k][0] + ',' + P[k][1] + ')"><circle r="21"/><text class="lbl" dy="5">' + k + '</text><text class="ord" x="24" y="-16"' + FS + '></text></g>';
       }).join('') + '</svg><div class="trav-out"></div>';
       var nodes = {}, box = stage.querySelector('.tsub'), bl = stage.querySelector('.tsubl');
       [].forEach.call(stage.querySelectorAll('.tnode'), function (g) { nodes[g.dataset.k] = g; });
@@ -782,7 +785,7 @@
         var ks = sub(k), xs = ks.map(function (q) { return P[q][0]; }), ys = ks.map(function (q) { return P[q][1]; });
         var x0 = Math.min.apply(null, xs) - 30, x1 = Math.max.apply(null, xs) + 30, y0 = Math.min.apply(null, ys) - 30, y1 = Math.max.apply(null, ys) + 30;
         box.setAttribute('x', x0); box.setAttribute('y', y0); box.setAttribute('width', x1 - x0); box.setAttribute('height', y1 - y0);
-        bl.setAttribute('x', x0 + 4); bl.setAttribute('y', y0 - 4 < 14 ? y0 + 14 : y0 - 4); bl.textContent = k + ' 서브트리';
+        bl.setAttribute('x', x0 + 4); bl.setAttribute('y', y0 - 4 < LY ? y0 + LY : y0 - 4); bl.textContent = k + ' 서브트리';
       }
       return {
         n: ord.length + 1, draw: function (i) {
@@ -1002,7 +1005,7 @@
       stage.innerHTML = '<svg viewBox="0 0 500 230" class="svg" role="img" aria-label="모듈 구조">' + E.map(function (e, k) {
         return '<line class="edge ie" data-k="' + k + '" x1="' + P[e[0]][0] + '" y1="' + P[e[0]][1] + '" x2="' + P[e[1]][0] + '" y2="' + P[e[1]][1] + '"/>';
       }).join('') + P.map(function (p, k) {
-        return '<g class="mod" transform="translate(' + p[0] + ',' + p[1] + ')"><rect x="-46" y="-19" width="92" height="38" rx="5"/><text dy="5"></text></g>';
+        return '<g class="mod" transform="translate(' + p[0] + ',' + p[1] + ')"><rect x="-46" y="-19" width="92" height="38" rx="5"/><text dy="5"' + (PHONE.matches ? ' style="font-size:16.5px"' : '') + '></text></g>';
       }).join('') + '</svg><div class="legend"><span class="lg real">진짜 모듈</span><span class="lg stub">스텁</span><span class="lg drv">드라이버</span></div>';
       var mods = [].slice.call(stage.querySelectorAll('.mod')), eds = [].slice.call(stage.querySelectorAll('.ie'));
       return {
@@ -1154,7 +1157,7 @@
       }
       // 먼저 10진수 → 2진수: 자리값 칸(…8·4·2·1)에 1을 채워 합이 그 수가 되게
       var conv = [[5, '5 = 4 + 1 → 4칸과 1칸에 1 → 0000 <b>0101</b>'], [3, '3 = 2 + 1 → 2칸과 1칸에 1 → 0000 <b>0011</b>. 이제 이 두 수로 연산합니다.']];
-      function place() { return '<div class="bitrow"><span class="bl">자리값</span>' + [128, 64, 32, 16, 8, 4, 2, 1].map(function (p) { return '<span class="bit" style="font-size:.7rem;color:var(--muted);border-style:dashed">' + p + '</span>'; }).join('') + '</div>'; }
+      function place() { return '<div class="bitrow"><span class="bl">자리값</span>' + [128, 64, 32, 16, 8, 4, 2, 1].map(function (p) { return '<span class="bit" style="font-size:.75rem;color:var(--muted);border-style:dashed">' + p + '</span>'; }).join('') + '</div>'; }
       return {
         n: ops.length + conv.length, draw: function (i) {
           if (i < conv.length) { var c = conv[i]; w.innerHTML = place() + row(c[0] + ' =', b8(c[0]), 'new'); return c[1]; }
@@ -1194,13 +1197,13 @@
     title: '프로세스 상태 전이', speed: 1700,
     init: function (stage) {
       var id = nid();
-      var N = { '생성': [60, 70], '준비': [190, 70], '실행': [330, 70], '종료': [450, 70], '대기': [260, 205] };
+      var N = { '생성': [60, 70], '준비': [190, 70], '실행': [330, 70], '종료': [450, 70], '대기': [260, 205] }, PH = PHONE.matches;
       var EDGE = {
         'gen-ready': ['M 98 70 L 150 70', '', 124, 58],
         'ready-run': ['M 215 50 Q 260 10 305 50', '디스패치', 260, 22],
         'run-ready': ['M 305 92 Q 260 128 215 92', '타이머 런아웃', 260, 130],
-        'run-wait': ['M 330 94 L 288 182', '블록', 330, 150],
-        'wait-ready': ['M 232 182 L 196 94', '웨이크업', 186, 150],
+        'run-wait': ['M 330 94 L 288 182', '블록', PH ? 342 : 330, 150],
+        'wait-ready': ['M 232 182 L 196 94', '웨이크업', PH ? 174 : 186, 150],
         'run-exit': ['M 370 70 L 412 70', '', 391, 58]
       };
       var seq = [['생성', null, '새 프로세스가 만들어졌습니다 (PCB 생성).'], ['준비', 'gen-ready', '승인되어 <b>준비</b> 큐에 들어갑니다. CPU를 기다립니다.'],
@@ -1209,8 +1212,8 @@
         ['준비', 'wait-ready', '<b>웨이크업</b>: 입출력이 끝나 준비로. 대기에서 바로 실행으로는 못 갑니다!'],
         ['실행', 'ready-run', '디스패치되어 실행합니다.'], ['종료', 'run-exit', '작업을 마치고 <b>종료</b>합니다.']];
       stage.innerHTML = '<div class="ps"><svg viewBox="0 0 500 260" class="svg-abs" role="img" aria-label="프로세스 상태 전이도"><defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>' +
-        Object.keys(EDGE).map(function (k) { var e = EDGE[k]; return '<g class="pe" data-e="' + k + '"><path d="' + e[0] + '" marker-end="url(#' + id + ')"/><text x="' + e[2] + '" y="' + e[3] + '" class="pl">' + e[1] + '</text></g>'; }).join('') +
-        Object.keys(N).map(function (k) { return '<g class="pn" data-n="' + k + '" transform="translate(' + N[k][0] + ',' + N[k][1] + ')"><rect x="-38" y="-20" width="76" height="40" rx="20"/><text dy="5">' + k + '</text></g>'; }).join('') +
+        Object.keys(EDGE).map(function (k) { var e = EDGE[k]; return '<g class="pe" data-e="' + k + '"><path d="' + e[0] + '" marker-end="url(#' + id + ')"/><text x="' + e[2] + '" y="' + e[3] + '" class="pl"' + (PH ? ' style="font-size:16px"' : '') + '>' + e[1] + '</text></g>'; }).join('') +
+        Object.keys(N).map(function (k) { return '<g class="pn" data-n="' + k + '" transform="translate(' + N[k][0] + ',' + N[k][1] + ')"><rect x="-38" y="-20" width="76" height="40" rx="20"/><text dy="5"' + (PH ? ' style="font-size:16px"' : '') + '>' + k + '</text></g>'; }).join('') +
         '</svg><div class="dot"></div></div>';
       var dot = stage.querySelector('.dot'), eds = stage.querySelectorAll('.pe'), nds = stage.querySelectorAll('.pn');
       return {

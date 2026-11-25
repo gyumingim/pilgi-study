@@ -49,9 +49,11 @@
     c4: ['var(--c4)', 'var(--c4-soft)'], ok: ['var(--ok)', 'var(--ok-soft)'], bad: ['var(--bad)', 'var(--bad-soft)'],
     m: ['var(--muted)', 'var(--surface)']
   };
+  // 폰(폭 600 이하) 여부: 장면 init 이 불릴 때마다 다시 본다. o.ps = 폰에서 쓸 글자 크기
+  function PH() { return !!(window.matchMedia && matchMedia('(max-width:600px)').matches); }
   function T(x, y, s, o) {
     o = o || {};
-    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 13) + '" text-anchor="' + (o.a || 'middle') + '" fill="' + (o.f || 'var(--ink)') + '"' +
+    return '<text x="' + x + '" y="' + y + '" font-size="' + ((o.ps && PH()) ? o.ps : (o.s || 13)) + '" text-anchor="' + (o.a || 'middle') + '" fill="' + (o.f || 'var(--ink)') + '"' +
       (o.w ? ' font-weight="' + o.w + '"' : '') + (o.t ? ' data-t="' + o.t + '"' : '') + (o.c ? ' class="' + o.c + '"' : '') +
       (o.mono ? ' style="font-family:var(--f-mono)"' : '') + '>' + s + '</text>';
   }
@@ -79,8 +81,8 @@
     });
     return o;
   }
-  function svg(h, inner, defs, label) {
-    return '<svg viewBox="0 0 520 ' + h + '" class="svg s4-a" role="img" aria-label="' + (label || '비유 그림') + '">' + (defs ? '<defs>' + defs + '</defs>' : '') + inner + '</svg>';
+  function svg(h, inner, defs, label, w) {
+    return '<svg viewBox="0 0 ' + (w || 520) + ' ' + h + '" class="svg s4-a" role="img" aria-label="' + (label || '비유 그림') + '">' + (defs ? '<defs>' + defs + '</defs>' : '') + inner + '</svg>';
   }
   // 사람: 원점 = 발 위치
   function man(c, lab) {
@@ -111,8 +113,9 @@
   }
   function env(c, lab) {
     var k = COL[c] || COL.m;
-    return '<rect x="0" y="0" width="40" height="26" rx="3" fill="' + k[1] + '" stroke="' + k[0] + '" stroke-width="2"/><path d="M0,0 L20,14 L40,0" fill="none" stroke="' + k[0] + '" stroke-width="1.8"/>' +
-      (lab ? T(20, 23, lab, { s: 12, w: 700, f: k[0] }) : '');
+    var ph = lab && PH(); // 폰: 글자가 있으면 봉투를 조금 키워 글자 16.5
+    return '<rect x="0" y="0" width="40" height="' + (ph ? 29 : 26) + '" rx="3" fill="' + k[1] + '" stroke="' + k[0] + '" stroke-width="2"/><path d="M0,0 L20,' + (ph ? 11 : 14) + ' L40,0" fill="none" stroke="' + k[0] + '" stroke-width="1.8"/>' +
+      (lab ? T(20, ph ? 27 : 23, lab, { s: 12, ps: 16.5, w: 700, f: k[0] }) : '');
   }
 
   /* ---------- 단계 엔진: 단계 표만 보고 결정적으로 그림 ---------- */
@@ -266,9 +269,9 @@
           R(x0 + 10, 102, 44, 30, 'c2', { rx: 4, cls: 's4-b' }) + T(x0 + 32, 123, v, { s: 16, w: 700, f: 'var(--c2)', t: 'v' + k }) +
           R(x0 + 64, 132, 24, 38, 'c4', { rx: 3 }) + T(x0 + 76, 120, 'a[' + k + ']', { s: 12, f: 'var(--muted)', mono: 1 }), { m: 1 });
       }).join('');
-      var memo = G('memo', L(0, 0, 0, -10, 'var(--bad)', m.b, { w: 2.5 }) + R(-40, 2, 80, 36, 'c4', { rx: 4, fill: 'var(--c4-soft)', st: 'var(--bad)' }) +
-        T(-30, 16, 'p 쪽지', { s: 12, a: 'start', f: 'var(--muted)' }) + T(0, 33, '100번지', { s: 13, w: 700, f: 'var(--bad)', t: 'pa' }), { x: 87, y: 196 });
-      var plus = G('plus', '<circle cx="87" cy="44" r="13" fill="var(--bad)"/>' + T(87, 49, '+1', { s: 12, w: 700, f: 'var(--on-c)' }));
+      var memo = G('memo', L(0, 0, 0, -10, 'var(--bad)', m.b, { w: 2.5 }) + R(-44, 2, 88, 40, 'c4', { rx: 4, fill: 'var(--c4-soft)', st: 'var(--bad)' }) +
+        T(-34, 17, 'p 쪽지', { s: 13, a: 'start', f: 'var(--muted)' }) + T(0, 36, '100번지', { s: 15, w: 700, f: 'var(--bad)', t: 'pa' }), { x: 87, y: 196 });
+      var plus = G('plus', '<circle cx="87" cy="42" r="15" fill="var(--bad)"/>' + T(87, 47, '+1', { s: 14, w: 700, f: 'var(--on-c)' }));
       stage.innerHTML = svg(242, hs + memo + plus + T(260, 26, 'int a[] = {10, 20, 30, 40};', { s: 15, w: 700, mono: 1, t: 'cd' }), m.defs, '아파트와 쪽지');
       return eng(stage, [
         { on: '', t: '배열 a = 나란히 붙은 집 4채. 집마다 <b>주소(번지)</b>가 있고 안에 <b>값</b>이 삽니다 (주소는 예시, int 한 칸 4바이트라 4씩 증가).' },
@@ -291,20 +294,24 @@
     init: function (stage, mode) {
       var m = MK();
       if (mode === 'ac') {
-        var Z = [[10, 18, 500, 214, '대문', 'public'], [105, 40, 395, 182, '현관', 'protected'], [200, 62, 290, 150, '방문', 'default'], [295, 84, 185, 118, '금고', 'private']];
+        // 폰: 문 간격을 78 로 좁혀 viewBox 폭 370 (글자 12px 이상)
+        var ph = PH();
+        var Z = ph ? [[6, 18, 358, 228, '대문', 'public'], [84, 40, 280, 196, '현관', 'protected'], [162, 62, 202, 164, '방문', 'default'], [240, 84, 124, 132, '금고', 'private']] :
+          [[10, 18, 500, 214, '대문', 'public'], [105, 40, 395, 182, '현관', 'protected'], [200, 62, 290, 150, '방문', 'default'], [295, 84, 185, 118, '금고', 'private']];
         var who = [['외부인', 'm'], ['자식 클래스', 'c2'], ['같은 패키지', 'c4'], ['자기 클래스', 'a']];
         var zs = Z.map(function (z, k) {
           return G('z' + k, '<rect class="s4-z" x="' + z[0] + '" y="' + z[1] + '" width="' + z[2] + '" height="' + z[3] + '" rx="12"/>', { m: 1 }) +
-            T(z[0] + 10, z[1] + 18, z[4], { s: 13, a: 'start', w: 700 }) + T(z[0] + 10, z[1] + 33, z[5], { s: 12, a: 'start', f: 'var(--muted)' });
+            T(z[0] + 10, z[1] + 18, z[4], { s: 13, a: 'start', w: 700 }) + T(z[0] + 10, z[1] + (ph ? 34 : 33), z[5], { s: 12, ps: 13, a: 'start', f: 'var(--muted)' });
         }).join('');
         var ps = who.map(function (w, k) {
-          var x = Z[k][0] + 48;
-          return G('p' + k, man(w[1]) + T(0, 18, w[0], { s: 12 }) +
-            '<g class="s4-x">' + L(-14, -52, 14, -24, 'var(--bad)', null, { w: 3 }) + L(14, -52, -14, -24, 'var(--bad)', null, { w: 3 }) + '</g>', { m: 1, x: x, y: 190, c: 's4-pp' });
+          var x = Z[k][0] + (ph ? (k === 3 ? 46 : 40) : 48);
+          return G('p' + k, man(w[1]) + T(0, 18, w[0], { s: 12, ps: 13 }) +
+            '<g class="s4-x">' + L(-14, -52, 14, -24, 'var(--bad)', null, { w: 3 }) + L(14, -52, -14, -24, 'var(--bad)', null, { w: 3 }) + '</g>', { m: 1, x: x, y: ph ? 192 : 190, c: 's4-pp' });
         }).join('');
-        var safe = R(380, 120, 80, 64, 'a', { rx: 6, fill: 'var(--surface)' }) + '<circle cx="420" cy="146" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-          L(420, 146, 428, 140, 'var(--accent)', null, { w: 2.5 }) + T(420, 176, '멤버', { s: 12, w: 700, f: 'var(--accent)' });
-        stage.innerHTML = svg(236, zs + safe + ps, m.defs, '접근 제어 범위');
+        var sx = ph ? 334 : 420, sw = ph ? 50 : 80;
+        var safe = R(sx - sw / 2, 120, sw, 64, 'a', { rx: 6, fill: 'var(--surface)' }) + '<circle cx="' + sx + '" cy="146" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
+          L(sx, 146, sx + 8, 140, 'var(--accent)', null, { w: 2.5 }) + T(sx, 176, '멤버', { s: 12, ps: 13, w: 700, f: 'var(--accent)' });
+        stage.innerHTML = svg(ph ? 250 : 236, zs + safe + ps, m.defs, '접근 제어 범위', ph ? 370 : 0);
         function st(n, t) {
           var cls = {};
           for (var k = 0; k < 4; k++) {
@@ -328,7 +335,7 @@
           L(x + 50, y + 78, x + 40, y + 90, 'var(--muted)') + L(x + 90, y + 78, x + 100, y + 90, 'var(--muted)'), { m: 1 });
       }
       var remote = G('rm', R(-24, -58, 48, 116, 'a', { rx: 14, fill: 'var(--surface)', sw: 2.5 }) +
-        '<circle cx="0" cy="-24" r="15" fill="var(--accent)"/>' + T(0, -19, 'f()', { s: 12, w: 700, f: 'var(--on-c)', mono: 1 }) +
+        '<circle cx="0" cy="-24" r="' + (PH() ? 19 : 15) + '" fill="var(--accent)"/>' + T(0, PH() ? -18.5 : -19, 'f()', { s: 12, ps: 15, w: 700, f: 'var(--on-c)', mono: 1 }) +
         R(-14, 4, 28, 9, 'm', { rx: 4 }) + R(-14, 20, 28, 9, 'm', { rx: 4 }) + T(0, 50, 'A', { s: 16, w: 700, f: 'var(--accent)' }), { m: 1, x: 80, y: 120 });
       var cord = G('cn', '<path d="M104,110 C200,110 220,170 300,170" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-dasharray="6 4"/>' + T(190, 128, 'new B()', { s: 12, f: 'var(--c2)', mono: 1, w: 700 }));
       var sig = G('sig', '<path d="M112,96 q8,-8 0,-16" fill="none" stroke="var(--bad)" stroke-width="2.5" class="s4-blink"/><path d="M120,102 q14,-14 0,-28" fill="none" stroke="var(--bad)" stroke-width="2.5" class="s4-blink"/>' +
@@ -423,17 +430,20 @@
             R(cx + 10, 56, 46, 20, 'ok', { rx: 8 }) + T(cx + 33, 70, '한 줄', { s: 12, f: 'var(--ok)', w: 700 });
         }
       ];
+      // 폰: 부엌 2×2 + 좁은 선반 (viewBox 폭 344), PC: 한 줄 4칸
+      var ph = PH(), pw = ph ? 160 : 120;
       var panels = P.map(function (p, k) {
-        var x0 = 8 + 128 * k, cx = x0 + 60;
-        return G('p' + k, R(x0, 8, 120, 176, p[3], { rx: 10, fill: 'var(--paper)', cls: 's4-b' }) + T(cx, 30, p[0], { s: 15, w: 700, f: COL[p[3]][0] }) + T(cx, 48, p[1], { s: 12, f: 'var(--muted)' }) +
-          draw[k](cx) + p[2].map(function (l, j) { return T(cx, 150 + j * 14, l, { s: 12, w: 600 }); }).join(''), { m: 1 });
+        var x0 = ph ? 8 + 168 * (k % 2) : 8 + 128 * k, cx = x0 + pw / 2, dy = ph ? 184 * Math.floor(k / 2) : 0;
+        return G('p' + k, '<g transform="translate(0,' + dy + ')">' + R(x0, 8, pw, 176, p[3], { rx: 10, fill: 'var(--paper)', cls: 's4-b' }) + T(cx, 30, p[0], { s: 15, w: 700, f: COL[p[3]][0] }) + T(cx, 48, p[1], { s: 12, ps: 13, f: 'var(--muted)' }) +
+          draw[k](cx) + p[2].map(function (l, j) { return T(cx, 150 + j * (ph ? 15 : 14), l, { s: 12, ps: 13, w: 600 }); }).join('') + '</g>', { m: 1 });
       }).join('');
       var jars = [['stdio.h', '입출력'], ['stdlib.h', '메모리·변환'], ['string.h', '문자열'], ['math.h', '수학'], ['time.h', '시간']];
-      var shelf = G('lib', L(10, 228, 510, 228, 'var(--c4)', null, { w: 4 }) + jars.map(function (j, k) {
-        var x = 20 + 98 * k;
-        return R(x + 14, 194, 62, 8, 'c4', { rx: 3 }) + R(x + 8, 200, 74, 28, 'c4', { rx: 7, fill: 'var(--surface)' }) + T(x + 45, 219, j[0], { s: 12, w: 700, mono: 1 }) + T(x + 45, 246, j[1], { s: 12, f: 'var(--muted)' });
-      }).join(''), { m: 1 });
-      stage.innerHTML = svg(254, panels + shelf, m.defs, '부엌 네 곳');
+      var sy = ph ? 184 : 0, jw = ph ? 67 : 98;
+      var shelf = G('lib', '<g transform="translate(0,' + sy + ')">' + L(ph ? 4 : 10, 228, ph ? 340 : 510, 228, 'var(--c4)', null, { w: 4 }) + jars.map(function (j, k) {
+        var x = ph ? 4 + jw * k : 20 + 98 * k, c = ph ? x + 33 : x + 45, rw = ph ? 64 : 74;
+        return R(c - rw / 2 + 6, 194, rw - 12, 8, 'c4', { rx: 3 }) + R(c - rw / 2, 200, rw, 28, 'c4', { rx: 7, fill: 'var(--surface)' }) + T(c, 219, j[0], { s: 12, w: 700, mono: 1 }) + T(c, 246, j[1], { s: 12, f: 'var(--muted)' });
+      }).join('') + '</g>', { m: 1 });
+      stage.innerHTML = svg(ph ? 438 : 254, panels + shelf, m.defs, '부엌 네 곳', ph ? 344 : 0);
       var all = 'p0 p1 p2 p3 lib';
       function only(k) { return all.split(' ').filter(function (x) { return x !== k; }).join(' '); }
       return eng(stage, [
@@ -464,6 +474,11 @@
         return G(id, man(c, lab) + R(12, -34, 22, 18, 'm', { rx: 2, fill: 'var(--paper)' }) + L(15, -28, 31, -28, 'var(--muted)', null, { w: 1 }) + L(15, -22, 31, -22, 'var(--muted)', null, { w: 1 }), { m: 1, x: x, y: 172 });
       }
       function memo(id, x, c, lab) {
+        if (PH()) { // 폰: 메모장을 넓히고 글자 15 (그림이 0.84배로 줄어도 12px 이상)
+          x = x === 352 ? 344 : 430;
+          return G(id, R(x, 8, 84, 78, c, { rx: 4, fill: 'var(--surface)', cls: 's4-b' }) + T(x + 42, 27, 'PCB ' + lab, { s: 15, w: 700, f: COL[c][0] }) +
+            T(x + 42, 52, '실행', { s: 15, t: id + 's' }) + T(x + 42, 76, '1마디', { s: 15, t: id + 'p' }));
+        }
         return G(id, R(x, 14, 76, 66, c, { rx: 4, fill: 'var(--surface)', cls: 's4-b' }) + T(x + 38, 30, 'PCB ' + lab, { s: 12, w: 700, f: COL[c][0] }) +
           T(x + 38, 49, '실행', { s: 12, t: id + 's' }) + T(x + 38, 67, '1마디', { s: 12, t: id + 'p' }));
       }
@@ -493,11 +508,12 @@
         if (t === 'd') return [60 + 44 * n, 100];
         return [-40, 205];
       }
-      var booth = R(378, 62, 94, 108, 'c4', { rx: 14 }) + R(392, 70, 66, 20, 'c4', { rx: 6, fill: 'var(--c4)' }) + T(425, 85, '놀이기구', { s: 12, w: 700, f: 'var(--on-c)' }) +
+      var ph = PH();
+      var booth = R(378, 62, 94, 108, 'c4', { rx: 14 }) + (ph ? R(383, 68, 84, 26, 'c4', { rx: 6, fill: 'var(--c4)' }) : R(392, 70, 66, 20, 'c4', { rx: 6, fill: 'var(--c4)' })) + T(425, ph ? 87 : 85, '놀이기구', { s: 12, ps: 16, w: 700, f: 'var(--on-c)' }) +
         R(395, 146, 60, 10, 'c4', { rx: 4, fill: 'var(--c4)' }) + T(425, 190, '놀이기구 = CPU', { s: 12, w: 700 }) + L(326, 196, 372, 158, 'var(--muted)', m.m, { w: 2 }) +
         T(180, 246, '줄 = 준비 큐 (앞 →)', { s: 12, f: 'var(--muted)' }) + T(30, 34, '다 탄 사람', { s: 12, a: 'start', f: 'var(--muted)' }) + L(30, 106, 200, 106, 'var(--line)', null, { w: 2 });
       var ps = ppl.map(function (p) {
-        return G(p[0], man(p[1], p[0]) + R(-17, 4, 34, 17, 'm', { rx: 4, fill: 'var(--surface)' }) + T(0, 17, p[2], { s: 12, w: 600, t: 't' + p[0] }), { m: p[0] < 'D', x: -40, y: 205 });
+        return G(p[0], man(p[1], p[0]) + (ph ? R(-18, 3, 36, 22, 'm', { rx: 4, fill: 'var(--surface)' }) : R(-17, 4, 34, 17, 'm', { rx: 4, fill: 'var(--surface)' })) + T(0, ph ? 20 : 17, p[2], { s: 12, ps: 16.5, w: 600, t: 't' + p[0] }), { m: p[0] < 'D', x: -40, y: 205 });
       }).join('');
       var extra = G('tm', '<circle cx="490" cy="40" r="16" fill="var(--surface)" stroke="var(--bad)" stroke-width="2.5"/>' + L(490, 40, 490, 30, 'var(--bad)', null, { w: 2 }) + L(490, 40, 497, 44, 'var(--bad)', null, { w: 2 }) +
         T(468, 45, '2분씩', { s: 13, a: 'end', w: 700, f: 'var(--bad)' })) +
@@ -542,7 +558,7 @@
         L(0, 120, 205, 120, 'var(--line)', null, { w: 2, dash: '10 8' }) + L(315, 120, 520, 120, 'var(--line)', null, { w: 2, dash: '10 8' }) +
         L(260, 0, 260, 65, 'var(--line)', null, { w: 2, dash: '10 8' }) + L(260, 175, 260, 240, 'var(--line)', null, { w: 2, dash: '10 8' });
       var cells = [[210, 70, 'R1', 'r1', 204, 78, 'end'], [260, 70, 'R2', 'r2', 316, 78, 'start'], [260, 120, 'R3', 'r3', 316, 168, 'start'], [210, 120, 'R4', 'r4', 204, 168, 'end']].map(function (c) {
-        return G(c[3], '<rect class="s4-cell" x="' + c[0] + '" y="' + c[1] + '" width="50" height="50"/>' + T(c[4], c[5], c[2], { s: 12, a: c[6], f: 'var(--muted)', w: 700 }), { m: 1 });
+        return G(c[3], '<rect class="s4-cell" x="' + c[0] + '" y="' + c[1] + '" width="50" height="50"/>' + T(c[4], c[5], c[2], { s: 12, ps: 13.5, a: c[6], f: 'var(--muted)', w: 700 }), { m: 1 });
       }).join('');
       function vcar(id, c, lab) {
         var k = COL[c];
@@ -554,14 +570,15 @@
       var waits = G('wt', L(244, 95, 270, 95, 'var(--bad)', m.b, { w: 3 }) + L(285, 104, 285, 132, 'var(--bad)', m.b, { w: 3 }) + L(276, 145, 250, 145, 'var(--bad)', m.b, { w: 3 }) + L(235, 136, 235, 108, 'var(--bad)', m.b, { w: 3 }));
       var ring = G('ring', '<circle cx="260" cy="120" r="66" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="8 6" class="s4-blink"/>');
       var ringT = G('ring', R(380, 14, 110, 26, 'bad', { rx: 13 }) + T(435, 32, '환형 대기!', { s: 13, w: 700, f: 'var(--bad)' }));
-      var sign = G('sg', R(380, 192, 124, 42, 'bad', { rx: 8, fill: 'var(--surface)' }) + T(442, 210, '남의 칸', { s: 12, w: 700, f: 'var(--bad)' }) + T(442, 226, '빼앗기 금지', { s: 12, w: 700, f: 'var(--bad)' }) +
+      var ph = PH();
+      var sign = G('sg', R(380, ph ? 184 : 192, 124, ph ? 54 : 42, 'bad', { rx: 8, fill: 'var(--surface)' }) + T(442, ph ? 207 : 210, '남의 칸', { s: 12, ps: 16.5, w: 700, f: 'var(--bad)' }) + T(442, ph ? 229 : 226, '빼앗기 금지', { s: 12, ps: 16.5, w: 700, f: 'var(--bad)' }) +
         '<circle cx="356" cy="213" r="14" fill="none" stroke="var(--bad)" stroke-width="2.5"/>' + L(346, 203, 366, 223, 'var(--bad)', null, { w: 2.5 }));
       var ok = G('fr', R(20, 186, 150, 42, 'ok', { rx: 8 }) + T(95, 212, '원이 끊김 → 풀림', { s: 13, w: 700, f: 'var(--ok)' }));
       stage.innerHTML = svg(240, '<g transform="translate(260,120) scale(1.35) translate(-260,-120)">' + road + cells + cars + waits + ring + '</g>' + ringT + sign + ok, m.defs, '사거리 교착');
-      var out = { A: [160, 95, 0], B: [285, 36, 90], C: [360, 145, 180], D: [235, 204, 270] };
+      var out = { A: [160, 95, 0], B: [285, 52, 90], C: [360, 145, 180], D: [235, 188, 270] }; // 그림 위·아래 밖으로 잘리지 않게
       var inn = { A: [235, 95, 0], B: [285, 95, 90], C: [285, 145, 180], D: [235, 145, 270] };
       var own = { r1: 'own', r2: 'own', r3: 'own', r4: 'own' };
-      var undo = { A: inn.A, B: inn.B, C: [235, 145, 180], D: [235, 206, 270] };
+      var undo = { A: inn.A, B: inn.B, C: [235, 145, 180], D: [235, 188, 270] };
       return eng(stage, [
         { on: '', mv: out, t: '사거리 한가운데 네 칸(R1~R4)으로 차 4대가 들어옵니다. 차 = <b>프로세스</b>, 칸 = <b>자원</b>.' },
         { on: '', mv: inn, cls: own, t: '① <b>상호 배제</b>: 한 칸에는 한 차만 들어갈 수 있습니다.' },
@@ -588,11 +605,11 @@
       var hatch = G('hz', fw.map(function (w, k) { var x = 48 + 110 * k + w; return '<rect x="' + x + '" y="88" width="' + (96 - w) + '" height="50" rx="3" fill="url(#' + hid + ')"/>'; }).join('') +
         T(260, 176, '칸 안에 남는 자리 = 내부 단편화', { s: 13, w: 700, f: 'var(--bad)' }));
       var varLot = G('var', R(36, 56, 448, 98, 'm', { rx: 8, fill: 'var(--surface)' }) + T(260, 48, '칸 크기를 차에 맞춤 (세그멘테이션)', { s: 13, w: 700 }) +
-        G('gaps', [[140, 60], [290, 50], [430, 50]].map(function (g) { return '<rect x="' + g[0] + '" y="70" width="' + g[1] + '" height="70" rx="3" fill="url(#' + hid + ')"/>' + T(g[0] + g[1] / 2, 162, '빈 ' + g[1], { s: 12, w: 700, f: 'var(--bad)' }); }).join('')) +
+        G('gaps', [[140, 60], [290, 50], [430, 50]].map(function (g) { return '<rect x="' + g[0] + '" y="70" width="' + g[1] + '" height="70" rx="3" fill="url(#' + hid + ')"/>' + T(g[0] + g[1] / 2, PH() ? 171 : 162, '빈 ' + g[1], { s: 12, ps: 16.5, w: 700, f: 'var(--bad)' }); }).join('')) +
         G('v1', car(96, 'a'), { m: 1, x: 42, y: 88 }) + G('v2', car(86, 'c4'), { m: 1, x: 202, y: 88 }) + G('v3', car(86, 'ok'), { m: 1, x: 342, y: 88 }));
       var bus = G('bus', '<rect class="s4-b" x="0" y="0" width="150" height="38" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2.2"/>' +
         [10, 40, 70, 100].map(function (x) { return '<rect x="' + x + '" y="7" width="22" height="12" rx="2" fill="var(--surface)" stroke="var(--c2)" stroke-width="1.5"/>'; }).join('') +
-        T(140, 32, '버스 150', { s: 12, w: 700, f: 'var(--c2)', a: 'end' }) + '<circle cx="24" cy="39" r="6" fill="var(--ink)"/><circle cx="126" cy="39" r="6" fill="var(--ink)"/>', { x: 330, y: 186 });
+        T(140, PH() ? 34 : 32, '버스 150', { s: 12, ps: 16.5, w: 700, f: 'var(--c2)', a: 'end' }) + '<circle cx="24" cy="39" r="6" fill="var(--ink)"/><circle cx="126" cy="39" r="6" fill="var(--ink)"/>', { x: 330, y: 186 });
       var nx = G('nx', L(300, 190, 320, 214, 'var(--bad)', null, { w: 3.5 }) + L(320, 190, 300, 214, 'var(--bad)', null, { w: 3.5 }) + T(40, 206, '빈자리 합 160인데 못 댐 = 외부 단편화', { s: 13, w: 700, f: 'var(--bad)', a: 'start' }));
       // 스래싱도 같은 주차장 비유: 칸이 너무 적으면 차를 넣었다 뺐다만 반복
       var thr = G('thr', R(120, 84, 190, 76, 'm', { rx: 8, fill: 'var(--surface)' }) + R(150, 96, 62, 52, 'm', { rx: 4, fill: 'none', dash: '6 4' }) + R(214, 96, 62, 52, 'm', { rx: 4, fill: 'none', dash: '6 4' }) +
@@ -619,18 +636,20 @@
     init: function (stage) {
       var ref = [1, 2, 3, 1, 4, 2];
       var refs = ref.map(function (v, k) {
-        return G('r' + k, R(152 + 40 * k, 12, 30, 28, 'c4', { rx: 6, cls: 's4-b' }) + T(167 + 40 * k, 32, v, { s: 15, w: 700, f: 'var(--c4)' }) + T(167 + 40 * k, 54, '때' + (k + 1), { s: 12, f: 'var(--muted)' }), { m: 1 });
+        return G('r' + k, R(152 + 40 * k, 12, 30, 28, 'c4', { rx: 6, cls: 's4-b' }) + T(167 + 40 * k, 32, v, { s: 15, w: 700, f: 'var(--c4)' }) + T(167 + 40 * k, 55, '때' + (k + 1), { s: 12, ps: 16.5, f: 'var(--muted)' }), { m: 1 });
       }).join('') + T(140, 32, '참조열', { s: 13, a: 'end', w: 700 });
       var desk = R(90, 150, 240, 10, 'c4', { rx: 3, fill: 'var(--c4)' }) + L(102, 160, 102, 214, 'var(--c4)', null, { w: 4 }) + L(318, 160, 318, 214, 'var(--c4)', null, { w: 4 }) +
         [112, 182, 252].map(function (x) { return R(x - 2, 84, 52, 64, 'm', { rx: 4, fill: 'none', dash: '5 4' }); }).join('') +
-        '<g transform="translate(56,214)">' + man('a') + '</g>' + T(210, 232, '책상 = 주기억장치 (프레임 3칸)', { s: 12, w: 700 }) + T(210, 76, '동그라미 = 마지막으로 본 때', { s: 12, f: 'var(--muted)' });
+        '<g transform="translate(56,214)">' + man('a') + '</g>' + T(210, 232, '책상 = 주기억장치 (프레임 3칸)', { s: 12, w: 700 });
+      var dy = PH() ? 16 : 0, note = T(210, PH() ? 78 : 76, '동그라미 = 마지막으로 본 때', { s: 12, ps: 16, f: 'var(--muted)' });
       var shelf = R(380, 66, 124, 142, 'm', { rx: 4, fill: 'var(--surface)' }) + L(380, 137, 504, 137, 'var(--muted)') + T(442, 232, '책장 = 디스크', { s: 12, w: 700 });
       var home = [[390, 72], [446, 72], [390, 142], [446, 142]], fr = [[112, 86], [182, 86], [252, 86]];
       var books = [1, 2, 3, 4].map(function (v, k) {
         return G('b' + v, R(0, 0, 46, 60, 'c2', { rx: 4, cls: 's4-b' }) + L(7, 0, 7, 60, 'var(--c2)', null, { w: 2 }) + T(26, 38, v, { s: 20, w: 700, f: 'var(--c2)' }) +
-          G('s' + v, '<circle cx="44" cy="2" r="11" fill="var(--bad)"/>' + T(44, 7, '1', { s: 12, w: 700, f: 'var(--on-c)', t: 'n' + v })), { m: 1, x: home[k][0], y: home[k][1] });
+          G('s' + v, '<circle cx="44" cy="2" r="' + (PH() ? 13 : 11) + '" fill="var(--bad)"/>' + T(44, PH() ? 8 : 7, '1', { s: 12, ps: 16.5, w: 700, f: 'var(--on-c)', t: 'n' + v })), { m: 1, x: home[k][0], y: home[k][1] });
       }).join('');
-      stage.innerHTML = svg(242, refs + desk + shelf + books + T(470, 32, '부재 0회', { s: 14, w: 700, f: 'var(--bad)', t: 'fc' }), '', '책상과 책장');
+      // 폰: 책상·책장을 dy 만큼 내려 '동그라미' 설명 글자를 크게 둘 자리를 만든다
+      stage.innerHTML = svg(242 + dy, refs + note + '<g transform="translate(0,' + dy + ')">' + desk + shelf + books + '</g>' + T(470, 32, '부재 0회', { s: 14, w: 700, f: 'var(--bad)', t: 'fc' }), '', '책상과 책장');
       function S(mv, on, hl, tx, t) { return { mv: mv, on: on, hl: hl, tx: tx, t: t }; }
       return eng(stage, [
         S({}, '', '', {}, '책상(메모리)에는 책을 <b>3권</b>만 펼 수 있고, 나머지는 책장(디스크)에 있습니다. 참조열 1 2 3 1 4 2를 <b>LRU</b>로 처리합니다.'),
@@ -651,14 +670,14 @@
       var bld = R(60, 30, 180, 196, 'm', { rx: 4, fill: 'var(--surface)' }) + R(76, 30, 54, 196, 'm', { rx: 0, fill: 'var(--paper)' });
       for (var f = 0; f <= 9; f++) bld += L(130, fy(f) + 0.5, 240, fy(f) + 0.5, 'var(--line)', null, { w: 1.5 }) + T(52, fy(f) - 4, f, { s: 12, a: 'end', f: 'var(--muted)', mono: 1 });
       bld += T(150, 20, '층 = 실린더', { s: 12, w: 700 });
-      var req = [1, 3, 6, 8];
-      var wait = req.map(function (f) { return G('w' + f, '<g transform="translate(150,' + fy(f) + ')">' + mini('bad') + '</g>' + R(162, fy(f) - 16, 40, 15, 'bad', { rx: 7, sw: 1.5 }) + T(182, fy(f) - 4, '요청', { s: 12, w: 700, f: 'var(--bad)' }), { m: 1, c: 's4-wt' }); }).join('');
-      var carG = G('car', R(0, -17, 50, 17, 'a', { rx: 3, fill: 'var(--accent)' }) + T(25, -4, '헤드', { s: 12, w: 700, f: 'var(--on-c)' }), { m: 1, x: 78, y: fy(4) });
+      var req = [1, 3, 6, 8], ph = PH();
+      var wait = req.map(function (f) { return G('w' + f, '<g transform="translate(150,' + fy(f) + ')">' + mini('bad') + '</g>' + (ph ? R(160, fy(f) - 21, 46, 21, 'bad', { rx: 8, sw: 1.5 }) : R(162, fy(f) - 16, 40, 15, 'bad', { rx: 7, sw: 1.5 })) + T(ph ? 183 : 182, fy(f) - 4, '요청', { s: 12, ps: 17, w: 700, f: 'var(--bad)' }), { m: 1, c: 's4-wt' }); }).join('');
+      var carG = G('car', (ph ? R(0, -22, 50, 22, 'a', { rx: 3, fill: 'var(--accent)' }) : R(0, -17, 50, 17, 'a', { rx: 3, fill: 'var(--accent)' })) + T(25, ph ? -5 : -4, '헤드', { s: 12, ps: 17, w: 700, f: 'var(--on-c)' }), { m: 1, x: 78, y: fy(4) });
       var X = function (f) { return 300 + 20 * f; }, Y = function (s) { return 74 + 26 * s; };
       var plot = T(390, 22, '헤드 이동 기록', { s: 13, w: 700 }) + L(296, 50, 486, 50, 'var(--muted)', null, { w: 1.5 });
       for (var g = 0; g <= 9; g++) plot += T(X(g), 44, g, { s: 12, f: req.indexOf(g) > -1 ? 'var(--bad)' : 'var(--muted)', w: req.indexOf(g) > -1 ? 700 : 400, mono: 1 });
-      plot += '<g class="s4-trail"></g>' + T(390, 232, '', { s: 14, w: 700, f: 'var(--accent)', t: 'dist' });
-      stage.innerHTML = svg(236, bld + wait + carG + plot, '', '엘리베이터와 이동 기록');
+      plot += '<g class="s4-trail"></g>' + T(390, ph ? 236 : 232, '', { s: 14, w: 700, f: 'var(--accent)', t: 'dist' });
+      stage.innerHTML = svg(ph ? 244 : 239, bld + wait + carG + plot, '', '엘리베이터와 이동 기록');
       var trail = stage.querySelector('.s4-trail');
       // 요청이 온 순서(FCFS 기준): 6 → 1 → 8 → 3
       var V = mode === 'fcfs' ? [[4], [6], [1], [8], [3]] : mode === 'sstf' ? [[4], [3], [1], [6], [8]] : mode === 'scan' ? [[4], [6], [8], [9], [3], [1]] : [[4], [6], [8], [9, 0], [1], [3]];
@@ -722,18 +741,23 @@
     init: function (stage, mode) {
       var m = MK();
       if (mode === 'dev') {
+        // 폰: viewBox 폭 388 로 좁혀 다시 배치 (PC 는 그대로)
+        var ph = PH(), q = ph ? { hx: 8, hw: 52, dx: 140, dw: 108, tx1: 300, tx2: 342, tw: 34, tc: 340, bx: 240, bw: 146, ps: 12.5 } :
+          { hx: 26, hw: 56, dx: 196, dw: 84, tx1: 410, tx2: 462, tw: 40, tc: 456, bx: 300, bw: 210, ps: 0 };
+        var dc = q.dx + q.dw / 2, hc = q.hx + q.hw / 2;
         var hs = [['A', 'aa', 40], ['B', 'bb', 112], ['C', 'cc', 184]].map(function (h) {
-          return G('h' + h[0], house(26, h[2] + 26, 56, 'c2', h[0]) + T(54, h[2] + 42, 'MAC ' + h[1], { s: 12, f: 'var(--muted)', mono: 1 }), { m: 1 });
+          return G('h' + h[0], house(q.hx, h[2] + 26, q.hw, 'c2', h[0]) + T(hc + (ph ? 0 : 0), h[2] + 42, 'MAC ' + h[1], { s: 12, ps: q.ps, f: 'var(--muted)', mono: 1 }), { m: 1 });
         }).join('');
-        var town = G('town', house(410, 120, 40, 'c4') + house(462, 120, 40, 'c4') + T(456, 146, '다른 동네', { s: 12, w: 700 }) + T(456, 162, '(다른 네트워크)', { s: 12, f: 'var(--muted)' }), { m: 1 });
-        var dev = G('dv', R(196, 96, 84, 56, 'a', { rx: 10, sw: 2.5, cls: 's4-b' }) + T(238, 120, '중계소', { s: 14, w: 700, f: 'var(--accent)', t: 'dvn' }) + T(238, 140, '?', { s: 12, f: 'var(--muted)', t: 'dvl' }), { m: 1 });
-        var aIn = L(96, 52, 192, 108, 'var(--ink)', m.m, { w: 2.5 }) + '<g transform="translate(118,58) rotate(30)">' + env('c4') + '</g>';
-        var aB = G('aB', L(194, 124, 100, 124, 'var(--bad)', m.b, { w: 3 }));
-        var aC = G('aC', L(196, 140, 100, 194, 'var(--bad)', m.b, { w: 3 }));
-        var aT = G('aT', L(282, 124, 400, 112, 'var(--bad)', m.b, { w: 3 }));
-        var road = L(280, 124, 404, 112, 'var(--line)', null, { w: 8 });
+        var town = G('town', house(q.tx1, 120, q.tw, 'c4') + house(q.tx2, 120, q.tw, 'c4') + T(q.tc, 146, '다른 동네', { s: 12, ps: q.ps, w: 700 }) + T(q.tc, 162, '(다른 네트워크)', { s: 12, ps: q.ps, f: 'var(--muted)' }), { m: 1 });
+        var dev = G('dv', R(q.dx, 96, q.dw, 56, 'a', { rx: 10, sw: 2.5, cls: 's4-b' }) + T(dc, 120, '중계소', { s: 14, ps: 13.5, w: 700, f: 'var(--accent)', t: 'dvn' }) + T(dc, ph ? 141 : 140, '?', { s: 12, ps: 13, f: 'var(--muted)', t: 'dvl' }), { m: 1 });
+        var hr = q.hx + q.hw, aIn = L(hr + 14, 52, q.dx - 4, 108, 'var(--ink)', m.m, { w: 2.5 }) + '<g transform="translate(' + (hr + 36) + ',' + (ph ? 62 : 58) + ') rotate(30)">' + env('c4') + '</g>';
+        var aB = G('aB', L(q.dx - 2, 124, hr + 18, 124, 'var(--bad)', m.b, { w: 3 }));
+        var aC = G('aC', L(q.dx, 140, hr + 18, 194, 'var(--bad)', m.b, { w: 3 }));
+        var aT = G('aT', L(q.dx + q.dw + 2, 124, q.tx1 - 10, 112, 'var(--bad)', m.b, { w: 3 }));
+        var road = L(q.dx + q.dw, 124, q.tx1 - 6, 112, 'var(--line)', null, { w: 8 });
+        var bc = q.bx + q.bw / 2;
         stage.innerHTML = svg(230, road + hs + town + dev + aIn + aB + aC + aT +
-          R(300, 176, 210, 44, 'm', { rx: 8 }) + T(405, 194, '받는 곳: C (MAC cc)', { s: 12, w: 700, t: 'to' }) + T(405, 211, '같은 동네', { s: 12, f: 'var(--muted)', t: 'to2' }), m.defs, '장비 3형제');
+          R(q.bx, 176, q.bw, 44, 'm', { rx: 8 }) + T(bc, 194, '받는 곳: C (MAC cc)', { s: 12, ps: q.ps, w: 700, t: 'to' }) + T(bc, 211, '같은 동네', { s: 12, ps: q.ps, f: 'var(--muted)', t: 'to2' }), m.defs, '장비 3형제', ph ? 388 : 0);
         return eng(stage, [
           { on: '', t: '집 A가 소포를 보냅니다. 가운데 <b>중계소</b>가 어떤 장비냐에 따라 전달 방식이 다릅니다.' },
           { on: 'aB aC', tx: { dvn: '허브', dvl: '1계층 물리' }, t: '<b>허브</b>(1계층) = 확성기. 누구 건지 보지 않고 <b>모든 집에</b> 다 보냅니다. 리피터도 같은 층.' },
@@ -745,14 +769,19 @@
       var F = [[7, '응용', '주문서 작성', 'HTTP · FTP · DNS'], [6, '표현', '번역·암호·압축', 'JPEG · MPEG'], [5, '세션', '통화 연결 유지', '대화 제어'],
         [4, '전송', '분실 확인', 'TCP · UDP'], [3, '네트워크', '배송 경로 찾기', '라우터 · IP'], [2, '데이터 링크', '옆 장비까지', '스위치 · 브리지'], [1, '물리', '전기 신호로 달림', '허브 · 리피터']];
       var fy = function (n) { return 14 + (7 - n) * 30; };
+      // 폰: 층 폭 292 + 오른쪽 소포 칸 64 (viewBox 폭 370), PC: 층 폭 360 + 소포 92
+      var ph = PH(), g = ph ? { x: 4, w: 292, c2: 108, px: 302, pw: 64 } : { x: 20, w: 360, c2: 140, px: 410, pw: 92 };
       var floors = F.map(function (f) {
         var y = fy(f[0]);
-        return G('f' + f[0], R(20, y, 360, 28, f[0] >= 5 ? 'c2' : f[0] === 4 ? 'ok' : f[0] === 3 ? 'a' : 'c4', { rx: 4, cls: 's4-b' }) +
-          T(30, y + 19, f[0] + ' ' + f[1], { s: 13, a: 'start', w: 700 }) + T(140, y + 19, f[2], { s: 12, a: 'start' }) + T(372, y + 19, f[3], { s: 12, a: 'end', f: 'var(--muted)' }), { m: 1 });
+        return G('f' + f[0], R(g.x, y, g.w, 28, f[0] >= 5 ? 'c2' : f[0] === 4 ? 'ok' : f[0] === 3 ? 'a' : 'c4', { rx: 4, cls: 's4-b' }) +
+          T(g.x + (ph ? 7 : 10), y + 19, f[0] + ' ' + f[1], { s: 13, a: 'start', w: 700 }) + T(g.c2, y + 19, f[2], { s: 12, a: 'start' }) + T(g.x + g.w - 8, y + 19, f[3], { s: 12, a: 'end', f: 'var(--muted)' }), { m: 1 });
       }).join('');
-      var pk = G('pk', R(0, 0, 92, 24, 'c4', { rx: 4, sw: 2.5, fill: 'var(--c4-soft)' }) + L(46, 0, 46, 24, 'var(--c4)', null, { w: 1.5 }) + T(46, 17, '메시지', { s: 12, w: 700, t: 'u' }), { m: 1, x: 410, y: fy(7) + 2 });
-      stage.innerHTML = svg(232, floors + L(456, 30, 456, 214, 'var(--muted)', m.m, { w: 2, dash: '4 4' }) + pk + T(456, 228, '보내는 쪽: 위 → 아래', { s: 12, f: 'var(--muted)' }), m.defs, '7층 빌딩');
-      function at(n) { return { pk: [410, fy(n) + 2] }; }
+      var pc = g.pw / 2;
+      var pk = G('pk', R(0, 0, g.pw, 24, 'c4', { rx: 4, sw: 2.5, fill: 'var(--c4-soft)' }) + (ph ? '' : L(pc, 0, pc, 24, 'var(--c4)', null, { w: 1.5 })) + T(pc, 17, '메시지', { s: 12, w: 700, t: 'u' }), { m: 1, x: g.px, y: fy(7) + 2 });
+      var ax = g.px + pc;
+      stage.innerHTML = svg(ph ? 252 : 232, floors + L(ax, 30, ax, 214, 'var(--muted)', m.m, { w: 2, dash: '4 4' }) + pk +
+        (ph ? T(ax, 230, '보내는 쪽', { s: 12, f: 'var(--muted)' }) + T(ax, 245, '위 → 아래', { s: 12, f: 'var(--muted)' }) : T(456, 228, '보내는 쪽: 위 → 아래', { s: 12, f: 'var(--muted)' })), m.defs, '7층 빌딩', ph ? 370 : 0);
+      function at(n) { return { pk: [g.px, fy(n) + 2] }; }
       return eng(stage, [
         { on: '', mv: at(7), t: '보내는 데이터는 7층 택배 회사의 <b>위층에서 아래층으로</b> 내려가며, 층마다 맡은 일을 하나씩 합니다.' },
         { on: '', hl: 'f7 f6 f5', mv: at(6), tx: { u: '메시지' }, t: '7~5층(응용·표현·세션): 내용을 쓰고, 형식을 바꾸고(코드 변환·암호·압축), 대화를 이어 줍니다. 단위 = <b>메시지</b>.' },
@@ -776,19 +805,24 @@
       var tcp = G('tcp', title('등기우편 = TCP') + at(60, 200, man('a')) + T(60, 220, '보냄', { s: 12 }) + at(460, 200, man('c2')) + T(460, 220, '받음', { s: 12 }) +
         L(110, 60, 410, 60, 'var(--line)', null, { w: 1.5, dash: '4 4' }) + L(110, 160, 410, 160, 'var(--line)', null, { w: 1.5, dash: '4 4' }) +
         [0, 1, 2].map(function (k) { return fly(env('a', String(k + 1)), 86, 44 + k * 30, 300, 0, 0.15 + k * 0.3); }).join('') +
-        [0, 1, 2].map(function (k) { return fly(R(0, 0, 60, 22, 'ok', { rx: 11 }) + T(30, 16, '받음 ' + (k + 1), { s: 12, w: 700, f: 'var(--ok)' }), 380, 140, -290 + k * 64, 0, 0.9 + k * 0.3); }).join('') +
+        [0, 1, 2].map(function (k) { return fly(R(0, 0, 60, 22, 'ok', { rx: 11 }) + T(30, PH() ? 17 : 16, '받음 ' + (k + 1), { s: 12, ps: 16.5, w: 700, f: 'var(--ok)' }), 380, 140, -290 + k * 64, 0, 0.9 + k * 0.3); }).join('') +
         T(260, 196, '번호 붙여 보내고, 받았는지 확인', { s: 12, f: 'var(--muted)' }));
       var houses = [270, 335, 400, 465].map(function (x) { return house(x - 20, 210, 40, 'c2'); }).join('');
       var udp = G('udp', title('전단지 뿌리기 = UDP') + houses + at(60, 200, man('c4')) +
         [[186, 40], [251, 44], [316, 40], [381, 44]].map(function (t, k) { return fly(R(0, 0, 18, 24, 'c4', { rx: 2 }), 84, 120, t[0], t[1], 0.1 + k * 0.15); }).join('') +
-        fly(R(0, 0, 18, 24, 'bad', { rx: 2 }), 84, 120, 110, 80, 0.7) + T(200, 236, '놓쳐도 그만', { s: 12, w: 700, f: 'var(--bad)' }) +
+        fly(R(0, 0, 18, 24, 'bad', { rx: 2 }), 84, 120, 110, PH() ? 70 : 80, 0.7) + T(200, PH() ? 232 : 236, '놓쳐도 그만', { s: 12, ps: 16.5, w: 700, f: 'var(--bad)' }) +
         T(140, 70, '확인 없이 빠르게', { s: 12, f: 'var(--muted)' }));
       var dns = G('dns', title('전화번호부 = DNS') + at(64, 200, man('a')) + R(14, 46, 140, 40, 'a', { rx: 12, fill: 'var(--surface)' }) + T(84, 71, '"school.kr" 번호?', { s: 12, w: 700 }) +
-        '<path d="M180,70 L260,80 L340,70 L340,190 L260,200 L180,190 Z" fill="var(--surface)" stroke="var(--c4)" stroke-width="2.5" stroke-linejoin="round"/>' + L(260, 80, 260, 200, 'var(--c4)', null, { w: 2 }) +
-        T(220, 110, 'news.kr', { s: 12, f: 'var(--muted)', mono: 1 }) + T(300, 110, '10.0.0.3', { s: 12, f: 'var(--muted)', mono: 1 }) +
-        R(186, 128, 148, 26, 'bad', { rx: 4 }) + T(220, 146, 'school.kr', { s: 12, w: 700, mono: 1 }) + T(300, 146, '10.0.0.7', { s: 12, w: 700, mono: 1 }) +
-        T(220, 176, 'shop.kr', { s: 12, f: 'var(--muted)', mono: 1 }) + T(300, 176, '10.0.0.9', { s: 12, f: 'var(--muted)', mono: 1 }) +
-        '<g class="s4-late">' + L(344, 141, 384, 141, 'var(--bad)', m.b, { w: 3 }) + R(390, 124, 116, 34, 'ok', { rx: 8 }) + T(448, 146, 'IP 10.0.0.7', { s: 13, w: 700, f: 'var(--ok)', mono: 1 }) + '</g>' +
+        // 폰: 전화번호부를 넓혀(160~370) 글자 16.5
+        (function () {
+          var ph = PH(), l = ph ? 160 : 180, r = ph ? 370 : 340, c = (l + r) / 2, a1 = ph ? 212 : 220, a2 = ph ? 318 : 300, fs = { s: 12, ps: 16.5, mono: 1 };
+          function o(x) { var k = {}; for (var n in fs) k[n] = fs[n]; for (n in x) k[n] = x[n]; return k; }
+          return '<path d="M' + l + ',70 L' + c + ',80 L' + r + ',70 L' + r + ',190 L' + c + ',200 L' + l + ',190 Z" fill="var(--surface)" stroke="var(--c4)" stroke-width="2.5" stroke-linejoin="round"/>' + L(c, 80, c, 200, 'var(--c4)', null, { w: 2 }) +
+            T(a1, 110, 'news.kr', o({ f: 'var(--muted)' })) + T(a2, 110, '10.0.0.3', o({ f: 'var(--muted)' })) +
+            (ph ? R(l + 5, 126, r - l - 10, 30, 'bad', { rx: 4 }) : R(186, 128, 148, 26, 'bad', { rx: 4 })) + T(a1, ph ? 147 : 146, 'school.kr', o({ w: 700 })) + T(a2, ph ? 147 : 146, '10.0.0.7', o({ w: 700 })) +
+            T(a1, 176, 'shop.kr', o({ f: 'var(--muted)' })) + T(a2, 176, '10.0.0.9', o({ f: 'var(--muted)' })) +
+            '<g class="s4-late">' + L(r + 4, 141, ph ? 396 : 384, 141, 'var(--bad)', m.b, { w: 3 }) + (ph ? R(400, 124, 116, 34, 'ok', { rx: 8 }) : R(390, 124, 116, 34, 'ok', { rx: 8 })) + T(ph ? 458 : 448, 146, 'IP 10.0.0.7', { s: 13, w: 700, f: 'var(--ok)', mono: 1 }) + '</g>';
+        })() +
         T(260, 224, '이름 → IP 주소', { s: 12, f: 'var(--muted)' }));
       var arpH = [['10.0.0.4', 'aa', 290], ['10.0.0.5', 'bb', 370], ['10.0.0.6', 'cc', 450]].map(function (h) {
         return house(h[2] - 24, 212, 48, h[1] === 'bb' ? 'ok' : 'c2') + T(h[2], 228, 'MAC ' + h[1], { s: 12, mono: 1, f: 'var(--muted)' }) + T(h[2], 140, h[0], { s: 12, mono: 1, w: 700 });
@@ -798,11 +832,14 @@
         R(20, 50, 210, 40, 'c4', { rx: 12, fill: 'var(--surface)' }) + T(125, 75, '"10.0.0.5 누구세요?"', { s: 13, w: 700 }) + arpH +
         '<g class="s4-late">' + R(296, 50, 196, 40, 'ok', { rx: 12 }) + T(394, 75, '"저요! MAC bb"', { s: 13, w: 700, f: 'var(--ok)' }) + L(380, 92, 372, 118, 'var(--ok)', null, { w: 2 }) + '</g>');
       var wins = [['21 FTP', '22 SSH'], ['23 Telnet', '25 SMTP'], ['53 DNS', '80 HTTP'], ['110 POP3', '443 HTTPS']];
-      var port = G('port', title('포트 = 건물 창구 번호') + R(176, 52, 168, 170, 'm', { rx: 6, fill: 'var(--surface)' }) + R(206, 38, 108, 22, 'a', { rx: 6 }) + T(260, 54, '건물 주소 = IP', { s: 12, w: 700, f: 'var(--accent)' }) +
+      // 폰: 건물을 넓혀(120~360) 창구 글자 16.5, 옆 설명은 세 줄
+      var pp = PH() ? { bx: 120, bw: 240, wx: 128, wd: 116, ww: 108, dx: 286 } : { bx: 176, bw: 168, wx: 186, wd: 78, ww: 70, dx: 268 }, pc = pp.bx + pp.bw / 2;
+      var port = G('port', title('포트 = 건물 창구 번호') + R(pp.bx, 52, pp.bw, 170, 'm', { rx: 6, fill: 'var(--surface)' }) + (PH() ? R(pc - 70, 36, 140, 26, 'a', { rx: 6 }) : R(206, 38, 108, 22, 'a', { rx: 6 })) + T(pc, PH() ? 55 : 54, '건물 주소 = IP', { s: 12, ps: 16.5, w: 700, f: 'var(--accent)' }) +
         wins.map(function (r, i) {
-          return r.map(function (w, j) { var x = 186 + j * 78, y = 70 + i * 37, on = w === '80 HTTP'; return R(x, y, 70, 30, on ? 'bad' : 'c2', { rx: 4 }) + T(x + 35, y + 20, w, { s: 12, w: on ? 700 : 400 }); }).join('');
-        }).join('') + at(50, 200, man('ok')) + fly(env('ok', ':80'), 70, 136, 268, 10, 0.2) +
-        T(440, 106, '같은 건물이라도', { s: 12, f: 'var(--muted)' }) + T(440, 124, '창구로 서비스 구분', { s: 12, f: 'var(--muted)' }));
+          return r.map(function (w, j) { var x = pp.wx + j * pp.wd, y = 70 + i * 37, on = w === '80 HTTP'; return R(x, y, pp.ww, 30, on ? 'bad' : 'c2', { rx: 4 }) + T(x + pp.ww / 2, PH() ? y + 21 : y + 20, w, { s: 12, ps: 16.5, w: on ? 700 : 400 }); }).join('');
+        }).join('') + at(50, 200, man('ok')) + fly(env('ok', ':80'), 70, 136, pp.dx, 10, 0.2) +
+        (PH() ? T(446, 98, '같은 건물이라도', { s: 16.5, f: 'var(--muted)' }) + T(446, 120, '창구로', { s: 16.5, f: 'var(--muted)' }) + T(446, 142, '서비스 구분', { s: 16.5, f: 'var(--muted)' }) :
+          T(440, 106, '같은 건물이라도', { s: 12, f: 'var(--muted)' }) + T(440, 124, '창구로 서비스 구분', { s: 12, f: 'var(--muted)' })));
       var sumI = [['등기우편', 'TCP', 'a'], ['전단지', 'UDP', 'c4'], ['전화번호부', 'DNS', 'c2'], ['외치기', 'ARP', 'ok'], ['창구 번호', '포트', 'bad']];
       var sum = G('sum', T(260, 40, '통신 규칙 = 동네 우편 생활', { s: 15, w: 700 }) + sumI.map(function (s, k) {
         var x = 12 + 101 * k;
@@ -829,7 +866,7 @@
       for (var b = 0; b < 32; b++) bits += '<rect class="s4-bit" data-k="' + b + '" x="' + (40 + b * 13.75) + '" y="28" width="12.5" height="20" rx="2"/>';
       var oct = [0, 1, 2, 3].map(function (j) { return T(95 + 110 * j, 66, ['192', '168', '1', '0'][j], { s: 14, w: 700, mono: 1, t: 'o' + j }); }).join('') +
         T(205, 86, '네트워크 = 단지·동', { s: 12, w: 700, f: 'var(--accent)', t: 'nl' }) + T(425, 86, '호스트 = 호수', { s: 12, w: 700, f: 'var(--c2)', t: 'hl' }) +
-        T(260, 18, '', { s: 12, f: 'var(--muted)', t: 'top' });
+        T(260, PH() ? 21 : 18, '', { s: 12, ps: 15.5, f: 'var(--muted)', t: 'top' });
       var win = '';
       for (var s = 0; s < 4; s++) for (var r = 0; r < 4; r++) for (var c = 0; c < 16; c++) {
         win += '<rect class="s4-w" data-s="' + s + '" data-i="' + (r * 16 + c) + '" x="' + (46 + s * 110 + c * 6.4) + '" y="' + (106 + r * 21) + '" width="4.4" height="13" rx="1"/>';

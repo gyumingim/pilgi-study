@@ -58,7 +58,9 @@
   function tg(el, c, on) { el.classList.toggle(c, !!on); }
   function show(el, on) { el.classList.toggle('s2-off', !on); }
   function replay(el, c) { el.classList.remove(c); el.getBoundingClientRect(); el.classList.add(c); }
-  function svg(h, inner) { return '<svg viewBox="0 0 520 ' + h + '" class="svg" role="img">' + inner + '</svg>'; }
+  function svg(h, inner, w) { return '<svg viewBox="0 0 ' + (w || 520) + ' ' + h + '" class="svg" role="img">' + inner + '</svg>'; }
+  // 폰(화면 600 이하)이면 좁고 긴 배치를 쓴다 (폰에서 그림 글자 12px 이상). 카드를 열 때마다 init 에서 다시 정해짐
+  function isPH() { return !!(window.matchMedia && matchMedia('(max-width:600px)').matches); }
   function T(x, y, s, o) {
     o = o || {};
     return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 13) + '" fill="' + (o.f || 'var(--ink)') + '"' +
@@ -79,9 +81,10 @@
     return '<g class="' + (cls || '') + '"><rect x="' + (x - w / 2) + '" y="' + (y - 12) + '" width="' + w + '" height="24" rx="12" fill="' + soft + '" stroke="' + col + '" stroke-width="1.8"/>' +
       T(x, y + 5, txt, { s: 12, f: col, w: 700 }) + '</g>';
   }
-  function legend(x, y, w, lines) {
-    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (lines.length * 19 + 12) + '" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
-      lines.map(function (l, k) { return T(x + 10, y + 21 + k * 19, l, { a: 'start', s: 12 }); }).join('');
+  function legend(x, y, w, lines, fs) {
+    var lh = fs ? fs + 7 : 19;
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (lines.length * lh + 12) + '" rx="8" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+      lines.map(function (l, k) { return T(x + 10, y + 21 + (fs ? fs - 12 : 0) + k * lh, l, { a: 'start', s: fs || 12 }); }).join('');
   }
 
   /* =====================================================================
@@ -89,18 +92,24 @@
      ===================================================================== */
   function stackScene(stage) {
     var mk = marker('var(--accent)');
-    stage.innerHTML = svg(230, mk.def +
-      '<rect x="170" y="196" width="180" height="10" rx="4" fill="var(--muted)"/>' +
-      '<rect x="255" y="206" width="10" height="18" rx="2" fill="var(--muted)"/>' +
+    // 폰: 폭 380, 접시를 왼쪽·'맨 위' 화살표를 오른쪽에서, 정리 상자는 아래로 (글자 15~16)
+    var ph = isPH(), cx = ph ? 150 : 260;
+    stage.innerHTML = svg(ph ? 316 : 230, mk.def +
+      '<rect x="' + (cx - 90) + '" y="196" width="180" height="10" rx="4" fill="var(--muted)"/>' +
+      '<rect x="' + (cx - 5) + '" y="206" width="10" height="18" rx="2" fill="var(--muted)"/>' +
       ['A', 'B', 'C'].map(function (p, k) {
-        return '<g class="s2-m s2-pl" data-k="' + k + '"><rect x="200" y="0" width="120" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-          '<ellipse cx="260" cy="11" rx="34" ry="5" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".5"/>' +
-          T(260, 16, p, { f: 'var(--accent)', w: 700, s: 14 }) + '</g>';
+        return '<g class="s2-m s2-pl" data-k="' + k + '"><rect x="' + (cx - 60) + '" y="0" width="120" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
+          '<ellipse cx="' + cx + '" cy="11" rx="34" ry="5" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".5"/>' +
+          T(cx, ph ? 17 : 16, p, { f: 'var(--accent)', w: 700, s: ph ? 16 : 14 }) + '</g>';
       }).join('') +
-      '<g class="s2-m s2-top"><line x1="120" y1="0" x2="192" y2="0" stroke="var(--accent)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
-      T(116, 5, '맨 위(Top)', { a: 'end', s: 13, f: 'var(--accent)', w: 700 }) + '</g>' +
-      T(430, 28, '꺼낸 접시 (Pop)', { s: 12, f: 'var(--muted)', c: 's2-f s2-poplb' }) +
-      '<g class="s2-f s2-map">' + legend(362, 120, 150, ['올리기 = Push', '꺼내기 = Pop', '나중 것 먼저 = LIFO']) + '</g>');
+      (ph ? '<g class="s2-m s2-top"><line x1="286" y1="0" x2="218" y2="0" stroke="var(--accent)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
+          T(290, 5, '맨 위(Top)', { a: 'start', s: 15, f: 'var(--accent)', w: 700 }) + '</g>' +
+          T(310, 28, '꺼낸 접시 (Pop)', { s: 15, f: 'var(--muted)', c: 's2-f s2-poplb' }) +
+          '<g class="s2-f s2-map">' + legend(60, 234, 260, ['올리기 = Push', '꺼내기 = Pop', '나중 것 먼저 = LIFO'], 15) + '</g>'
+        : '<g class="s2-m s2-top"><line x1="120" y1="0" x2="192" y2="0" stroke="var(--accent)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
+          T(116, 5, '맨 위(Top)', { a: 'end', s: 13, f: 'var(--accent)', w: 700 }) + '</g>' +
+          T(430, 28, '꺼낸 접시 (Pop)', { s: 12, f: 'var(--muted)', c: 's2-f s2-poplb' }) +
+          '<g class="s2-f s2-map">' + legend(362, 120, 150, ['올리기 = Push', '꺼내기 = Pop', '나중 것 먼저 = LIFO']) + '</g>'), ph ? 380 : 520);
     var pl = q(stage, '.s2-pl'), top = one(stage, '.s2-top'), poplb = one(stage, '.s2-poplb'), map = one(stage, '.s2-map');
     var S = [
       [0, 0, '빈 받침대입니다. 접시를 한 장씩 쌓아 보겠습니다.'],
@@ -115,7 +124,7 @@
       pl.forEach(function (e, k) {
         var on = k < cnt;
         show(e, on);
-        if (popped && k === cnt - 1) mv(e, 170, 40);
+        if (popped && k === cnt - 1) mv(e, ph ? 160 : 170, 40);
         else mv(e, 0, on ? 170 - k * 26 : 20);
       });
       var t = cnt - 1 - popped;
@@ -127,17 +136,20 @@
   }
   function queueScene(stage) {
     var who = [['A', 'var(--c2)'], ['B', 'var(--ok)'], ['C', 'var(--c4)'], ['D', 'var(--accent)']];
-    stage.innerHTML = svg(230,
-      '<line x1="10" y1="200" x2="515" y2="200" stroke="var(--line)" stroke-width="2"/>' +
-      '<rect x="24" y="38" width="64" height="24" rx="6" fill="var(--c2)"/>' + T(56, 55, '창구', { s: 13, f: 'var(--on-c)', w: 700 }) +
+    // 폰: 폭 380, 줄 간격 64, 정리 상자는 창구 오른쪽 위 (글자 15)
+    var ph = isPH(), f = ph ? 15 : 12, W = ph ? 380 : 520, x0 = ph ? 130 : 150;
+    stage.innerHTML = svg(ph ? 234 : 230,
+      '<line x1="10" y1="200" x2="' + (W - 5) + '" y2="200" stroke="var(--line)" stroke-width="2"/>' +
+      '<rect x="24" y="38" width="64" height="24" rx="6" fill="var(--c2)"/>' + T(56, ph ? 56 : 55, '창구', { s: ph ? 15 : 13, f: 'var(--on-c)', w: 700 }) +
       man(56, 124, 'var(--muted)') +
       '<rect x="18" y="120" width="78" height="80" rx="6" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' +
       who.map(function (w) {
-        return '<g class="s2-m s2-q">' + man(0, 200, w[1]) + T(0, 194, w[0], { s: 13, f: 'var(--on-c)', w: 700 }) + '</g>';
+        return '<g class="s2-m s2-q">' + man(0, 200, w[1]) + T(0, ph ? 195 : 194, w[0], { s: ph ? 15 : 13, f: 'var(--on-c)', w: 700 }) + '</g>';
       }).join('') +
-      T(150, 220, '앞(Front)', { s: 12, f: 'var(--c2)', w: 700, c: 's2-f s2-front' }) +
-      '<g class="s2-m s2-rear">' + T(0, 140, '뒤(Rear)', { s: 12, f: 'var(--accent)', w: 700 }) + '<path d="M0 145v8" stroke="var(--accent)" stroke-width="2"/></g>' +
-      '<g class="s2-f s2-map">' + legend(350, 18, 162, ['먼저 온 손님 먼저 = FIFO', '나가는 끝 = Front', '들어오는 끝 = Rear']) + '</g>');
+      T(x0, ph ? 224 : 220, '앞(Front)', { s: f, f: 'var(--c2)', w: 700, c: 's2-f s2-front' }) +
+      '<g class="s2-m s2-rear">' + T(0, 140, '뒤(Rear)', { s: f, f: 'var(--accent)', w: 700 }) + '<path d="M0 145v8" stroke="var(--accent)" stroke-width="2"/></g>' +
+      '<g class="s2-f s2-map">' + (ph ? legend(108, 10, 262, ['먼저 온 손님 먼저 = FIFO', '나가는 끝 = Front', '들어오는 끝 = Rear'], 15)
+        : legend(350, 18, 162, ['먼저 온 손님 먼저 = FIFO', '나가는 끝 = Front', '들어오는 끝 = Rear'])) + '</g>', W);
     var ps = q(stage, '.s2-q'), rear = one(stage, '.s2-rear'), front = one(stage, '.s2-front'), map = one(stage, '.s2-map');
     var P = [ // -1 = 아직 안 옴, 'o' = 업무 마치고 나감
       [-1, 0, 0, 0, 'o', 'o', 'o'],
@@ -152,13 +164,13 @@
       '맨 앞 A 가 업무를 마치고 나갑니다 (<b>앞(Front)에서 삭제</b>). B·C 는 한 칸씩 앞으로.',
       '새 손님 D 는 다시 맨 뒤에 섭니다.',
       '먼저 온 A 가 먼저 나감 = <b>FIFO</b>. 나가는 끝 = Front, 들어오는 끝 = Rear. 작업 스케줄링·BFS 가 이 방식입니다.'];
-    function sx(s) { return 150 + s * 72; }
+    function sx(s) { return ph ? 130 + s * 64 : 150 + s * 72; }
     return { n: C.length, draw: function (i) {
       var last = -1;
       ps.forEach(function (e, k) {
         var s = P[k][i];
         if (s === 'o') { show(e, false); mv(e, 60, 0); }
-        else if (s < 0) { show(e, false); mv(e, 560, 0); }
+        else if (s < 0) { show(e, false); mv(e, ph ? 420 : 560, 0); }
         else { show(e, true); mv(e, sx(s), 0); if (s > last) last = s; }
       });
       show(rear, last >= 0); mv(rear, sx(Math.max(last, 0)), 0);
@@ -178,29 +190,31 @@
   reg('트리 · 그래프', {
     title: '회사 조직도 = 트리', speed: 1900,
     init: function (stage) {
+      var ph = isPH(); // 폰: 글자 16, 차수 동그라미 크게
+      function z(n) { return ph ? 16 : n; }
       var N = { A: [260, 38, '사장'], B: [150, 108, '부장'], C: [370, 108, '부장'], D: [90, 180, '사원'], E: [210, 180, '사원'], F: [430, 180, '사원'], G: [310, 180, ''] };
       var E = [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'F']];
       function node(k) {
         var n = N[k], x = n[0], y = n[1];
         if (k === 'G') return '<g class="s2-f s2-ghost"><rect x="' + (x - 42) + '" y="' + (y - 17) + '" width="84" height="34" rx="10" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>' +
-          T(x, y + 5, '빈자리', { s: 12, f: 'var(--muted)' }) + '</g>';
+          T(x, y + 5, '빈자리', { s: z(12), f: 'var(--muted)' }) + '</g>';
         return '<g class="s2-node s2-c" data-k="' + k + '"><rect x="' + (x - 42) + '" y="' + (y - 17) + '" width="84" height="34" rx="10"/>' +
           '<circle cx="' + (x - 27) + '" cy="' + (y - 4) + '" r="5" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/>' +
           '<rect x="' + (x - 33) + '" y="' + (y + 2) + '" width="12" height="9" rx="4" fill="var(--c2)"/>' +
-          T(x + 8, y + 5, k + ' ' + n[2], { s: 14, w: 700 }) + '</g>';
+          T(x + 8, y + 5, k + ' ' + n[2], { s: z(14), w: 700 }) + '</g>';
       }
       function badge(k, d) {
         var n = N[k];
-        return '<g class="s2-f s2-deg"><circle cx="' + (n[0] + 40) + '" cy="' + (n[1] - 17) + '" r="10" fill="var(--c4)"/>' +
-          T(n[0] + 40, n[1] - 12.5, d, { s: 12, f: 'var(--on-c)', w: 700 }) + '</g>';
+        return '<g class="s2-f s2-deg"><circle cx="' + (n[0] + 40) + '" cy="' + (n[1] - 17) + '" r="' + (ph ? 13 : 10) + '" fill="var(--c4)"/>' +
+          T(n[0] + 40, n[1] - (ph ? 11.5 : 12.5), d, { s: z(12), f: 'var(--on-c)', w: 700 }) + '</g>';
       }
       stage.innerHTML = svg(230,
         E.map(function (e) { var a = N[e[0]], b = N[e[1]]; return '<line x1="' + a[0] + '" y1="' + (a[1] + 17) + '" x2="' + b[0] + '" y2="' + (b[1] - 17) + '" stroke="var(--line)" stroke-width="2.5"/>'; }).join('') +
         '<line class="s2-f s2-ghost" x1="370" y1="125" x2="310" y2="163" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>' +
         ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(node).join('') +
         badge('A', 2) + badge('B', 2) + badge('C', 1) +
-        '<g class="s2-f s2-lay">' + T(6, 43, '1층', { a: 'start', s: 12, f: 'var(--muted)' }) + T(6, 113, '2층', { a: 'start', s: 12, f: 'var(--muted)' }) + T(6, 185, '3층', { a: 'start', s: 12, f: 'var(--muted)' }) +
-        T(512, 34, '1 + 2 + 4 = 7명', { a: 'end', s: 13, f: 'var(--c4)', w: 700 }) + T(512, 54, '= 2³ − 1', { a: 'end', s: 13, f: 'var(--c4)', w: 700 }) + '</g>');
+        '<g class="s2-f s2-lay">' + T(6, 43, '1층', { a: 'start', s: z(12), f: 'var(--muted)' }) + T(6, 113, '2층', { a: 'start', s: z(12), f: 'var(--muted)' }) + T(6, 185, '3층', { a: 'start', s: z(12), f: 'var(--muted)' }) +
+        T(512, 34, '1 + 2 + 4 = 7명', { a: 'end', s: z(13), f: 'var(--c4)', w: 700 }) + T(512, 54, '= 2³ − 1', { a: 'end', s: z(13), f: 'var(--c4)', w: 700 }) + '</g>');
       var nodes = q(stage, '.s2-node'), deg = q(stage, '.s2-deg'), ghost = q(stage, '.s2-ghost'), lay = one(stage, '.s2-lay');
       var C = ['회사 조직도를 그렸습니다. 위에서 아래로 가지처럼 갈라지는 모양 = <b>트리</b>입니다.',
         '맨 위 사장 A 가 <b>루트(Root)</b>입니다. 모든 줄이 사장에서 시작합니다.',
@@ -291,30 +305,36 @@
   reg('정렬 · 검색', {
     title: '사물함 번호 계산 = 해싱', speed: 2000,
     init: function (stage) {
-      function lx(k) { return 250 + k * 36 + 17; }
+      // 폰: 폭 380, 계산기를 위·사물함 7칸을 아래 전체 폭으로, 글자 14~17
+      var ph = isPH();
+      var G = ph ? { W: 380, H: 318, l0: 15, ls: 50, lw: 46, ly: 140, cal: [170, 26, 200, 88], calT: [270, 50, 72, 102], keyLb: [70, 30], col: 132, syn: 284, map: [286, 308], ty: 235,
+          f: { s: 15, m: 14, d: 18, n: 15, k: 15, lb: 14 }, W0: [[30, 68], [70, 68], [110, 68]] }
+        : { W: 520, H: 230, l0: 250, ls: 36, lw: 34, ly: 60, cal: [110, 82, 112, 76], calT: [166, 102, 120, 146], keyLb: [40, 50], col: 50, syn: 200, map: [200, 220], ty: 155,
+          f: { s: 12, m: 12, d: 14, n: 13, k: 13, lb: 12 }, W0: [[45, 80], [45, 120], [45, 160]] };
+      function lx(k) { return G.l0 + k * G.ls + G.lw / 2; }
       var lockers = '';
       for (var k = 0; k < 7; k++) {
-        lockers += '<g class="s2-lk s2-c" data-k="' + k + '"><rect class="door" x="' + (250 + k * 36) + '" y="60" width="34" height="120" rx="4"/>' +
-          T(lx(k), 78, k, { s: 13, f: 'var(--muted)', w: 700 }) +
-          '<rect x="' + (lx(k) + 9) + '" y="90" width="4" height="12" rx="2" fill="var(--line)"/></g>';
+        lockers += '<g class="s2-lk s2-c" data-k="' + k + '"><rect class="door" x="' + (G.l0 + k * G.ls) + '" y="' + G.ly + '" width="' + G.lw + '" height="120" rx="4"/>' +
+          T(lx(k), G.ly + 18, k, { s: G.f.n, f: 'var(--muted)', w: 700 }) +
+          '<rect x="' + (lx(k) + 9) + '" y="' + (G.ly + 30) + '" width="4" height="12" rx="2" fill="var(--line)"/></g>';
       }
       var keys = [15, 23, 8];
-      stage.innerHTML = svg(230,
-        T(40, 50, '열쇠 번호', { s: 12, f: 'var(--muted)' }) +
-        '<rect x="110" y="82" width="112" height="76" rx="10" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-        T(166, 102, '번호 계산기', { s: 13, f: 'var(--c4)', w: 700 }) +
-        T(166, 120, '÷ 7 의 나머지', { s: 12, f: 'var(--c4)' }) +
-        T(166, 146, '', { s: 14, w: 700, c: 's2-disp' }) +
+      stage.innerHTML = svg(G.H,
+        T(G.keyLb[0], G.keyLb[1], '열쇠 번호', { s: G.f.lb, f: 'var(--muted)' }) +
+        '<rect x="' + G.cal[0] + '" y="' + G.cal[1] + '" width="' + G.cal[2] + '" height="' + G.cal[3] + '" rx="10" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
+        T(G.calT[0], G.calT[1], '번호 계산기', { s: ph ? 15 : 13, f: 'var(--c4)', w: 700 }) +
+        T(G.calT[0], G.calT[2], '÷ 7 의 나머지', { s: G.f.m, f: 'var(--c4)' }) +
+        T(G.calT[0], G.calT[3], '', { s: G.f.d, w: 700, c: 's2-disp' }) +
         '<g class="s2-lks">' + lockers + '</g>' +
-        T(303, 50, '충돌!', { s: 13, w: 700, f: 'var(--bad)', c: 's2-f s2-col' }) +
-        T(303, 200, '15 · 8 = 동의어', { s: 12, w: 700, f: 'var(--bad)', c: 's2-f s2-syn' }) +
+        T(lx(1), G.col, '충돌!', { s: ph ? 15 : 13, w: 700, f: 'var(--bad)', c: 's2-f s2-col' }) +
+        T(ph ? 98 : 303, G.syn, '15 · 8 = 동의어', { s: G.f.s, w: 700, f: 'var(--bad)', c: 's2-f s2-syn' }) +
         keys.map(function (n) {
-          return '<g class="s2-m s2-tag"><circle r="15" fill="var(--c2)"/>' + T(0, 5, n, { s: 13, f: 'var(--on-c)', w: 700 }) + '</g>';
+          return '<g class="s2-m s2-tag"><circle r="' + (ph ? 17 : 15) + '" fill="var(--c2)"/>' + T(0, ph ? 5.5 : 5, n, { s: G.f.k, f: 'var(--on-c)', w: 700 }) + '</g>';
         }).join('') +
-        '<g class="s2-f s2-map">' + T(10, 200, '열쇠 번호 = 키 · 계산기 = 해싱 함수', { a: 'start', s: 12 }) + T(10, 220, '칸 = 주소 · 같은 칸 = 충돌', { a: 'start', s: 12 }) + '</g>');
+        '<g class="s2-f s2-map">' + T(10, G.map[0], '열쇠 번호 = 키 · 계산기 = 해싱 함수', { a: 'start', s: G.f.s }) + T(10, G.map[1], '칸 = 주소 · 같은 칸 = 충돌', { a: 'start', s: G.f.s }) + '</g>', G.W);
       var tags = q(stage, '.s2-tag'), disp = one(stage, '.s2-disp'), l1 = one(stage, '.s2-lk[data-k="1"]');
       var col = one(stage, '.s2-col'), syn = one(stage, '.s2-syn'), map = one(stage, '.s2-map');
-      var W = [[45, 80], [45, 120], [45, 160]];
+      var W = G.W0;
       var POS = [ // null = 대기, [칸, 높이]
         [null, [1, 0], [1, 0], [1, 0], [1, 0], [1, 0], [1, 0]],
         [null, null, [2, 0], [2, 0], [2, 0], [2, 0], [2, 0]],
@@ -332,7 +352,7 @@
         tags.forEach(function (e, k) {
           var p = POS[k][i];
           if (!p) mv(e, W[k][0], W[k][1]);
-          else mv(e, lx(p[0]), 155 - p[1] * 36);
+          else mv(e, lx(p[0]), G.ty - p[1] * 36);
         });
         disp.textContent = D[i];
         tg(l1, 'bad', i === 3); tg(one(stage, '.s2-lk[data-k="2"]'), 'bad', i === 4);
@@ -373,12 +393,13 @@
       return d;
     }
     function fmt(v) { v = Math.round(v); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    var ph = isPH(), fa = ph ? 17 : 12; // 폰: 축 이름 글자 17
     var grid = '';
     [4, 8, 12, 16].forEach(function (n) { grid += '<line x1="' + X(n) + '" y1="30" x2="' + X(n) + '" y2="215" stroke="var(--line)" stroke-width="1" opacity=".6"/>' + T(X(n), 231, n, { s: 12, f: 'var(--muted)' }); });
-    stage.innerHTML = svg(250,
+    stage.innerHTML = svg(ph ? 262 : 250,
       grid +
       '<line x1="50" y1="30" x2="50" y2="215" stroke="var(--muted)" stroke-width="2"/><line x1="50" y1="215" x2="375" y2="215" stroke="var(--muted)" stroke-width="2"/>' +
-      T(56, 22, '해야 할 일의 양 ↑', { a: 'start', s: 12, f: 'var(--muted)' }) + T(210, 246, '입력 개수 n →', { s: 12, f: 'var(--muted)' }) +
+      T(56, ph ? 20 : 22, '해야 할 일의 양 ↑', { a: 'start', s: fa, f: 'var(--muted)' }) + T(210, ph ? 250 : 246, '입력 개수 n →', { s: fa, f: 'var(--muted)' }) +
       '<line x1="50" y1="30" x2="375" y2="30" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>' +
       '<g class="s2-m s2-nl"><line x1="0" y1="30" x2="0" y2="215" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"/></g>' +
       T(300, 48, '', { s: 14, w: 700, f: 'var(--accent)', c: 's2-ntx' }) +
@@ -422,7 +443,7 @@
     stage.innerHTML = svg(240, mk.def +
       '<path class="s2-f s2-lake" d="M230 30L165 85L230 140L295 85Z" fill="var(--c2-soft)"/>' +
       '<path class="s2-f s2-lake" d="M230 140Q288 98 345 140Q288 182 230 140Z" fill="var(--c2-soft)"/>' +
-      '<g class="s2-f s2-lake">' + T(230, 90, '호수 1', { s: 12, f: 'var(--c2)', w: 700 }) + T(288, 145, '호수 2', { s: 12, f: 'var(--c2)', w: 700 }) + '</g>' +
+      '<g class="s2-f s2-lake">' + T(230, 90, '호수 1', { s: isPH() ? 16 : 12, f: 'var(--c2)', w: 700 }) + T(288, isPH() ? 146 : 145, '호수 2', { s: isPH() ? 16 : 12, f: 'var(--c2)', w: 700 }) + '</g>' +
       edges.map(function (d) { return '<path class="s2-edge s2-c" d="' + d + '" marker-end="url(#' + mk.id + ')"/>'; }).join('') +
       [1, 2, 3, 4, 5, 6].map(function (k) {
         return '<g class="s2-gn s2-c" data-k="' + k + '"><circle cx="' + V[k][0] + '" cy="' + V[k][1] + '" r="14"/>' + T(V[k][0], V[k][1] + 5, k, { s: 13, w: 700 }) + '</g>';
@@ -469,9 +490,11 @@
   function pestScene(stage) {
     var B = [[150, 150], [205, 132], [255, 156], [305, 138], [355, 152], [410, 134]];
     var resist = [1, 4];
+    var ph = isPH(); // 폰: 약통을 넓혀 '약 A' 글자를 17 로
     function can(lbl, col, cls) {
       return '<g class="s2-f ' + cls + '"><rect x="38" y="84" width="18" height="12" rx="3" fill="var(--muted)"/><rect x="54" y="86" width="14" height="6" rx="2" fill="var(--muted)"/>' +
-        '<rect x="30" y="95" width="34" height="62" rx="7" fill="' + col + '"/>' + T(47, 131, lbl, { s: 13, f: 'var(--on-c)', w: 700 }) + '</g>';
+        (ph ? '<rect x="22" y="95" width="50" height="62" rx="7" fill="' + col + '"/>' + T(47, 132, lbl, { s: 17, f: 'var(--on-c)', w: 700 })
+          : '<rect x="30" y="95" width="34" height="62" rx="7" fill="' + col + '"/>' + T(47, 131, lbl, { s: 13, f: 'var(--on-c)', w: 700 })) + '</g>';
     }
     var mist = '';
     [[82, 90, 4], [96, 96, 5], [110, 103, 6], [96, 84, 4], [118, 92, 5], [128, 110, 6]].forEach(function (m) { mist += '<circle cx="' + m[0] + '" cy="' + m[1] + '" r="' + m[2] + '"/>'; });
@@ -579,13 +602,16 @@
     title: '투명 상자와 검은 상자', speed: 1900,
     init: function (stage) {
       var mk = marker('var(--muted)');
+      // 폰: 글자를 17~18 로 키우고 아래 정리 줄 간격을 넓힘 (높이 240 → 264)
+      var ph = isPH();
+      function z(n) { return ph ? (n >= 14 ? 18 : 17) : n; }
       function gear(x, y, r, cls) {
         return '<g class="' + cls + '"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="var(--c2)" stroke-width="6" stroke-dasharray="4 3.4"/>' +
           '<circle cx="' + x + '" cy="' + y + '" r="' + (r - 4) + '" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="2.5" fill="var(--c2)"/></g>';
       }
       var r1 = 'M30 95H80L110 70H160L190 95H230', r2 = 'M30 95H80L110 120H160L190 95H230';
-      stage.innerHTML = svg(240, mk.def +
-        T(130, 28, '투명 상자', { s: 13, w: 700, f: 'var(--c2)' }) + T(375, 28, '속이 안 보이는 상자', { s: 13, w: 700 }) +
+      stage.innerHTML = svg(ph ? 264 : 244, mk.def +
+        T(130, 28, '투명 상자', { s: z(13), w: 700, f: 'var(--c2)' }) + T(375, 28, '속이 안 보이는 상자', { s: z(13), w: 700 }) +
         '<rect x="30" y="40" width="200" height="110" rx="12" fill="var(--c2-soft)" fill-opacity=".55" stroke="var(--c2)" stroke-width="2.5"/>' +
         gear(135, 50, 10, 's2-gr') + gear(205, 128, 9, 's2-gr') +
         '<path d="' + r1 + '" fill="none" stroke="var(--line)" stroke-width="3"/><path d="' + r2 + '" fill="none" stroke="var(--line)" stroke-width="3"/>' +
@@ -596,14 +622,14 @@
         '<rect x="300" y="40" width="150" height="110" rx="12" fill="var(--ink)"/>' + T(375, 110, '?', { s: 44, w: 700, f: 'var(--surface)' }) +
         '<line x1="276" y1="95" x2="298" y2="95" stroke="var(--muted)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
         '<line x1="452" y1="95" x2="466" y2="95" stroke="var(--muted)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
-        '<g class="s2-m s2-in"><circle cx="262" cy="95" r="13" fill="var(--c4)"/>' + T(262, 100, '2', { s: 13, w: 700, f: 'var(--on-c)' }) + '</g>' +
-        '<g class="s2-f s2-out"><circle cx="483" cy="95" r="13" fill="var(--c4)"/>' + T(483, 100, '4', { s: 13, w: 700, f: 'var(--on-c)' }) + '</g>' +
-        T(262, 124, '넣은 값', { s: 12, f: 'var(--muted)' }) + T(483, 124, '나온 값', { s: 12, f: 'var(--muted)', c: 's2-f s2-out' }) +
+        '<g class="s2-m s2-in"><circle cx="262" cy="95" r="13" fill="var(--c4)"/>' + T(262, 100, '2', { s: z(13), w: 700, f: 'var(--on-c)' }) + '</g>' +
+        '<g class="s2-f s2-out"><circle cx="483" cy="95" r="13" fill="var(--c4)"/>' + T(483, 100, '4', { s: z(13), w: 700, f: 'var(--on-c)' }) + '</g>' +
+        T(262, 124, '넣은 값', { s: z(12), f: 'var(--muted)' }) + T(483, 124, '나온 값', { s: z(12), f: 'var(--muted)', c: 's2-f s2-out' }) +
         '<g class="s2-f s2-spec"><rect x="456" y="134" width="58" height="46" rx="5" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
-        T(485, 152, '설명서', { s: 12, w: 700, f: 'var(--muted)' }) + T(485, 171, '2 → 4', { s: 13, w: 700 }) + '</g>' +
+        T(485, 152, '설명서', { s: z(12), w: 700, f: 'var(--muted)' }) + T(485, 171, '2 → 4', { s: z(13), w: 700 }) + '</g>' +
         '<g class="s2-f s2-ok">' + tick(490, 66, 'var(--ok)', 3.5) + '</g>' +
-        '<g class="s2-f s2-map">' + T(130, 182, '화이트박스 (구조)', { s: 14, w: 700, f: 'var(--c2)' }) + T(130, 202, '기초 경로 · 조건 · 루프 검사', { s: 12 }) + T(130, 220, '커버리지', { s: 12 }) +
-        T(375, 202, '블랙박스 (명세)', { s: 14, w: 700 }) + T(375, 220, '동치 분할 · 경계값 분석', { s: 12 }) + T(375, 237, '원인-효과 그래프 · 오류 예측', { s: 12, f: 'var(--muted)' }) + '</g>');
+        '<g class="s2-f s2-map">' + T(130, ph ? 184 : 182, '화이트박스 (구조)', { s: z(14), w: 700, f: 'var(--c2)' }) + T(130, ph ? 208 : 202, '기초 경로 · 조건 · 루프 검사', { s: z(12) }) + T(130, ph ? 232 : 220, '커버리지', { s: z(12) }) +
+        T(375, ph ? 208 : 202, '블랙박스 (명세)', { s: z(14), w: 700 }) + T(375, ph ? 232 : 220, '동치 분할 · 경계값 분석', { s: z(12) }) + T(375, ph ? 256 : 237, '원인-효과 그래프 · 오류 예측', { s: z(12), f: 'var(--muted)' }) + '</g>');
       var gr = q(stage, '.s2-gr'), rr = q(stage, '.s2-r'), mag = one(stage, '.s2-mag'), inb = one(stage, '.s2-in'), outs = q(stage, '.s2-out');
       var spec = one(stage, '.s2-spec'), ok = one(stage, '.s2-ok'), map = one(stage, '.s2-map');
       var C = ['왼쪽은 속이 다 보이는 <b>투명 상자</b>, 오른쪽은 속을 볼 수 없는 상자입니다.',
@@ -628,20 +654,28 @@
      ===================================================================== */
   function vScene(stage) {
     var mk = marker('var(--muted)');
+    // 폰: 폭 380, V 를 좁게(상자 128 폭, 위아래 간격 56), 글자 14~15, 세로 글자 '만들기·검사' 15
+    var ph = isPH();
     var L = [[80, 40, '요구분석', '집주인 바람'], [122, 92, '분석', '집 기능 정리'], [165, 144, '설계', '방 배치도'], [205, 196, '구현', '벽돌 쌓기']];
     var R = [[440, 40, '인수 테스트', '입주 확인'], [398, 92, '시스템 테스트', '집 전체 점검'], [355, 144, '통합 테스트', '방 연결 점검'], [315, 196, '단위 테스트', '벽돌 검사']];
-    function box(b, side) {
-      return '<g class="s2-bx s2-c" data-s="' + side + '"><rect x="' + (b[0] - 50) + '" y="' + (b[1] - 21) + '" width="100" height="42" rx="9"/>' +
-        T(b[0], b[1] - 3, b[2], { s: 13, w: 700 }) + T(b[0], b[1] + 14, b[3], { s: 12, f: 'var(--muted)' }) + '</g>';
+    var G = { W: 520, H: 250, bw: 100, bh: 42, f1: 13, f2: 12, fv: 12, la: [22, 14], ra: [498, 506], ay: [30, 212], vy: 125, oy: 242 };
+    if (ph) {
+      L.forEach(function (b, k) { b[0] = 94 + k * 10; b[1] = 44 + k * 56; });
+      R.forEach(function (b, k) { b[0] = 286 - k * 10; b[1] = 44 + k * 56; });
+      G = { W: 380, H: 282, bw: 128, bh: 46, f1: 15, f2: 14, fv: 15, la: [24, 18], ra: [356, 362], ay: [22, 236], vy: 130, oy: 270 };
     }
-    stage.innerHTML = svg(250, mk.def +
-      L.map(function (l, k) { return '<line class="s2-pair s2-c" x1="' + (l[0] + 50) + '" y1="' + l[1] + '" x2="' + (R[k][0] - 50) + '" y2="' + l[1] + '"/>'; }).join('') +
+    function box(b, side) {
+      return '<g class="s2-bx s2-c" data-s="' + side + '"><rect x="' + (b[0] - G.bw / 2) + '" y="' + (b[1] - G.bh / 2) + '" width="' + G.bw + '" height="' + G.bh + '" rx="9"/>' +
+        T(b[0], b[1] - (ph ? 4 : 3), b[2], { s: G.f1, w: 700 }) + T(b[0], b[1] + (ph ? 16 : 14), b[3], { s: G.f2, f: 'var(--muted)' }) + '</g>';
+    }
+    stage.innerHTML = svg(G.H, mk.def +
+      L.map(function (l, k) { return '<line class="s2-pair s2-c" x1="' + (l[0] + G.bw / 2) + '" y1="' + l[1] + '" x2="' + (R[k][0] - G.bw / 2) + '" y2="' + l[1] + '"/>'; }).join('') +
       L.map(function (b) { return box(b, 'L'); }).join('') + R.map(function (b) { return box(b, 'R'); }).join('') +
-      '<line x1="16" y1="30" x2="16" y2="212" stroke="var(--muted)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
-      T(10, 125, '만들기', { s: 12, f: 'var(--muted)', x: ' transform="rotate(-90 10 125)"' }) +
-      '<line x1="504" y1="212" x2="504" y2="30" stroke="var(--muted)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
-      T(514, 125, '검사', { s: 12, f: 'var(--muted)', x: ' transform="rotate(90 514 125)"' }) +
-      T(260, 242, '순서: 단위 → 통합 → 시스템 → 인수', { s: 13, w: 700, f: 'var(--accent)', c: 's2-f s2-ord' }));
+      '<line x1="' + G.la[0] + '" y1="' + G.ay[0] + '" x2="' + G.la[0] + '" y2="' + G.ay[1] + '" stroke="var(--muted)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
+      T(G.la[1], G.vy, '만들기', { s: G.fv, f: 'var(--muted)', x: ' transform="rotate(-90 ' + G.la[1] + ' ' + G.vy + ')"' }) +
+      '<line x1="' + G.ra[0] + '" y1="' + G.ay[1] + '" x2="' + G.ra[0] + '" y2="' + G.ay[0] + '" stroke="var(--muted)" stroke-width="2" marker-end="url(#' + mk.id + ')"/>' +
+      T(G.ra[1], G.vy, '검사', { s: G.fv, f: 'var(--muted)', x: ' transform="rotate(90 ' + G.ra[1] + ' ' + G.vy + ')"' }) +
+      T(G.W / 2, G.oy, '순서: 단위 → 통합 → 시스템 → 인수', { s: ph ? 15 : 13, w: 700, f: 'var(--accent)', c: 's2-f s2-ord' }), G.W);
     var pairs = q(stage, '.s2-pair'), lb = q(stage, '.s2-bx[data-s="L"]'), rb = q(stage, '.s2-bx[data-s="R"]'), ord = one(stage, '.s2-ord');
     var C = ['집 짓기처럼 왼쪽은 내려가며 만들고, 오른쪽은 올라가며 검사합니다 = <b>V-모델</b>.',
       '벽돌을 쌓았으면(구현) 벽돌 하나하나를 검사합니다 = <b>단위 테스트</b>.',
@@ -657,19 +691,21 @@
     } };
   }
   function abScene(stage) {
+    var ph = isPH(); // 폰: 글자 17~18
+    function z(n) { return ph ? (n >= 14 ? 18 : 17) : n; }
     stage.innerHTML = svg(235,
-      '<rect x="20" y="40" width="220" height="160" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' + T(130, 64, '개발사 사무실', { s: 14, w: 700, f: 'var(--c2)' }) +
+      '<rect x="20" y="40" width="220" height="160" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' + T(130, 64, '개발사 사무실', { s: z(14), w: 700, f: 'var(--c2)' }) +
       '<rect x="55" y="116" width="54" height="34" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><rect x="78" y="150" width="8" height="14" fill="var(--ink)"/><rect x="40" y="164" width="100" height="7" rx="2" fill="var(--muted)"/>' +
       '<path d="M280 92L390 32L500 92Z" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2" stroke-linejoin="round"/>' +
-      '<rect x="295" y="92" width="190" height="108" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' + T(390, 78, '사용자 집', { s: 14, w: 700, f: 'var(--c4)' }) +
+      '<rect x="295" y="92" width="190" height="108" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' + T(390, 78, '사용자 집', { s: z(14), w: 700, f: 'var(--c4)' }) +
       '<rect x="325" y="116" width="54" height="34" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><rect x="348" y="150" width="8" height="14" fill="var(--ink)"/><rect x="310" y="164" width="100" height="7" rx="2" fill="var(--muted)"/>' +
       '<line x1="10" y1="200" x2="510" y2="200" stroke="var(--line)" stroke-width="2"/>' +
-      man(200, 200, 'var(--ok)') + T(200, 150, '개발자', { s: 12, w: 700, f: 'var(--ok)' }) +
-      '<g class="s2-f s2-eye"><path d="M190 168Q150 140 112 134" fill="none" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 4"/>' + T(160, 118, '지켜봄', { s: 12, w: 700, f: 'var(--ok)' }) + '</g>' +
+      man(200, 200, 'var(--ok)') + T(200, 150, '개발자', { s: z(12), w: 700, f: 'var(--ok)' }) +
+      '<g class="s2-f s2-eye"><path d="M190 168Q150 140 112 134" fill="none" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 4"/>' + T(160, 118, '지켜봄', { s: z(12), w: 700, f: 'var(--ok)' }) + '</g>' +
       '<g class="s2-m s2-ua">' + man(0, 200, 'var(--accent)') + '</g>' +
       '<g class="s2-f s2-ub">' + man(420, 200, 'var(--accent)') + '</g>' +
       '<g transform="translate(160 92)"><g class="s2-f s2-env" style="--dx:240px"><rect x="-14" y="-10" width="28" height="20" rx="3" fill="var(--surface)" stroke="var(--c4)" stroke-width="2"/><path d="M-14 -10l14 11 14-11" fill="none" stroke="var(--c4)" stroke-width="2"/></g></g>' +
-      T(130, 224, '알파 테스트', { s: 14, w: 700, f: 'var(--c2)', c: 's2-f s2-la' }) + T(390, 224, '베타 테스트', { s: 14, w: 700, f: 'var(--c4)', c: 's2-f s2-lb' }));
+      T(130, 224, '알파 테스트', { s: z(14), w: 700, f: 'var(--c2)', c: 's2-f s2-la' }) + T(390, 224, '베타 테스트', { s: z(14), w: 700, f: 'var(--c4)', c: 's2-f s2-lb' }));
     var ua = one(stage, '.s2-ua'), ub = one(stage, '.s2-ub'), eye = one(stage, '.s2-eye'), env = one(stage, '.s2-env'), la = one(stage, '.s2-la'), lbb = one(stage, '.s2-lb');
     var C = ['개발사 사무실과 사용자 집, 두 곳이 있습니다.',
       '사용자가 <b>개발사 사무실</b>에 와서 써 보고, 개발자가 옆에서 지켜봅니다 = <b>알파 테스트</b>.',
@@ -697,18 +733,26 @@
     init: function (stage) {
       var ans = [3, 1, 4, 2, 2, 1, 3, 4, 2, 1], key = [3, 1, 2, 2, 2, 1, 3, 1, 2, 1], prev = [3, 1, 4, 2, 2, 3, 3, 4, 2, 1];
       var sample = [0, 4, 7];
-      function x(k) { return 113 + k * 40; }
-      var h = '';
+      // 폰: 폭 360, 10문제를 5문제씩 두 줄로 (칸 40, 글자 14~16)
+      var ph = isPH();
+      function x(k) { return ph ? 112 + (k % 5) * 52 : 113 + k * 40; }
+      function y(k) { return ph && k >= 5 ? 150 : 0; }
+      var h = '', bw = ph ? 40 : 34, bh = ph ? 34 : 32, fz = ph ? 16 : 14;
       for (var k = 0; k < 10; k++) {
-        h += T(x(k), 84, k + 1, { s: 12, f: 'var(--muted)' }) +
-          '<g class="s2-kc s2-c"><rect x="' + (x(k) - 17) + '" y="92" width="34" height="32" rx="6"/>' + T(x(k), 113, '', { s: 14, w: 700, c: 's2-kt' }) + '</g>' +
-          '<rect x="' + (x(k) - 17) + '" y="142" width="34" height="32" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>' + T(x(k), 163, ans[k], { s: 14, w: 700 }) +
-          T(x(k), 208, '', { s: 14, w: 700, c: 's2-mk' });
+        var o = y(k);
+        h += T(x(k), 84 + o, k + 1, { s: ph ? 14 : 12, f: 'var(--muted)' }) +
+          '<g class="s2-kc s2-c"><rect x="' + (x(k) - bw / 2) + '" y="' + (92 + o) + '" width="' + bw + '" height="' + bh + '" rx="6"/>' + T(x(k), (ph ? 115 : 113) + o, '', { s: fz, w: 700, c: 's2-kt' }) + '</g>' +
+          '<rect x="' + (x(k) - bw / 2) + '" y="' + (142 + o) + '" width="' + bw + '" height="' + bh + '" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>' + T(x(k), (ph ? 165 : 163) + o, ans[k], { s: fz, w: 700 }) +
+          T(x(k), (ph ? 206 : 208) + o, '', { s: fz, w: 700, c: 's2-mk' });
       }
-      stage.innerHTML = svg(230,
-        T(260, 28, '', { s: 15, w: 700, f: 'var(--accent)', c: 's2-ttl' }) +
-        T(90, 113, '정답지', { a: 'end', s: 13, w: 700, f: 'var(--c2)', c: 's2-rl' }) + T(90, 163, '답안', { a: 'end', s: 13, w: 700 }) + T(90, 208, '채점', { a: 'end', s: 13, w: 700, f: 'var(--muted)' }) + h);
-      var kc = q(stage, '.s2-kc'), kt = q(stage, '.s2-kt'), mk = q(stage, '.s2-mk'), rl = one(stage, '.s2-rl'), ttl = one(stage, '.s2-ttl');
+      function rows(o) {
+        var fs = ph ? 15 : 13;
+        return T(90, 113 + o, '정답지', { a: 'end', s: fs, w: 700, f: 'var(--c2)', c: 's2-rl' }) + T(90, 163 + o, '답안', { a: 'end', s: fs, w: 700 }) + T(90, (ph ? 206 : 208) + o, '채점', { a: 'end', s: fs, w: 700, f: 'var(--muted)' });
+      }
+      stage.innerHTML = svg(ph ? 370 : 230,
+        T(ph ? 180 : 260, 28, '', { s: ph ? 16 : 15, w: 700, f: 'var(--accent)', c: 's2-ttl' }) +
+        rows(0) + (ph ? rows(150) : '') + h, ph ? 360 : 520);
+      var kc = q(stage, '.s2-kc'), kt = q(stage, '.s2-kt'), mk = q(stage, '.s2-mk'), rl = q(stage, '.s2-rl'), ttl = one(stage, '.s2-ttl');
       var MODE = ['none', 'true', 'sample', 'est', 'cons', 'true'];
       var TT = ['', '참 오라클', '샘플링 오라클', '추정(휴리스틱) 오라클', '일관성 검사 오라클', '정답지 = 오라클'];
       var C = ['답안 10문제를 채점하려 합니다. 무엇을 정답지로 삼느냐가 <b>테스트 오라클</b>입니다.',
@@ -721,7 +765,7 @@
       return { n: C.length, draw: function (i) {
         var m = MODE[i];
         ttl.textContent = TT[i];
-        rl.textContent = m === 'cons' ? '전 답안' : '정답지';
+        rl.forEach(function (e) { e.textContent = m === 'cons' ? '전 답안' : '정답지'; });
         kc.forEach(function (e, k) {
           var inS = sample.indexOf(k) >= 0;
           var sol = m === 'true' || ((m === 'sample' || m === 'est') && inS);
@@ -746,31 +790,39 @@
     title: '문서 보관함과 버전 깃발', speed: 2000,
     init: function (stage) {
       var mk = marker('var(--accent)'), mk2 = marker('var(--ok)');
-      var VX = [220, 320, 420];
-      stage.innerHTML = svg(240, mk.def + mk2.def +
-        T(170, 26, '버전 기록', { a: 'start', s: 12, f: 'var(--muted)' }) +
-        '<line x1="170" y1="50" x2="505" y2="50" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>' +
-        VX.map(function (x, k) { return '<g class="s2-f s2-ver"><circle cx="' + x + '" cy="50" r="13" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2.2"/>' + T(x, 54, 'v' + (k + 1), { s: 12, w: 700, f: 'var(--c2)' }) + '</g>'; }).join('') +
-        '<g class="s2-f s2-flag"><path d="M432 50V12" stroke="var(--ink)" stroke-width="2.2"/><path d="M432 12L462 19L432 26Z" fill="var(--bad)"/>' + T(466, 24, '기준선', { a: 'start', s: 12, w: 700, f: 'var(--bad)' }) + '</g>' +
-        '<g class="s2-f s2-aud"><circle cx="420" cy="50" r="22" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M436 66l14 14" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></g>' +
-        '<g class="s2-f s2-log"><rect x="176" y="72" width="44" height="34" rx="4" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/><path d="M184 82h28M184 90h28M184 98h18" stroke="var(--c2)" stroke-width="1.6"/>' + T(226, 94, '기록·보고', { a: 'start', s: 12, w: 700, f: 'var(--c2)' }) + '</g>' +
+      // 폰: 폭 380, 위원회를 보관함 아래로 내리고 글자 14
+      var ph = isPH(), fs = ph ? 14 : 12;
+      var G = ph ? { W: 380, H: 336, VX: [175, 255, 335], tx: 130, lx1: 372, flag: 347, flagLb: [343, 'end'], log: 136, sx: 10, dev: 300, desk: 210, devLb: 266,
+        ccb: [40, 74, 108], ccbY: 300, ccbT: 23, ccbLb: [74, 326], appr: [74, 244, 92, 249, 'start'],
+        co: 'M115 100Q180 100 236 140', coLb: [165, 132], ci: 'M236 150Q180 130 115 112', ciLb: [172, 160], dDesk: [256, 160], dBox: [60, 92] }
+        : { W: 520, H: 240, VX: [220, 320, 420], tx: 170, lx1: 505, flag: 432, flagLb: [466, 'start'], log: 176, sx: 20, dev: 320, desk: 230, devLb: 286,
+        ccb: [412, 446, 480], ccbY: 200, ccbT: 395, ccbLb: [447, 226], appr: [446, 140, 446, 122, 'middle'],
+        co: 'M125 100Q190 100 246 140', coLb: [170, 128], ci: 'M246 150Q190 130 125 112', ciLb: [176, 152], dDesk: [266, 160], dBox: [70, 92] };
+      var VX = G.VX, F = G.flag, A = G.appr, sx = G.sx;
+      stage.innerHTML = svg(G.H, mk.def + mk2.def +
+        T(G.tx, 26, '버전 기록', { a: 'start', s: fs, f: 'var(--muted)' }) +
+        '<line x1="' + G.tx + '" y1="50" x2="' + G.lx1 + '" y2="50" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>' +
+        VX.map(function (x, k) { return '<g class="s2-f s2-ver"><circle cx="' + x + '" cy="50" r="' + (ph ? 15 : 13) + '" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2.2"/>' + T(x, ph ? 55 : 54, 'v' + (k + 1), { s: fs, w: 700, f: 'var(--c2)' }) + '</g>'; }).join('') +
+        '<g class="s2-f s2-flag"><path d="M' + F + ' 50V12" stroke="var(--ink)" stroke-width="2.2"/><path d="M' + F + ' 12L' + (F + 30) + ' 19L' + F + ' 26Z" fill="var(--bad)"/>' + T(G.flagLb[0], 24, '기준선', { a: G.flagLb[1], s: fs, w: 700, f: 'var(--bad)' }) + '</g>' +
+        '<g class="s2-f s2-aud"><circle cx="' + VX[2] + '" cy="50" r="22" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M' + (VX[2] + 16) + ' 66l14 14" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></g>' +
+        '<g class="s2-f s2-log"><rect x="' + G.log + '" y="72" width="44" height="34" rx="4" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/><path d="M' + (G.log + 8) + ' 82h28M' + (G.log + 8) + ' 90h28M' + (G.log + 8) + ' 98h18" stroke="var(--c2)" stroke-width="1.6"/>' + T(G.log + 50, 94, '기록·보고', { a: 'start', s: fs, w: 700, f: 'var(--c2)' }) + '</g>' +
         // 보관함
-        '<rect x="20" y="70" width="100" height="140" rx="6" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
-        '<path d="M20 116h100M20 162h100" stroke="var(--c4)" stroke-width="2"/><rect x="58" y="134" width="24" height="6" rx="3" fill="var(--c4)"/><rect x="58" y="180" width="24" height="6" rx="3" fill="var(--c4)"/>' +
-        T(70, 228, '저장소', { s: 13, w: 700, f: 'var(--c4)' }) +
+        '<rect x="' + sx + '" y="70" width="100" height="140" rx="6" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2"/>' +
+        '<path d="M' + sx + ' 116h100M' + sx + ' 162h100" stroke="var(--c4)" stroke-width="2"/><rect x="' + (sx + 38) + '" y="134" width="24" height="6" rx="3" fill="var(--c4)"/><rect x="' + (sx + 38) + '" y="180" width="24" height="6" rx="3" fill="var(--c4)"/>' +
+        T(sx + 50, 228, '저장소', { s: ph ? 14 : 13, w: 700, f: 'var(--c4)' }) +
         // 책상과 개발자
-        man(320, 186, 'var(--c2)') + '<rect x="230" y="182" width="112" height="8" rx="3" fill="var(--muted)"/><rect x="238" y="190" width="6" height="22" fill="var(--muted)"/><rect x="328" y="190" width="6" height="22" fill="var(--muted)"/>' +
-        T(286, 228, '개발자', { s: 12, f: 'var(--muted)' }) +
+        man(G.dev, 186, 'var(--c2)') + '<rect x="' + G.desk + '" y="182" width="112" height="8" rx="3" fill="var(--muted)"/><rect x="' + (G.desk + 8) + '" y="190" width="6" height="22" fill="var(--muted)"/><rect x="' + (G.desk + 98) + '" y="190" width="6" height="22" fill="var(--muted)"/>' +
+        T(G.devLb, 228, '개발자', { s: fs, f: 'var(--muted)' }) +
         // 위원회
-        man(412, 200, 'var(--ok)') + man(446, 200, 'var(--ok)') + man(480, 200, 'var(--ok)') +
-        '<rect x="395" y="198" width="104" height="8" rx="3" fill="var(--muted)"/>' + T(447, 226, '변경 위원회(CCB)', { s: 12, w: 700, f: 'var(--ok)' }) +
-        '<g class="s2-f s2-appr">' + tick(446, 140, 'var(--ok)', 4) + T(446, 122, '승인', { s: 12, w: 700, f: 'var(--ok)' }) + '</g>' +
+        man(G.ccb[0], G.ccbY, 'var(--ok)') + man(G.ccb[1], G.ccbY, 'var(--ok)') + man(G.ccb[2], G.ccbY, 'var(--ok)') +
+        '<rect x="' + G.ccbT + '" y="' + (G.ccbY - 2) + '" width="104" height="8" rx="3" fill="var(--muted)"/>' + T(G.ccbLb[0], G.ccbLb[1], '변경 위원회(CCB)', { s: fs, w: 700, f: 'var(--ok)' }) +
+        '<g class="s2-f s2-appr">' + tick(A[0], A[1], 'var(--ok)', 4) + T(A[2], A[3], '승인', { a: A[4], s: fs, w: 700, f: 'var(--ok)' }) + '</g>' +
         // 화살표
-        '<g class="s2-f s2-co"><path d="M125 100Q190 100 246 140" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#' + mk.id + ')"/>' + T(170, 128, '체크아웃', { s: 12, w: 700, f: 'var(--accent)' }) + '</g>' +
-        '<g class="s2-f s2-ci"><path d="M246 150Q190 130 125 112" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#' + mk2.id + ')"/>' + T(176, 152, '체크인', { s: 12, w: 700, f: 'var(--ok)' }) + '</g>' +
+        '<g class="s2-f s2-co"><path d="' + G.co + '" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#' + mk.id + ')"/>' + T(G.coLb[0], G.coLb[1], '체크아웃', { s: fs, w: 700, f: 'var(--accent)' }) + '</g>' +
+        '<g class="s2-f s2-ci"><path d="' + G.ci + '" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#' + mk2.id + ')"/>' + T(G.ciLb[0], G.ciLb[1], '체크인', { s: fs, w: 700, f: 'var(--ok)' }) + '</g>' +
         // 문서
         '<g class="s2-m s2-doc"><path d="M-15 -20H8L15 -13V20H-15Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M8 -20V-13H15" fill="none" stroke="var(--ink)" stroke-width="1.5"/>' +
-        '<path d="M-9 8h18M-9 14h12" stroke="var(--line)" stroke-width="2"/>' + T(0, 0, 'v1', { s: 13, w: 700, f: 'var(--c2)', c: 's2-dv' }) + '</g>');
+        '<path d="M-9 8h18M-9 14h12" stroke="var(--line)" stroke-width="2"/>' + T(0, 0, 'v1', { s: ph ? 14 : 13, w: 700, f: 'var(--c2)', c: 's2-dv' }) + '</g>', G.W);
     var ver = q(stage, '.s2-ver'), flag = one(stage, '.s2-flag'), aud = one(stage, '.s2-aud'), log = one(stage, '.s2-log'), appr = one(stage, '.s2-appr');
       var co = one(stage, '.s2-co'), ci = one(stage, '.s2-ci'), doc = one(stage, '.s2-doc'), dv = one(stage, '.s2-dv');
       var C = ['저장소(문서 보관함)에 첫 버전 <b>v1</b> 이 들어 있습니다.',
@@ -783,7 +835,7 @@
       return { n: C.length, draw: function (i) {
         ver.forEach(function (e, k) { show(e, k < VS[i]); });
         var atDesk = i === 1;
-        mv(doc, atDesk ? 266 : 70, atDesk ? 160 : 92);
+        mv(doc, atDesk ? G.dDesk[0] : G.dBox[0], atDesk ? G.dDesk[1] : G.dBox[1]);
         dv.textContent = 'v' + VS[i];
         show(co, i === 1); show(ci, i === 2); show(appr, i === 3 || i === 5);
         show(flag, i >= 3); show(aud, i === 4); show(log, i === 4);
@@ -810,12 +862,18 @@
       };
       var B = [['fn', '기능성', '기능 다 되나'], ['rel', '신뢰성', '안 멈추나'], ['use', '사용성', '쓰기 쉽나'], ['eff', '효율성', '빠르고 가볍나'], ['mnt', '유지보수성', '고치기 쉽나'], ['port', '이식성', '옮기기 쉽나'],
         ['com', '호환성', '함께 잘 쓰나'], ['sec', '보안성', '해킹에 안전하나']];
-      function pos(k) { return k < 6 ? [52 + k * 83, 66] : [k === 6 ? 205 : 315, 170]; }
+      // 폰: 폭 380, 한 줄에 3개씩 (3줄), 글자 15/14, 표준 문서 카드도 크게
+      var ph = isPH(), fn = ph ? 15 : 13, fd = ph ? 14 : 12;
+      function pos(k) {
+        if (ph) return k < 6 ? [63 + (k % 3) * 127, 66 + Math.floor(k / 3) * 104] : [k === 6 ? 200 : 317, 300];
+        return k < 6 ? [52 + k * 83, 66] : [k === 6 ? 205 : 315, 170];
+      }
+      var G = ph ? { W: 380, H: 384, ry: 252, sq: [36, 116, 308, 104], sqT: [190, 240], dw: 104, dh: 56 } : { W: 520, H: 250, ry: 134, sq: [140, 112, 240, 104], sqT: [260, 236], dw: 88, dh: 52 };
       var docs = [['9126', '품질 특성'], ['14598', '평가 절차'], ['12119', '패키지 품질']];
-      stage.innerHTML = svg(250,
+      stage.innerHTML = svg(G.H,
         '<g class="s2-f s2-all">' +
         T(10, 22, 'ISO/IEC 9126', { a: 'start', s: 13, w: 700, f: 'var(--c2)' }) +
-        '<g class="s2-f s2-r2h">' + '<line x1="10" y1="134" x2="510" y2="134" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(10, 156, '+ ISO/IEC 25010', { a: 'start', s: 13, w: 700, f: 'var(--accent)' }) + T(10, 174, '(모두 8개)', { a: 'start', s: 12, f: 'var(--muted)' }) + '</g>' +
+        '<g class="s2-f s2-r2h">' + '<line x1="10" y1="' + G.ry + '" x2="' + (G.W - 10) + '" y2="' + G.ry + '" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(10, G.ry + 22, '+ ISO/IEC 25010', { a: 'start', s: fn, w: 700, f: 'var(--accent)' }) + T(10, G.ry + 40, '(모두 8개)', { a: 'start', s: fd, f: 'var(--muted)' }) + '</g>' +
         B.map(function (b, k) {
           var p = pos(k);
           return '<circle class="s2-f' + (k >= 6 ? ' s2-ph2' : '') + '" cx="' + p[0] + '" cy="' + p[1] + '" r="26" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/>';
@@ -824,14 +882,14 @@
           var p = pos(k), nw = k >= 6;
           return '<g class="s2-f s2-bd"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="26" fill="' + (nw ? 'var(--accent-soft)' : 'var(--c2-soft)') + '" stroke="' + (nw ? 'var(--accent)' : 'var(--c2)') + '" stroke-width="2"/>' +
             '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + I[b[0]] + '</g>' +
-            T(p[0], p[1] + 44, b[1], { s: 13, w: 700 }) + T(p[0], p[1] + 60, b[2], { s: 12, f: 'var(--muted)' }) + '</g>';
+            T(p[0], p[1] + 44, b[1], { s: fn, w: 700 }) + T(p[0], p[1] + (ph ? 61 : 60), b[2], { s: fd, f: 'var(--muted)' }) + '</g>';
         }).join('') + '</g>' +
-        '<g class="s2-f s2-sq"><rect x="140" y="112" width="240" height="104" rx="12" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5"/>' +
-        T(260, 236, 'ISO/IEC 25000 (SQuaRE)', { s: 14, w: 700, f: 'var(--c4)' }) + '</g>' +
+        '<g class="s2-f s2-sq"><rect x="' + G.sq[0] + '" y="' + G.sq[1] + '" width="' + G.sq[2] + '" height="' + G.sq[3] + '" rx="12" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5"/>' +
+        T(G.sqT[0], G.sqT[1], 'ISO/IEC 25000 (SQuaRE)', { s: ph ? 15 : 14, w: 700, f: 'var(--c4)' }) + '</g>' +
         docs.map(function (d) {
-          return '<g class="s2-m s2-doc"><rect x="-44" y="-26" width="88" height="52" rx="6" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/>' +
-            T(0, -4, d[0], { s: 14, w: 700, f: 'var(--c2)' }) + T(0, 15, d[1], { s: 12, f: 'var(--muted)' }) + '</g>';
-        }).join(''));
+          return '<g class="s2-m s2-doc"><rect x="' + (-G.dw / 2) + '" y="' + (-G.dh / 2) + '" width="' + G.dw + '" height="' + G.dh + '" rx="6" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/>' +
+            T(0, -4, d[0], { s: ph ? 16 : 14, w: 700, f: 'var(--c2)' }) + T(0, ph ? 17 : 15, d[1], { s: ph ? 15 : 12, f: 'var(--muted)' }) + '</g>';
+        }).join(''), G.W);
       var bd = q(stage, '.s2-bd'), all = one(stage, '.s2-all'), r2h = one(stage, '.s2-r2h'), sq = one(stage, '.s2-sq'), dc = q(stage, '.s2-doc');
       var C = ['좋은 앱인지 따지는 성적표 항목을 국제 표준으로 정했습니다 = <b>ISO/IEC 9126</b>.',
         '기능 다 되나(<b>기능성</b>), 안 멈추나(<b>신뢰성</b>), 쓰기 쉽나(<b>사용성</b>).',
@@ -849,7 +907,8 @@
         show(sq, i === 5);
         dc.forEach(function (e, k) {
           show(e, i === 4 || i === 5);
-          if (i === 5) mv(e, 260 + (k - 1) * 74, 164, 0.82);
+          if (ph) { if (i === 5) mv(e, 190 + (k - 1) * 96, 164, 0.85); else mv(e, 60 + k * 130, i === 4 ? 150 : 120); }
+          else if (i === 5) mv(e, 260 + (k - 1) * 74, 164, 0.82);
           else mv(e, 110 + k * 150, i === 4 ? 150 : 120);
         });
         return C[i];
@@ -879,9 +938,9 @@
         [60, 120, 180].map(function (y, k) { return '<rect x="30" y="' + (y - 14) + '" width="42" height="28" rx="6" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' + T(51, y + 5, '입력' + (k + 1), { s: 12, w: 700, f: 'var(--c2)' }); }).join('') +
         '<g class="s2-pulse">' + rays + '</g>' +
         '<circle cx="455" cy="110" r="22" fill="var(--c4-soft)" stroke="var(--c4)" stroke-width="2.5"/><rect x="445" y="132" width="20" height="12" rx="3" fill="var(--muted)"/>' +
-        T(455, 162, '결과(기능)', { s: 12, w: 700, f: 'var(--c4)' }) +
-        '<g class="s2-f s2-same">' + tick(430, 182, 'var(--ok)', 3) + T(442, 187, '그대로', { a: 'start', s: 13, w: 700, f: 'var(--ok)' }) + '</g>' +
-        T(250, 22, '', { s: 14, w: 700, c: 's2-ttl' }) + tg2);
+        T(455, isPH() ? 164 : 162, '결과(기능)', { s: isPH() ? 16.5 : 12, w: 700, f: 'var(--c4)' }) +
+        '<g class="s2-f s2-same">' + tick(430, isPH() ? 184 : 182, 'var(--ok)', 3) + T(442, isPH() ? 190 : 187, '그대로', { a: 'start', s: isPH() ? 16.5 : 13, w: 700, f: 'var(--ok)' }) + '</g>' +
+        T(250, isPH() ? 20 : 22, '', { s: isPH() ? 17 : 14, w: 700, c: 's2-ttl' }) + tg2);
       var ws = q(stage, '.s2-w'), same = one(stage, '.s2-same'), ttl = one(stage, '.s2-ttl'), tgs = q(stage, '.s2-tag');
       var C = ['전선이 마구 엉켜 있습니다 = <b>스파게티 코드</b>. 그래도 전구(결과)는 켜집니다.',
         '전선을 하나씩 풀어 가지런히 정리합니다. 같은 일을 하는 겹친 선(중복)은 하나로 합칩니다.',
@@ -945,7 +1004,21 @@
     var J = ['{', '<tspan fill="var(--c2)">"이름"</tspan>: <tspan fill="var(--ok)">"민수"</tspan>,', '<tspan fill="var(--c2)">"나이"</tspan>: <tspan fill="var(--ok)">20</tspan>', '}'];
     var X = ['<tspan fill="var(--c4)">&lt;사람&gt;</tspan>', '<tspan fill="var(--c4)">&lt;이름&gt;</tspan>민수<tspan fill="var(--c4)">&lt;/이름&gt;</tspan>', '<tspan fill="var(--c4)">&lt;나이&gt;</tspan>20<tspan fill="var(--c4)">&lt;/나이&gt;</tspan>', '<tspan fill="var(--c4)">&lt;/사람&gt;</tspan>'];
     var jl = '{"이름":"민수","나이":20}'.length, xl = '<사람><이름>민수</이름><나이>20</나이></사람>'.length, sc = 190 / Math.max(jl, xl);
-    function lines(arr, x0, ind) { return arr.map(function (l, k) { return T(k === 0 || k === 3 ? x0 : x0 + ind, 128 + k * 22, l, { a: 'start', s: 14, c: 's2-mono' }); }).join(''); }
+    function lines(arr, x0, ind, y0) { return arr.map(function (l, k) { return T(k === 0 || k === 3 ? x0 : x0 + ind, (y0 || 128) + k * 22, l, { a: 'start', s: y0 ? 16 : 14, c: 's2-mono' }); }).join(''); }
+    if (isPH()) { // 폰: 폭 360, JSON 상자 위·XML 상자 아래로 쌓고 글자 16
+      sc = 230 / Math.max(jl, xl);
+      stage.innerHTML = svg(398,
+        '<rect x="105" y="10" width="150" height="62" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' +
+        man(132, 62, 'var(--c2)') + T(156, 36, '민수', { a: 'start', s: 16, w: 700 }) + T(156, 60, '20살', { a: 'start', s: 15 }) +
+        '<g class="s2-f s2-j"><path d="M110 72L70 82" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<rect x="20" y="104" width="320" height="98" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' + T(20, 96, 'JSON', { a: 'start', s: 16, w: 700, f: 'var(--c2)' }) +
+        '<rect class="s2-f s2-jh" x="40" y="133" width="270" height="42" rx="5" fill="var(--ok-soft)"/>' + lines(J, 32, 18, 128) + '</g>' +
+        '<g class="s2-f s2-x"><path d="M255 41H352V232" fill="none" stroke="var(--c4)" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<rect x="20" y="240" width="320" height="98" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' + T(20, 232, 'XML', { a: 'start', s: 16, w: 700, f: 'var(--c4)' }) +
+        '<rect class="s2-f s2-xh" x="40" y="269" width="280" height="42" rx="5" fill="var(--c4-soft)"/>' + lines(X, 32, 18, 264) + '</g>' +
+        '<g class="s2-f s2-bar"><rect x="32" y="352" width="' + (jl * sc).toFixed(0) + '" height="12" rx="6" fill="var(--c2)"/>' + T(32 + jl * sc + 8, 364, jl + '자', { a: 'start', s: 16, w: 700, f: 'var(--c2)' }) +
+        '<rect x="32" y="378" width="' + (xl * sc).toFixed(0) + '" height="12" rx="6" fill="var(--c4)"/>' + T(32 + xl * sc + 8, 390, xl + '자', { a: 'start', s: 16, w: 700, f: 'var(--c4)' }) + '</g>', 360);
+    } else
     stage.innerHTML = svg(245,
       '<rect x="185" y="10" width="150" height="62" rx="8" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/>' +
       man(212, 62, 'var(--c2)') + T(236, 36, '민수', { a: 'start', s: 15, w: 700 }) + T(236, 58, '20살', { a: 'start', s: 13 }) +
@@ -981,21 +1054,25 @@
     title: '잠금 상자로 배달되는 전자책 = DRM', speed: 2000,
     init: function (stage) {
       var mk = marker('var(--muted)'), mk2 = marker('var(--accent)');
-      var AX = [50, 175, 300, 440];
+      // 폰: 폭 400, 사람 간격을 좁히고 글자 13.5
+      var ph = isPH(), fs = ph ? 13.5 : 12, fb = ph ? 14.5 : 13;
+      var AX = ph ? [44, 134, 224, 314] : [50, 175, 300, 440];
+      var G = ph ? { W: 400, ch: 170, arr: [[66, 111], [156, 201], [246, 291]], kp: 'M330 64Q362 76 360 96', ctl: [338, 150, 60], uo: 0, key0: [300, 70], key1: [358, 112] }
+        : { W: 520, ch: 318, arr: [[72, 152], [197, 277], [322, 417]], kp: 'M420 64Q470 80 468 100', ctl: [468, 158, 48], uo: 28, key0: [400, 70], key1: [494, 108] };
       var A = [['콘텐츠 제공자', '작가', 'var(--c2)'], ['패키저', '포장', 'var(--c4)'], ['콘텐츠 분배자', '서점', 'var(--ok)'], ['사용자', '독자', 'var(--accent)']];
       stage.innerHTML = svg(250, mk.def + mk2.def +
-        '<rect x="318" y="12" width="150" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-        T(393, 34, '클리어링 하우스', { s: 13, w: 700, f: 'var(--accent)' }) + T(393, 52, '라이선스 · 키 관리', { s: 12, f: 'var(--accent)' }) +
-        A.map(function (a, k) { return man(AX[k], 205, a[2]) + T(AX[k], 224, a[0], { s: 12, w: 700, f: a[2] }) + T(AX[k], 241, a[1], { s: 12, f: 'var(--muted)' }); }).join('') +
-        [[72, 152], [197, 277], [322, 417]].map(function (s) { return '<line x1="' + s[0] + '" y1="190" x2="' + s[1] + '" y2="190" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#' + mk.id + ')"/>'; }).join('') +
-        '<path class="s2-f s2-kp" d="M420 64Q470 80 468 100" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#' + mk2.id + ')"/>' +
-        '<g class="s2-f s2-ctl"><rect x="468" y="158" width="48" height="36" rx="6" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/>' + T(492, 173, 'DRM', { s: 12, w: 700, f: 'var(--c2)' }) + T(492, 188, '컨트롤러', { s: 12, f: 'var(--c2)' }) + '</g>' +
+        '<rect x="' + G.ch + '" y="12" width="150" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
+        T(G.ch + 75, 34, '클리어링 하우스', { s: fb, w: 700, f: 'var(--accent)' }) + T(G.ch + 75, 52, '라이선스 · 키 관리', { s: fs, f: 'var(--accent)' }) +
+        A.map(function (a, k) { return man(AX[k], 205, a[2]) + T(AX[k], 224, a[0], { s: fs, w: 700, f: a[2] }) + T(AX[k], 241, a[1], { s: fs, f: 'var(--muted)' }); }).join('') +
+        G.arr.map(function (s) { return '<line x1="' + s[0] + '" y1="190" x2="' + s[1] + '" y2="190" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#' + mk.id + ')"/>'; }).join('') +
+        '<path class="s2-f s2-kp" d="' + G.kp + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#' + mk2.id + ')"/>' +
+        '<g class="s2-f s2-ctl"><rect x="' + G.ctl[0] + '" y="' + G.ctl[1] + '" width="' + G.ctl[2] + '" height="' + (ph ? 40 : 36) + '" rx="6" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"/>' + T(G.ctl[0] + G.ctl[2] / 2, G.ctl[1] + 15, 'DRM', { s: fs, w: 700, f: 'var(--c2)' }) + T(G.ctl[0] + G.ctl[2] / 2, G.ctl[1] + (ph ? 33 : 30), '컨트롤러', { s: fs, f: 'var(--c2)' }) + '</g>' +
         // 상자 (책 + 잠금 상자)
         '<g class="s2-m s2-pk"><rect x="-14" y="-19" width="28" height="38" rx="3" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/><path d="M-8 -19V19" stroke="var(--c2)" stroke-width="2"/><path d="M-3 -8h12M-3 -1h12M-3 6h8" stroke="var(--c2)" stroke-width="1.5"/>' +
         '<g class="s2-m s2-box"><g class="s2-lock"><rect x="-23" y="-21" width="46" height="42" rx="6" fill="var(--c4)"/><path d="M-6 -2V-8A6 6 0 0 1 6 -8V-2" fill="none" stroke="var(--surface)" stroke-width="2.5"/><rect x="-9" y="-3" width="18" height="14" rx="3" fill="var(--surface)"/></g></g>' +
         '<g class="s2-f s2-open">' + tick(-32, -22, 'var(--ok)', 3.5) + '</g></g>' +
-        T(175, 100, '보안 컨테이너', { s: 12, w: 700, f: 'var(--c4)', c: 's2-f s2-sc' }) +
-        '<g class="s2-m s2-key"><circle cx="0" cy="0" r="6" fill="none" stroke="var(--c4)" stroke-width="3"/><path d="M6 0H22M17 0V6M21 0V5" stroke="var(--c4)" stroke-width="3" stroke-linecap="round"/></g>');
+        T(AX[1], 100, '보안 컨테이너', { s: fs, w: 700, f: 'var(--c4)', c: 's2-f s2-sc' }) +
+        '<g class="s2-m s2-key"><circle cx="0" cy="0" r="6" fill="none" stroke="var(--c4)" stroke-width="3"/><path d="M6 0H22M17 0V6M21 0V5" stroke="var(--c4)" stroke-width="3" stroke-linecap="round"/></g>', G.W);
       var pk = one(stage, '.s2-pk'), box = one(stage, '.s2-box'), lock = one(stage, '.s2-lock'), opn = one(stage, '.s2-open'), key = one(stage, '.s2-key');
       var kp = one(stage, '.s2-kp'), ctl = one(stage, '.s2-ctl'), sc = one(stage, '.s2-sc');
       var PX = [0, 1, 2, 3, 3, 3, 3];
@@ -1007,14 +1084,14 @@
         '독자 기기 속 <b>DRM 컨트롤러</b>가 열쇠를 확인하고 상자를 열어 줍니다.',
         '작가 = 콘텐츠 제공자, 포장 = 패키저, 잠금 상자 = 보안 컨테이너, 서점 = 분배자, 열쇠 발급소 = 클리어링 하우스.'];
       return { n: C.length, draw: function (i) {
-        mv(pk, AX[PX[i]] + (PX[i] === 3 ? 28 : 0), 132);
+        mv(pk, AX[PX[i]] + (PX[i] === 3 ? G.uo : 0), 132);
         var closed = i >= 1 && i <= 4;
         show(box, closed); mv(box, 0, closed ? 0 : -24);
         if (i === 3) replay(lock, 's2-shake'); else lock.classList.remove('s2-shake');
         show(opn, i >= 5);
         show(sc, i === 1 || i === 2);
-        sc.setAttribute('x', i === 2 ? 300 : 175);
-        show(key, i >= 4); mv(key, i >= 4 ? 494 : 400, i >= 4 ? 108 : 70);
+        sc.setAttribute('x', i === 2 ? AX[2] : AX[1]);
+        show(key, i >= 4); mv(key, i >= 4 ? G.key1[0] : G.key0[0], i >= 4 ? G.key1[1] : G.key0[1]);
         show(kp, i === 4); show(ctl, i >= 5);
         return C[i];
       } };

@@ -34,6 +34,10 @@
   function G(id, inner, c) { return '<g class="g2-mv ' + (c || '') + '" data-id="' + id + '">' + inner + '</g>'; }
   function man(x, y, c) { return C(x, y, 8, c || 'g2-a') + R(x - 9, y + 10, 18, 24, c || 'g2-a', 7); }
   function svg(h, inner) { return '<svg viewBox="0 0 520 ' + h + '" class="svg">' + inner + '</svg>'; }
+  // 폰(폭 600 이하)에서는 좁고 긴 viewBox 로 다시 배치해 글자를 12px 이상으로
+  function isPH() { return !!(window.matchMedia && matchMedia('(max-width:600px)').matches); }
+  function svgv(vb, inner) { return '<svg viewBox="' + vb + '" class="svg">' + inner + '</svg>'; }
+  function TR(o, inner) { return o && (o[0] || o[1]) ? '<g transform="translate(' + o[0] + ' ' + o[1] + ')">' + inner + '</g>' : inner; }
   function grab(stage) { var m = {}; [].forEach.call(stage.querySelectorAll('[data-id]'), function (e) { m[e.getAttribute('data-id')] = e; }); return m; }
   function mv(e, x, y) { e.style.transform = 'translate(' + (x || 0) + 'px,' + (y || 0) + 'px)'; }
   function tg(e, c, on) { e.classList.toggle(c, !!on); }
@@ -44,26 +48,29 @@
   reg('절차형 SQL (프로시저 · 트리거 · 함수)', {
     title: '가게의 자동 도구 네 가지', speed: 2000,
     init: function (stage) {
-      var xs = [65, 195, 325, 455];
-      stage.innerHTML = svg(240,
-        G('p0',
+      var xs = [65, 195, 325, 455], PH = isPH();
+      // 폰: 2×2 격자 (위: 레시피·계산기, 아래: 문·알람)
+      var o = PH ? [[25, 0], [55, 0], [-235, 200], [-205, 200]] : [];
+      var html =
+        TR(o[0], G('p0',
           R(25, 40, 80, 100, 'g2-pp', 8) + L(38, 62, 92, 62) + L(38, 80, 92, 80) + L(38, 98, 80, 98) + L(38, 116, 88, 116) +
-          T(65, 160, '레시피 카드', 'g2-t', 13)) +
-        G('p1',
+          T(65, 160, '레시피 카드', 'g2-t', 13))) +
+        TR(o[1], G('p1',
           R(155, 40, 80, 100, 'g2-c2', 8) + R(165, 50, 60, 20, 'g2-bx', 4) +
           [0, 1, 2].map(function (r) { return [0, 1, 2].map(function (k) { return R(165 + k * 21, 78 + r * 19, 16, 14, 'g2-bx', 3); }).join(''); }).join('') +
           T(195, 160, '계산기', 'g2-t', 13)) +
-        G('out', R(160, 8, 70, 24, 'g2-ok', 12) + T(195, 25, '답 1개', 'g2-tk', 12), 'g2-off') +
-        G('p2',
+        G('out', R(160, 8, 70, 24, 'g2-ok', 12) + T(195, 25, '답 1개', 'g2-tk', 12), 'g2-off')) +
+        TR(o[2], G('p2',
           R(290, 40, 70, 100, 'g2-bx', 4) + C(345, 92, 3, 'g2-fm') + T(325, 160, '문 + 종', 'g2-t', 13)) +
         G('bell', C(372, 44, 10, 'g2-c4') + R(366, 52, 12, 4, 'g2-c4', 2)) +
-        G('guest', man(250, 96, 'g2-c2')) +
-        G('p3',
+        G('guest', man(250, 96, 'g2-c2'))) +
+        TR(o[3], G('p3',
           C(455, 90, 38, 'g2-bx') + L(455, 90, 455, 64, 'g2-la') + L(455, 90, 474, 90, 'g2-la') + C(455, 90, 3, 'g2-fa') +
           T(455, 160, '알람시계', 'g2-t', 13)) +
-        G('clk', R(420, 8, 70, 24, 'g2-a', 12) + T(455, 25, '02:00', 'g2-ta', 12), 'g2-off') +
-        G('stock', R(250, 186, 150, 26, 'g2-pp', 6) + T(325, 204, '재고 10개', 'g2-t', 13), 'g2-off') +
-        xs.map(function (x, k) { return G('n' + k, T(x, 182, ['프로시저', '사용자 정의 함수', '트리거', '이벤트'][k], 'g2-ta', 13), 'g2-off'); }).join(''));
+        G('clk', R(420, 8, 70, 24, 'g2-a', 12) + T(455, 25, '02:00', 'g2-ta', 12), 'g2-off')) +
+        TR(PH ? [-235, 215] : null, G('stock', R(250, 186, 150, 26, 'g2-pp', 6) + T(325, 204, '재고 10개', 'g2-t', 13), 'g2-off')) +
+        xs.map(function (x, k) { return TR(o[k], G('n' + k, T(x, 182, ['프로시저', '사용자 정의 함수', '트리거', '이벤트'][k], 'g2-ta', 13), 'g2-off')); }).join('');
+      stage.innerHTML = PH ? svgv('0 0 340 435', html) : svg(240, html);
       var e = grab(stage);
       var S = [
         [-1, '가게에 사람이 일일이 하지 않아도 되는 <b>도구 네 개</b>가 있습니다. 모두 DB 안에서 돌아가는 <b>절차형 SQL</b>입니다.'],
@@ -96,15 +103,24 @@
   reg('윈도우 함수 · 그룹 함수', {
     title: '점수판 앞에 선 선수들', speed: 2000,
     init: function (stage) {
-      var sc = [95, 90, 85, 85, 80], tm = ['A', 'B', 'A', 'B', 'A'], xs = [50, 110, 170, 230, 290];
-      stage.innerHTML = svg(250,
+      var sc = [95, 90, 85, 85, 80], tm = ['A', 'B', 'A', 'B', 'A'], xs = [50, 110, 170, 230, 290], PH = isPH();
+      var html =
         R(20, 18, 300, 30, 'g2-pp', 6) + T(170, 38, '점수 높은 순으로 섰습니다', 'g2-m', 12) +
         G('run', xs.map(function (x, k) {
           var c = tm[k] === 'A' ? 'g2-a' : 'g2-c2';
-          return T(x, 72, sc[k], 'g2-t', 14) + man(x, 90, c) + T(x, 146, tm[k] + '팀', tm[k] === 'A' ? 'g2-ta' : 'g2-tc', 11);
+          return T(x, 72, sc[k], 'g2-t', 14) + man(x, 90, c) + T(x, 146, tm[k] + '팀', tm[k] === 'A' ? 'g2-ta' : 'g2-tc', PH ? 13 : 11);
         }).join('')) +
         G('lab', T(20, 180, '', 'g2-m', 12, 'start')) +
-        xs.map(function (x, k) { return G('r' + k, R(x - 16, 190, 32, 28, 'g2-ok', 14) + T(x, 209, '', 'g2-tk', 14), 'g2-off'); }).join('') +
+        xs.map(function (x, k) { return G('r' + k, R(x - 16, 190, 32, 28, 'g2-ok', 14) + T(x, 209, '', 'g2-tk', 14), 'g2-off'); }).join('');
+      // 폰: 영수증을 선수 아래에 가로로 길게
+      if (PH) stage.innerHTML = svgv('0 0 340 340', html +
+        G('rec',
+          R(20, 236, 300, 98, 'g2-pp', 6) + T(170, 258, 'ROLLUP(팀) 영수증', 'g2-ta', 13) + L(32, 268, 308, 268) +
+          T(32, 292, 'A팀 소계', 'g2-t', 13, 'start') + T(150, 292, '260', 'g2-t', 13, 'end') +
+          T(190, 292, 'B팀 소계', 'g2-t', 13, 'start') + T(308, 292, '175', 'g2-t', 13, 'end') +
+          L(32, 304, 308, 304, 'g2-ln g2-dash') +
+          T(32, 324, '총계', 'g2-ta', 13, 'start') + T(308, 324, '435', 'g2-ta', 13, 'end'), 'g2-off'));
+      else stage.innerHTML = svg(250, html +
         G('rec',
           R(350, 40, 155, 150, 'g2-pp', 6) + T(427, 64, 'ROLLUP(팀) 영수증', 'g2-ta', 12) +
           L(362, 74, 493, 74) +
@@ -183,7 +199,7 @@
         dp.map(function (d, j) { return G('d' + j, R(380, dy(j) - 16, 80, 32, 'g2-c2', 16) + T(420, dy(j) + 5, d, 'g2-tc', 14)); }).join('') +
         st.map(function (s, k) { return pair[k] < 0 ? '' : G('l' + k, L(130, sy(k), 380, dy(pair[k]), 'g2-la'), 'g2-off'); }).join('') +
         G('nul', R(160, sy(2) - 14, 64, 28, 'g2-pp g2-dash', 14) + T(192, sy(2) + 5, 'NULL', 'g2-m', 12), 'g2-off') +
-        G('cnt', T(260, 232, '', 'g2-ta', 13)));
+        G('cnt', T(260, 232, '', 'g2-ta', isPH() ? 15 : 13)));
       var e = grab(stage);
       var J = [
         ['왼쪽은 학생 4명, 오른쪽은 학과 3개입니다. "다"는 학과가 비어 있고(NULL), 기계과에는 학생이 없습니다.', 0],
@@ -211,22 +227,29 @@
   reg('테이블 생성 · 칼럼 속성', {
     title: '칸마다 규칙이 있는 신청서', speed: 2000,
     init: function (stage) {
-      var cells = '';
+      var cells = '', PH = isPH(), sm = PH ? 13 : 11;
       for (var k = 0; k < 8; k++) cells += G('c' + k, R(150 + k * 24, 44, 20, 28, 'g2-bx', 3) + T(160 + k * 24, 64, '', 'g2-t', 14));
-      stage.innerHTML = svg(250,
-        R(40, 14, 360, 222, 'g2-pp', 10) +
-        T(60, 64, '학번', 'g2-t', 14, 'start') + T(118, 64, '*', 'g2-tb', 16) + cells + T(372, 64, 'CHAR(8)', 'g2-m', 11) +
+      var mt = ['양식 = 테이블', '칸 = 칼럼', '* = NOT NULL', '범위 = CHECK', '자동값 = DEFAULT', '고정칸 = CHAR'];
+      var html =
+        R(40, 14, PH ? 370 : 360, 222, 'g2-pp', 10) +
+        T(60, 64, '학번', 'g2-t', 14, 'start') + T(118, 64, '*', 'g2-tb', 16) + cells + T(PH ? 376 : 372, 64, 'CHAR(8)', 'g2-m', sm) +
         T(60, 118, '이름', 'g2-t', 14, 'start') + T(118, 118, '*', 'g2-tb', 16) +
         '<rect x="150" y="98" width="60" height="28" rx="3" class="g2-bx" data-id="nm"/>' +
-        G('nmt', T(158, 118, '', 'g2-t', 14, 'start')) + T(372, 118, 'VARCHAR', 'g2-m', 11) +
+        G('nmt', T(158, 118, '', 'g2-t', 14, 'start')) + T(PH ? 290 : 372, 118, 'VARCHAR', 'g2-m', sm) +
         T(60, 172, '점수', 'g2-t', 14, 'start') + R(150, 152, 70, 28, 'g2-bx', 3) +
-        G('sct', T(185, 172, '', 'g2-t', 14)) + T(290, 172, '0~100 만', 'g2-m', 11) +
+        G('sct', T(185, 172, '', 'g2-t', 14)) + T(290, 172, '0~100 만', 'g2-m', sm) +
         G('stamp', R(250, 196, 110, 30, 'g2-bad', 8) + T(305, 216, 'CHECK 반려', 'g2-tb', 13), 'g2-off') +
         G('def', R(250, 196, 110, 30, 'g2-ok', 8) + T(305, 216, '자동으로 0', 'g2-tk', 13), 'g2-off') +
-        G('star', T(60, 222, '* 빈칸이면 접수 불가', 'g2-tb', 12, 'start')) +
-        G('map', R(410, 30, 100, 190, 'g2-a', 8) +
-          T(460, 56, '양식 = 테이블', 'g2-ta', 11) + T(460, 84, '칸 = 칼럼', 'g2-t', 11) + T(460, 112, '* = NOT NULL', 'g2-t', 11) +
-          T(460, 140, '범위 = CHECK', 'g2-t', 11) + T(460, 168, '자동값 = DEFAULT', 'g2-t', 11) + T(460, 196, '고정칸 = CHAR', 'g2-t', 11), 'g2-off'));
+        G('star', T(60, 222, '* 빈칸이면 접수 불가', 'g2-tb', PH ? 13 : 12, 'start'));
+      // 폰: 정리표를 신청서 아래에 2열 3줄로
+      if (PH) stage.innerHTML = svgv('30 0 385 360', html +
+        G('map', R(40, 248, 370, 104, 'g2-a', 8) + mt.map(function (s, k) {
+          return T(k % 2 ? 318 : 132, 274 + Math.floor(k / 2) * 30, s, k ? 'g2-t' : 'g2-ta', 13);
+        }).join(''), 'g2-off'));
+      else stage.innerHTML = svg(250, html +
+        G('map', R(410, 30, 100, 190, 'g2-a', 8) + mt.map(function (s, k) {
+          return T(460, 56 + k * 28, s, k ? 'g2-t' : 'g2-ta', 11);
+        }).join(''), 'g2-off'));
       var e = grab(stage), nm = stage.querySelector('[data-id=nm]');
       var S = [
         ['칸마다 규칙이 인쇄된 빈 신청서입니다. 이 양식을 만드는 것이 <b>CREATE TABLE</b> 입니다.', 'S1', ''],
@@ -258,21 +281,29 @@
   reg('데이터 모델 · 품질 검증', {
     title: '집 짓기 도면 세 장과 검사관', speed: 2000,
     init: function (stage) {
-      var chk = ['정확', '완전', '준거', '최신', '일관', '활용'];
-      stage.innerHTML = svg(250,
-        G('a0', R(20, 20, 140, 120, 'g2-pp', 8) +
+      var chk = ['정확', '완전', '준거', '최신', '일관', '활용'], PH = isPH(), sm = PH ? 13 : 11;
+      // 폰: 위 줄 스케치·설계도, 아래 줄 시공 도면 + 검사표(3×2)
+      var o = PH ? [[10, 0], [20, 0], [-330, 190]] : [];
+      var html =
+        TR(o[0], G('a0', R(20, 20, 140, 120, 'g2-pp', 8) +
           '<ellipse cx="62" cy="62" rx="30" ry="20" class="g2-a"/><ellipse cx="118" cy="98" rx="30" ry="20" class="g2-c2"/>' +
-          L(80, 76, 100, 86, 'g2-la') + T(62, 66, '거실', 'g2-t', 11) + T(118, 102, '부엌', 'g2-t', 11) +
-          T(90, 160, '스케치', 'g2-t', 13)) +
-        G('a1', R(190, 20, 140, 120, 'g2-pp', 8) +
+          L(80, 76, 100, 86, 'g2-la') + T(62, 66, '거실', 'g2-t', sm) + T(118, 102, '부엌', 'g2-t', sm) +
+          T(90, 160, '스케치', 'g2-t', 13))) +
+        TR(o[1], G('a1', R(190, 20, 140, 120, 'g2-pp', 8) +
           R(204, 36, 60, 50, 'g2-a', 2) + R(264, 36, 52, 50, 'g2-c2', 2) + R(204, 86, 112, 40, 'g2-bx', 2) +
-          T(234, 66, '거실', 'g2-t', 11) + T(290, 66, '부엌', 'g2-t', 11) + T(260, 111, '4m × 9m', 'g2-m', 11) +
-          T(260, 160, '설계도', 'g2-t', 13)) +
-        G('a2', R(360, 20, 140, 120, 'g2-pp', 8) +
-          R(374, 36, 112, 90, 'g2-bx', 2) + L(380, 60, 480, 60, 'g2-la g2-dash') + L(430, 40, 430, 120, 'g2-lb g2-dash') +
-          T(430, 84, '배관·자재', 'g2-t', 11) + T(430, 104, '철근 D13', 'g2-m', 11) +
-          T(430, 160, '시공 도면', 'g2-t', 13)) +
-        [0, 1, 2].map(function (k) { return G('n' + k, T(90 + k * 170, 182, ['개념적 (E-R)', '논리적 (테이블·키)', '물리적 (타입·인덱스)'][k], 'g2-ta', 12), 'g2-off'); }).join('') +
+          T(234, 66, '거실', 'g2-t', sm) + T(290, 66, '부엌', 'g2-t', sm) + T(260, 111, '4m × 9m', 'g2-m', sm) +
+          T(260, 160, '설계도', 'g2-t', 13))) +
+        TR(o[2], G('a2', R(360, 20, 140, 120, 'g2-pp', 8) +
+          R(374, 36, 112, 90, 'g2-bx', 2) + L(380, 60, 480, 60, 'g2-la g2-dash') + (PH ? L(472, 40, 472, 120, 'g2-lb g2-dash') : L(430, 40, 430, 120, 'g2-lb g2-dash')) +
+          T(430, 84, '배관·자재', 'g2-t', sm) + T(430, 104, '철근 D13', 'g2-m', sm) +
+          T(430, 160, '시공 도면', 'g2-t', 13))) +
+        [0, 1, 2].map(function (k) { return TR(o[k], G('n' + k, T(90 + k * 170, 182, ['개념적 (E-R)', '논리적 (테이블·키)', '물리적 (타입·인덱스)'][k], 'g2-ta', PH ? 13 : 12), 'g2-off')); }).join('');
+      if (PH) stage.innerHTML = svgv('0 0 380 390', html +
+        G('ins', man(278, 214, 'g2-c4') + chk.map(function (c, k) {
+          var x = 190 + (k % 3) * 60, y = 256 + Math.floor(k / 3) * 34;
+          return G('k' + k, R(x, y, 56, 26, 'g2-ok', 13) + T(x + 28, y + 18, c + '성', 'g2-tk', 13), 'g2-off');
+        }).join(''), 'g2-off'));
+      else stage.innerHTML = svg(250, html +
         G('ins', man(30, 200, 'g2-c4') + chk.map(function (c, k) {
           return G('k' + k, R(60 + k * 72, 204, 64, 26, 'g2-ok', 13) + T(92 + k * 72, 222, c + '성', 'g2-tk', 12), 'g2-off');
         }).join(''), 'g2-off'));
@@ -302,15 +333,17 @@
   reg('DB 이중화 · 암호화 · 접근제어', {
     title: '매표소 두 개와 자동 금고', speed: 2000,
     init: function (stage) {
-      var q = [0, 1, 2, 3];
-      stage.innerHTML = svg(240,
+      var q = [0, 1, 2, 3], PH = isPH();
+      // 폰: 금고를 왼쪽 아래(손님 줄 아래)로
+      var so = PH ? [-376, 110] : null;
+      stage.innerHTML = (PH ? svgv.bind(null, '0 0 320 308') : svg.bind(null, 240))(
         G('A', R(190, 24, 110, 70, 'g2-ok', 8) + T(245, 54, '창구 A', 'g2-t', 14) + G('As', T(245, 78, '영업 중', 'g2-tk', 12))) +
         G('Ax', L(200, 30, 290, 88, 'g2-lb') + L(290, 30, 200, 88, 'g2-lb'), 'g2-off') +
         G('B', R(190, 140, 110, 70, 'g2-bx', 8) + T(245, 170, '창구 B', 'g2-t', 14) + G('Bs', T(245, 194, '대기', 'g2-m', 12))) +
         q.map(function (k) { return G('p' + k, man(30 + k * 34, 100, 'g2-a')); }).join('') +
-        G('safe', R(380, 70, 110, 100, 'g2-c4', 10) + C(435, 120, 22, 'g2-bx') + L(435, 120, 448, 110, 'g2-la') +
+        TR(so, G('safe', R(380, 70, 110, 100, 'g2-c4', 10) + C(435, 120, 22, 'g2-bx') + L(435, 120, 448, 110, 'g2-la') +
           T(435, 190, '', 'g2-t', 12), 'g2-off') +
-        G('bag', R(330, 108, 30, 24, 'g2-a', 4) + T(345, 125, '₩', 'g2-ta', 12), 'g2-off'));
+        G('bag', R(330, 108, 30, 24, 'g2-a', 4) + T(345, 125, '₩', 'g2-ta', 12), 'g2-off')));
       var e = grab(stage);
       // 손님 위치: 0=줄, 1=A 앞, 2=B 앞
       var S = [
@@ -350,23 +383,28 @@
     title: '도서관 책 정리', speed: 2000,
     init: function (stage) {
       var yr = [22, 24, 23, 22, 23, 24, 24, 22, 23], cl = ['g2-a', 'g2-c2', 'g2-a', 'g2-c4', 'g2-c2', 'g2-a', 'g2-c4', 'g2-c2', 'g2-a'];
-      var shelves = [2022, 2023, 2024];
-      stage.innerHTML = svg(250,
-        shelves.map(function (y, k) {
+      var shelves = [2022, 2023, 2024], PH = isPH();
+      // 폰: 책장을 위, 뒤섞인 더미를 아래로 (책장 좌표를 so 만큼 옮김)
+      var so = PH ? [-230, 0] : [0, 0];
+      stage.innerHTML = (PH ? svgv.bind(null, '0 0 280 372') : svg.bind(null, 250))(
+        TR(so, shelves.map(function (y, k) {
           return G('sh' + k, R(240, 30 + k * 66, 260, 56, 'g2-pp', 6) + L(250, 80 + k * 66, 490, 80 + k * 66, 'g2-ln') + T(470, 52 + k * 66, y, 'g2-m', 12));
-        }).join('') +
+        }).join('')) +
         yr.map(function (y, k) { return G('b' + k, R(0, 0, 22, 44, cl[k], 3) + T(11, 26, y, 'g2-t', 10)); }).join('') +
-        G('rule', L(250, 236, 360, 236, 'g2-la') + L(250, 230, 250, 242, 'g2-la') + L(360, 230, 360, 242, 'g2-la') +
-          T(305, 228, '두께 × 권수', 'g2-ta', 12), 'g2-off') +
-        G('note', T(20, 236, '', 'g2-m', 12, 'start')));
+        TR(PH ? [-230, 4] : null, G('rule', L(250, 236, 360, 236, 'g2-la') + L(250, 230, 250, 242, 'g2-la') + L(360, 230, 360, 242, 'g2-la') +
+          T(305, 228, '두께 × 권수', 'g2-ta', 12), 'g2-off')) +
+        G('note', T(PH ? 14 : 20, PH ? 250 : 236, '', 'g2-m', 12, 'start')));
       var e = grab(stage);
       // 섞인 더미 위치
-      var pile = yr.map(function (y, k) { return [20 + (k % 5) * 36 + (k > 4 ? 18 : 0), 70 + (k > 4 ? 60 : 0) + (k % 2) * 6]; });
+      var pile = yr.map(function (y, k) {
+        return PH ? [50 + (k % 5) * 36 + (k > 4 ? 18 : 0), 260 + (k > 4 ? 56 : 0) + (k % 2) * 6]
+          : [20 + (k % 5) * 36 + (k > 4 ? 18 : 0), 70 + (k > 4 ? 60 : 0) + (k % 2) * 6];
+      });
       function shelfPos(sorted) {
         var cnt = [0, 0, 0], out = [];
         var order = yr.map(function (y, k) { return k; });
         if (sorted) order.sort(function (a, b) { return yr[a] - yr[b] || cl[a].localeCompare(cl[b]) || a - b; });
-        order.forEach(function (k) { var s = yr[k] - 22; out[k] = [256 + cnt[s] * 26, 34 + s * 66 + (sorted ? 0 : 0)]; cnt[s]++; });
+        order.forEach(function (k) { var s = yr[k] - 22; out[k] = [256 + cnt[s] * 26 + so[0], 34 + s * 66 + so[1]]; cnt[s]++; });
         return out;
       }
       var P1 = shelfPos(false), P2 = shelfPos(true);
@@ -443,15 +481,18 @@
         g += T(92, 74 + k * 34, r, 'g2-t', 12, 'end');
         cols.forEach(function (c, j) { g += G('m' + k + j, R(100 + j * 50, 54 + k * 34, 46, 28, 'g2-bx', 4) + T(123 + j * 50, 73 + k * 34, '', 'g2-t', 14)); });
       });
-      stage.innerHTML = svg(250,
-        g + G('miss', R(196, 16, 54, 160, 'g2-bad g2-dash', 8) + T(223, 196, 'C 없음!', 'g2-tb', 12), 'g2-off') +
-        G('map',
+      var PH = isPH();
+      // 폰: 내비게이션·색인 그림을 담당표 아래로
+      stage.innerHTML = (PH ? svgv.bind(null, '20 0 270 368') : svg.bind(null, 250))(
+        // 빨간 점선 상자는 표 아래에 깔아 상품 열 칸이 가려지지 않게
+        G('miss', R(196, 16, 54, 160, 'g2-bad g2-dash', 8) + T(223, 196, 'C 없음!', 'g2-tb', 12), 'g2-off') + g +
+        TR(PH ? [-260, 150] : null, G('map',
           C(300, 150, 12, 'g2-a') + T(300, 180, '출발', 'g2-m', 11) + C(490, 150, 12, 'g2-ok') + T(490, 180, '도착', 'g2-m', 11) +
           '<path d="M312 150 Q395 40 478 150" class="g2-ln" data-id="r1"/>' +
           '<path d="M312 150 Q395 230 478 150" class="g2-ln" data-id="r2"/>' +
-          G('r1t', T(395, 84, '짧지만 꽉 막힘', 'g2-m', 11)) + G('r2t', T(395 , 206, '조금 멀지만 한산', 'g2-m', 11)), 'g2-off') +
-        G('book', R(290, 40, 90, 120, 'g2-pp', 6) + R(380, 50, 14, 24, 'g2-a', 3) + T(335, 84, '김 → p.12', 'g2-ta', 12) +
-          T(335, 112, '…수 → ?', 'g2-tb', 12) + T(335, 182, '책 뒤 색인', 'g2-m', 11), 'g2-off'));
+          G('r1t', T(395, 84, '짧지만 꽉 막힘', 'g2-m', 11)) + G('r2t', T(395 , 206, '조금 멀지만 한산', 'g2-m', 11)), 'g2-off')) +
+        TR(PH ? [-200, 150] : null, G('book', R(290, 40, 90, 120, 'g2-pp', 6) + R(380, 50, 14, 24, 'g2-a', 3) + T(335, 84, '김 → p.12', 'g2-ta', 12) +
+          T(335, 112, '…수 → ?', 'g2-tb', 12) + T(335, 182, '책 뒤 색인', 'g2-m', 11), 'g2-off')));
       var e = grab(stage), r1 = stage.querySelector('[data-id=r1]'), r2 = stage.querySelector('[data-id=r2]');
       var S = [
         [0, 0, '', '업무(행)와 테이블(열)로 된 <b>담당표</b>입니다. 각 업무가 어느 테이블을 만들고·읽고·고치고·지우는지 적습니다.'],
@@ -479,15 +520,22 @@
     title: '이사로 보는 ETL', speed: 2000,
     init: function (stage) {
       var bx = [['부엌', 'g2-a'], ['주방', 'g2-a'], ['깨짐', 'g2-bad'], ['책', 'g2-c2']];
-      stage.innerHTML = svg(250,
+      var PH = isPH();
+      // 폰: 옛집·트럭은 위 줄, 새집은 트럭 아래, 점검표는 맨 아래
+      stage.innerHTML = (PH ? svgv.bind(null, '0 0 320 445') : svg.bind(null, 250))(
         '<path d="M20 90 L75 50 L130 90 Z" class="g2-bx"/>' + R(30, 90, 90, 80, 'g2-bx', 2) + T(75, 190, '옛집 (AS-IS)', 'g2-t', 12) +
         R(190, 100, 120, 60, 'g2-c4', 8) + C(215, 166, 10, 'g2-bx') + C(285, 166, 10, 'g2-bx') + T(250, 196, '트럭에서 정리', 'g2-t', 12) +
-        '<path d="M380 90 L440 46 L500 90 Z" class="g2-a"/>' + R(390, 90, 100, 80, 'g2-a', 2) + T(440, 190, '새집 (TO-BE)', 'g2-t', 12) +
-        bx.map(function (b, k) { return G('b' + k, R(0, 0, 36, 30, b[1], 4) + T(18, 20, b[0], 'g2-t', 10)); }).join('') +
+        TR(PH ? [-190, 170] : null, '<path d="M380 90 L440 46 L500 90 Z" class="g2-a"/>' + R(390, 90, 100, 80, 'g2-a', 2) + T(440, 190, '새집 (TO-BE)', 'g2-t', 12)) +
+        bx.map(function (b, k) { return G('b' + k, R(0, 0, 36, 30, b[1], 4) + T(18, 20, b[0], 'g2-t', PH ? 11 : 10)); }).join('') +
         G('lab', T(250, 30, '', 'g2-ta', 14)) +
-        G('chk', R(150, 206, 220, 32, 'g2-ok', 8) + T(260, 227, '점검표: 전 ✓  중 ✓  후 ✓', 'g2-tk', 12), 'g2-off'));
+        TR(PH ? [-100, 200] : null, G('chk', R(150, 206, 220, 32, 'g2-ok', 8) + T(260, 227, '점검표: 전 ✓  중 ✓  후 ✓', 'g2-tk', 12), 'g2-off')));
       var e = grab(stage);
-      var P = {
+      var P = PH ? {
+        o: [[40, 100], [80, 100], [40, 134], [80, 134]],
+        t: [[200, 66], [236, 66], [272, 66], [236, 112]],
+        tx: [[200, 66], [236, 66], [60, 236], [272, 66]],
+        n: [[206, 270], [246, 270], [60, 236], [226, 304]]
+      } : {
         o: [[40, 100], [80, 100], [40, 134], [80, 134]],
         t: [[200, 66], [236, 66], [272, 66], [236, 112]],
         tx: [[200, 66], [236, 66], [330, 210], [272, 66]],
@@ -519,16 +567,18 @@
   reg('데이터 검증 · 정제', {
     title: '택배 검수대', speed: 2000,
     init: function (stage) {
-      var N = 10;
+      var N = 10, PH = isPH(), bf = PH ? 15 : 13;
       var bs = '';
       for (var k = 0; k < N; k++) bs += G('b' + k, R(0, 0, 30, 26, 'g2-a', 4) + T(15, 18, k + 1, 'g2-ta', 11));
       stage.innerHTML = svg(240,
         R(10, 30, 180, 110, 'g2-pp', 8) + T(100, 160, '출발 창고', 'g2-t', 12) +
         R(330, 30, 180, 110, 'g2-pp', 8) + T(420, 160, '도착 창고', 'g2-t', 12) +
         L(195, 85, 325, 85, 'g2-ln g2-dash') + bs +
-        G('cnt', R(150, 180, 220, 30, 'g2-ok', 8) + T(260, 200, '출발 10 = 도착 10', 'g2-tk', 13), 'g2-off') +
-        G('err', R(150, 180, 220, 30, 'g2-bad', 8) + T(260, 200, '오류율 1 ÷ 10 = 10%', 'g2-tb', 13), 'g2-off') +
-        G('fix', R(220, 40, 80, 26, 'g2-c4', 13) + T(260, 58, '고쳐서 재전송', 'g2-t', 11), 'g2-off'));
+        G('cnt', R(150, 180, 220, 30, 'g2-ok', 8) + T(260, 200, '출발 10 = 도착 10', 'g2-tk', bf), 'g2-off') +
+        G('err', R(150, 180, 220, 30, 'g2-bad', 8) + T(260, 200, '오류율 1 ÷ 10 = 10%', 'g2-tb', bf), 'g2-off') +
+        // 폰: '고쳐서 재전송' 을 아래 칸(이 단계엔 비어 있음)에 크게
+        G('fix', PH ? R(150, 180, 220, 30, 'g2-c4', 8) + T(260, 201, '고쳐서 재전송', 'g2-t', 15)
+          : R(220, 40, 80, 26, 'g2-c4', 13) + T(260, 58, '고쳐서 재전송', 'g2-t', 11), 'g2-off'));
       var e = grab(stage);
       function pos(k, side) { return [(side ? 340 : 20) + (k % 5) * 34, 44 + Math.floor(k / 5) * 40]; }
       var S = [
