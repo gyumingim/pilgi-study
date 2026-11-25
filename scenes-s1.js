@@ -250,8 +250,8 @@
         D('M' + cp(-80) + ' A' + cr + ',' + cr + ' 0 1 1 ' + cp(258), 'none', 'c2', ' stroke-width="3" marker-end="url(#' + cur + '-c2)"') +
         T(ccx, 150, '스프린트 1', 'c b', 'c2', ' data-tx="0:스프린트 1|4:스프린트 2"') + T(ccx, 166, '2~4주', 'c s', 'muted') +
         G('data-v="2-4"', G('class="s1-spin" style="transform-origin:' + ccx + 'px ' + ccy + 'px"', O(ccx, ccy - cr, 5, 'accent', 'surface'))) +
-        G('data-c="s1-blink@2"', O(326, 60, 17, 'c2-soft', 'c2') + T(326, 58, '매일', 'c s') + T(326, 71, '15분', 'c s')) +
-        T(326, 34, '일일 스크럼', 'c s', 'muted') +
+        G('data-c="s1-blink@2"', O(326, 62, 22, 'c2-soft', 'c2') + T(326, 59, '매일', 'c s b') + T(326, 75, '15분', 'c s b')) +
+        T(326, 32, '일일 스크럼', 'c s b', 'muted') +
         // 번다운 차트
         G('data-v="4-"', L(410, 22, 410, 92, 'muted') + L(410, 92, 505, 92, 'muted') +
           LN('M414,30 L440,46 L462,56 L484,74 L500,88', 'accent', '4-') + T(458, 108, '번다운 차트', 'c s b')) +
