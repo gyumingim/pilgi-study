@@ -667,6 +667,7 @@
         for (var r = 0; r < 4; r++) {
           var g = stage.querySelector('#s5pz-' + col + '-' + r);
           var prov = r <= providerUpTo;
+          g.style.opacity = providerUpTo === -2 ? 0.25 : 1;
           g.querySelector('rect').setAttribute('fill', prov ? 'var(--ok)' : 'var(--accent-soft)');
           g.querySelector('rect').setAttribute('stroke', prov ? 'var(--ok)' : 'var(--accent)');
           g.querySelector('text').setAttribute('fill', prov ? 'var(--on-c)' : 'var(--ink)');
@@ -675,9 +676,9 @@
       }
       var S = [
         ['클라우드는 <b>피자 먹는 방법</b>과 같습니다. 어디까지 남이 해주느냐의 차이입니다.', [-1, -1, -1, -1]],
-        ['<b>직접(온프레미스)</b>: 주방부터 재료·도우까지 전부 내가. 아무것도 안 맡깁니다.', [-1, -1, -1, -1]],
-        ['<b>IaaS</b>: 주방·재료(서버·스토리지)를 빌리고, 요리는 내가. 인프라만 제공.', [-1, 1, -1, -1]],
-        ['<b>PaaS</b>: 도우(개발 플랫폼)까지 받고 토핑만 올립니다.', [-1, 1, 2, -1]],
+        ['<b>직접(온프레미스)</b>: 주방부터 재료·도우까지 전부 내가. 아무것도 안 맡깁니다.', [-1, -2, -2, -2]],
+        ['<b>IaaS</b>: 주방·재료(서버·스토리지)를 빌리고, 요리는 내가. 인프라만 제공.', [-1, 1, -2, -2]],
+        ['<b>PaaS</b>: 도우(개발 플랫폼)까지 받고 토핑만 올립니다.', [-1, 1, 2, -2]],
         ['<b>SaaS</b>: 완성된 배달 피자(소프트웨어)를 그냥 씁니다. 전부 사업자가 맡습니다.', [-1, 1, 2, 3]],
         ['정리: IaaS=인프라, PaaS=플랫폼, SaaS=완성 SW. SDN은 네트워크를 소프트웨어로 제어합니다.', [-1, 1, 2, 3]]
       ];
