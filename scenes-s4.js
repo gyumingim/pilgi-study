@@ -594,21 +594,21 @@
         [10, 40, 70, 100].map(function (x) { return '<rect x="' + x + '" y="7" width="22" height="12" rx="2" fill="var(--surface)" stroke="var(--c2)" stroke-width="1.5"/>'; }).join('') +
         T(140, 32, '버스 150', { s: 12, w: 700, f: 'var(--c2)', a: 'end' }) + '<circle cx="24" cy="39" r="6" fill="var(--ink)"/><circle cx="126" cy="39" r="6" fill="var(--ink)"/>', { x: 330, y: 186 });
       var nx = G('nx', L(300, 190, 320, 214, 'var(--bad)', null, { w: 3.5 }) + L(320, 190, 300, 214, 'var(--bad)', null, { w: 3.5 }) + T(40, 206, '빈자리 합 160인데 못 댐 = 외부 단편화', { s: 13, w: 700, f: 'var(--bad)', a: 'start' }));
-      var book = function (c) { return R(0, 0, 30, 40, c, { rx: 3 }) + L(6, 0, 6, 40, COL[c][0], null, { w: 2 }); };
-      var thr = G('thr', R(120, 152, 220, 10, 'c4', { rx: 3, fill: 'var(--c4)' }) + L(132, 162, 132, 210, 'var(--c4)', null, { w: 4 }) + L(328, 162, 328, 210, 'var(--c4)', null, { w: 4 }) +
-        '<g transform="translate(92,206)">' + man('a') + '</g>' + T(230, 232, '책상 = 메모리 (좁음)', { s: 12, w: 700 }) +
-        R(400, 50, 100, 160, 'm', { rx: 4, fill: 'var(--surface)' }) + L(400, 110, 500, 110, 'var(--muted)') + L(400, 160, 500, 160, 'var(--muted)') +
-        '<g transform="translate(410,120)">' + book('ok') + '</g><g transform="translate(450,170)">' + book('a') + '</g>' + T(450, 232, '책장 = 디스크', { s: 12, w: 700 }) +
-        '<g class="s4-t1">' + book('c2') + '</g><g class="s4-t2">' + book('c4') + '</g>' +
-        T(260, 36, '공부는 못 하고 책만 넣었다 뺐다 = 스래싱', { s: 13, w: 700, f: 'var(--bad)' }));
-      stage.innerHTML = svg(240, fixLot + fcars + hatch + varLot + bus + nx + thr, defs, '주차장과 책상');
+      // 스래싱도 같은 주차장 비유: 칸이 너무 적으면 차를 넣었다 뺐다만 반복
+      var thr = G('thr', R(120, 84, 190, 76, 'm', { rx: 8, fill: 'var(--surface)' }) + R(150, 96, 62, 52, 'm', { rx: 4, fill: 'none', dash: '6 4' }) + R(214, 96, 62, 52, 'm', { rx: 4, fill: 'none', dash: '6 4' }) +
+        T(215, 178, '주차장 = 메모리 (2칸뿐)', { s: 13, w: 700 }) +
+        R(392, 50, 116, 150, 'm', { rx: 8, fill: 'var(--paper)', dash: '5 4' }) + T(450, 218, '바깥 대기 = 디스크', { s: 13, w: 700 }) +
+        '<g transform="translate(448,104)">' + car(50, 'ok') + '</g>' +
+        '<g class="s4-t1">' + car(50, 'c2') + '</g><g class="s4-t2">' + car(50, 'c4') + '</g>' +
+        T(260, 36, '운전(실행)은 못 하고 차만 넣었다 뺐다 = 스래싱', { s: 13, w: 700, f: 'var(--bad)' }));
+      stage.innerHTML = svg(240, fixLot + fcars + hatch + varLot + bus + nx + thr, defs, '주차장');
       return eng(stage, [
         { on: 'fix', t: '주차장 = 메모리. 먼저 칸 크기가 <b>고정</b>된 주차장입니다 (페이징처럼).' },
         { on: 'fix fcar hz', t: '작은 차가 큰 칸에 대면 칸 안에 쓰지 못하는 자리가 남습니다 = <b>내부 단편화</b>.' },
         { on: 'var gaps bus nx', t: '칸 크기를 차에 맞춘 주차장(세그멘테이션처럼). 빈자리가 흩어져 합치면 충분한데 버스가 못 댑니다 = <b>외부 단편화</b>.' },
         { on: 'var bus', mv: { v2: [140, 88], v3: [228, 88], bus: [324, 86] }, t: '차들을 한쪽으로 몰아 빈자리를 한곳에 모으면 버스가 댑니다 = <b>압축</b>. 이웃한 빈자리끼리 합치는 건 <b>통합</b>.' },
-        { on: 'thr', t: '책상(메모리)이 너무 좁으면 공부는 못 하고 책 교체만 반복합니다 = <b>스래싱</b>. 대책: 워킹 셋, PFF.' },
-        { on: 'var bus', mv: { v2: [140, 88], v3: [228, 88], bus: [324, 86] }, t: '고정 칸의 남는 자리 = 내부 단편화(페이징), 흩어진 빈자리 = 외부 단편화(세그멘테이션), 몰아 대기 = 압축, 책 교체만 = 스래싱.' }
+        { on: 'thr', t: '주차장(메모리) 칸이 너무 적으면 차(페이지)를 넣었다 뺐다만 하느라 정작 운전(실행)을 못 합니다 = <b>스래싱</b>. 대책: 워킹 셋, PFF.' },
+        { on: 'var bus', mv: { v2: [140, 88], v3: [228, 88], bus: [324, 86] }, t: '고정 칸의 남는 자리 = 내부 단편화(페이징), 흩어진 빈자리 = 외부 단편화(세그멘테이션), 몰아 대기 = 압축, 넣었다 뺐다만 = 스래싱.' }
       ]);
     }
   });
