@@ -267,6 +267,7 @@
       '.anim-ctl button[data-a=jump]{border-color:var(--accent);color:var(--accent);font-weight:700}' +
       '.anim-ctl button.play{min-width:0;color:var(--muted);border-color:var(--line);background:none}' +
       '.anim-ctl button.spd{color:var(--muted);border-color:var(--line);background:none}' +
+      '.bar.pv{background:var(--c4);color:var(--on-c,var(--surface))}' +
       '@media (max-width:600px){.anim:not(.ia) .anim-stage{cursor:pointer}.anim-ctl button[data-a=next]{padding:7px 14px;font-size:.875rem}}';
     document.head.appendChild(css);
   })();
@@ -333,7 +334,7 @@
         stage.classList.remove('anim-capm');
       }
       capFit();
-      bJump.hidden = !inst.marks; bJump.textContent = def.jump || '다음 묶음 ▶';
+      bJump.hidden = !inst.marks; bJump.textContent = inst.jump || def.jump || '다음 묶음 ▶';
       draw(); stage._fit();
     }
     function capFit() {
@@ -562,52 +563,92 @@
   };
 
   /* ---------- 정렬 ---------- */
+  // 받침에 맞는 조사: jo(8, '와', '과') → '8과'. 숫자는 읽는 소리(일·이·삼…)로 판단
+  function jo(w, noB, hasB) {
+    var c = String(w).slice(-1), code = c.charCodeAt(0), b;
+    if (/[0-9]/.test(c)) b = '0136789'.indexOf(c) > -1 && c !== '9';
+    else if (code >= 0xAC00 && code <= 0xD7A3) b = (code - 0xAC00) % 28 !== 0;
+    else b = false;
+    return w + (b ? hasB : noB);
+  }
   D.sort = {
-    title: '정렬이 진행되는 모습', speed: 850, modes: [['bubble', '버블'], ['selection', '선택'], ['insertion', '삽입']],
+    title: '정렬이 진행되는 모습', speed: 850, jump: '이 회전 끝으로 ▶',
+    modes: [['bubble', '버블'], ['selection', '선택'], ['insertion', '삽입'], ['quick', '퀵']],
     init: function (stage, m) {
-      var a = [5, 2, 8, 1, 6, 3], n = a.length, F = [], sorted = {};
-      function push(cmp, msg, swap) { F.push({ arr: a.slice(), cmp: cmp || [], swap: !!swap, sorted: Object.assign({}, sorted), msg: msg }); }
+      var a = [5, 2, 8, 1, 6, 3], n = a.length, F = [], sorted = {}, marks = [];
+      function push(cmp, msg, swap, pv) { F.push({ arr: a.slice(), cmp: cmp || [], swap: !!swap, pv: pv == null ? -1 : pv, sorted: Object.assign({}, sorted), msg: msg }); }
+      function mark(msg) { push([], msg); marks.push(F.length - 1); }
+      function arrTxt(fix) { return '[' + a.map(function (v, p) { return fix && fix(p) ? '<b>' + v + '</b>' : v; }).join(' ') + ']'; }
       function sw(i, j) { var t = a[i]; a[i] = a[j]; a[j] = t; }
-      push([], '정렬 전: 5 2 8 1 6 3');
+      push([], m === 'quick' ? '정렬 전: 5 2 8 1 6 3 · 퀵 정렬 = 피벗을 골라 작은 쪽·큰 쪽으로 <b>분할</b>을 반복합니다.' : '정렬 전: 5 2 8 1 6 3 · 버블·선택·삽입은 <b>O(n²)</b> = 자료가 10배면 일은 약 100배.');
       var i, j;
       if (m === 'bubble') {
         for (i = 0; i < n - 1; i++) {
           for (j = 0; j < n - 1 - i; j++) {
-            push([j, j + 1], '이웃한 ' + a[j] + ' 와 ' + a[j + 1] + ' 비교');
-            if (a[j] > a[j + 1]) { sw(j, j + 1); push([j, j + 1], '앞이 더 커서 자리 바꿈', true); }
+            if (a[j] > a[j + 1]) {
+              push([j, j + 1], '이웃한 ' + jo(a[j], '와', '과') + ' ' + a[j + 1] + ' 비교');
+              sw(j, j + 1); push([j, j + 1], '앞이 더 커서 자리 바꿈', true);
+            } else push([j, j + 1], '이웃한 ' + jo(a[j], '와', '과') + ' ' + a[j + 1] + ' 비교 → 앞이 작아 <b>그대로 둠</b>');
           }
-          sorted[n - 1 - i] = 1; push([], (i + 1) + '회전 끝: 남은 것 중 가장 큰 ' + a[n - 1 - i] + ' 가 맨 뒤에 확정');
+          sorted[n - 1 - i] = 1;
+          mark((i + 1) + '회전 끝: ' + arrTxt(function (p) { return sorted[p]; }) + ' 남은 것 중 가장 큰 ' + jo(a[n - 1 - i], '가', '이') + ' 맨 뒤에 확정');
         }
       } else if (m === 'selection') {
         for (i = 0; i < n - 1; i++) {
           var mi = i;
-          for (j = i + 1; j < n; j++) { push([mi, j], '지금까지 최솟값 ' + a[mi] + ' 와 ' + a[j] + ' 비교'); if (a[j] < a[mi]) mi = j; }
-          if (mi !== i) { sw(i, mi); push([i, mi], '최솟값 ' + a[i] + ' 를 ' + (i + 1) + '번째 자리로 교환', true); }
-          sorted[i] = 1; push([], (i + 1) + '회전 끝: ' + (i + 1) + '번째 자리 확정');
+          for (j = i + 1; j < n; j++) { push([mi, j], '지금까지 최솟값 ' + jo(a[mi], '와', '과') + ' ' + a[j] + ' 비교' + (a[j] < a[mi] ? ' → ' + jo(a[j], '가', '이') + ' 새 최솟값' : '')); if (a[j] < a[mi]) mi = j; }
+          if (mi !== i) { sw(i, mi); push([i, mi], '최솟값 ' + jo(a[i], '를', '을') + ' ' + (i + 1) + '번째 자리로 교환', true); }
+          sorted[i] = 1;
+          mark((i + 1) + '회전 끝: ' + arrTxt(function (p) { return sorted[p]; }) + ' ' + (i + 1) + '번째 자리 확정' + (mi === i ? ' (이미 제자리라 <b>그대로 둠</b>)' : ''));
         }
-      } else {
+      } else if (m === 'insertion') {
         sorted[0] = 1;
         for (i = 1; i < n; i++) {
-          j = i; push([j - 1, j], a[j] + ' 를 앞쪽 정렬된 부분의 알맞은 자리에 끼워 넣기');
-          while (j > 0 && a[j - 1] > a[j]) { sw(j - 1, j); push([j - 1, j], a[j] + ' 가 더 커서 한 칸 뒤로 밀림', true); j--; }
+          j = i;
+          if (a[j - 1] > a[j]) {
+            push([j - 1, j], jo(a[j], '를', '을') + ' 앞쪽 정렬된 부분의 알맞은 자리에 끼워 넣기');
+            while (j > 0 && a[j - 1] > a[j]) { sw(j - 1, j); push([j - 1, j], jo(a[j], '가', '이') + ' 더 커서 한 칸 뒤로 밀림', true); j--; }
+          } else push([j - 1, j], jo(a[j], '는', '은') + ' 앞의 ' + a[j - 1] + '보다 커서 <b>그대로 둠</b>');
           for (var k = 0; k <= i; k++) sorted[k] = 1;
-          push([], '앞의 ' + (i + 1) + '개 정렬 완료');
+          mark('앞의 ' + (i + 1) + '개 정렬 완료: ' + arrTxt(function (p) { return p <= i; }));
         }
+      } else {
+        // 퀵 정렬: 맨 끝 값을 피벗으로, 작은 것은 왼쪽 묶음으로 보낸 뒤 피벗을 경계에 놓는다
+        var qs = function (lo, hi) {
+          if (lo > hi) return;
+          if (lo === hi) { sorted[lo] = 1; return; }
+          var pv = a[hi], st = lo;
+          push([hi], '구간 ' + arrTxt(function (p) { return p >= lo && p <= hi; }) + ' · 맨 끝 <b>' + jo(pv, '를', '을') + ' 피벗</b>으로 고릅니다.', false, hi);
+          for (var q = lo; q < hi; q++) {
+            if (a[q] < pv) { if (q !== st) { sw(q, st); push([st, q], a[st] + ' &lt; ' + pv + ' → 왼쪽 묶음으로 보냄', true, hi); } else push([q], a[q] + ' &lt; ' + pv + ' → 왼쪽 묶음 (제자리)', false, hi); st++; }
+            else push([q], a[q] + ' ≥ ' + pv + ' → 오른쪽에 둠', false, hi);
+          }
+          sw(st, hi); sorted[st] = 1;
+          mark('<b>분할</b>: 피벗 ' + jo(pv, '를', '을') + ' 경계로 → 왼쪽은 모두 작고 오른쪽은 모두 큼. ' + arrTxt(function (p) { return p === st; }));
+          qs(lo, st - 1); qs(st + 1, hi);
+        };
+        qs(0, n - 1);
       }
       range(n).forEach(function (p) { sorted[p] = 1; });
-      push([], '정렬 완료: ' + a.join(' ') + ' · 버블·선택·삽입 모두 평균 O(n²)');
+      if (m === 'quick') {
+        push([], '정렬 완료: ' + a.join(' ') + ' · 퀵 정렬은 평균 <b>O(n log n)</b>.');
+        push([], '최악: 이미 정렬된 [1 2 3 5 6 8]에서 맨 끝 8을 피벗으로 잡으면 왼쪽 5개 | 오른쪽 0개. 한 번에 하나씩만 줄어 <b>O(n²)</b>.', false, n - 1);
+        F[F.length - 1].cmp = [0, 1, 2, 3, 4];
+      } else push([], '정렬 완료: ' + a.join(' ') + ' · 버블·선택·삽입 모두 평균 <b>O(n²)</b> (10배 자료 → 약 100배 일)');
+      marks.push(F.length - 1);
       stage.innerHTML = '<div class="bars">' + [1, 2, 3, 5, 6, 8].map(function (v) { return '<div class="bar" data-v="' + v + '" style="height:' + (v / 8 * 82 + 12) + '%">' + v + '</div>'; }).join('') + '</div>';
       var bars = {};
       [].forEach.call(stage.querySelectorAll('.bar'), function (b) { bars[b.dataset.v] = b; });
       return {
-        n: F.length, draw: function (i) {
+        n: F.length, marks: marks, jump: m === 'quick' ? '이 분할 끝으로 ▶' : null, draw: function (i) {
           var f = F[i];
           f.arr.forEach(function (v, p) {
             var b = bars[v];
             b.style.left = (p * 100 / n) + '%';
-            b.classList.toggle('cmp', f.cmp.indexOf(p) > -1 && !f.swap);
+            b.classList.toggle('cmp', f.cmp.indexOf(p) > -1 && !f.swap && p !== f.pv);
             b.classList.toggle('swap', f.cmp.indexOf(p) > -1 && f.swap);
-            b.classList.toggle('sorted', !!f.sorted[p] && f.cmp.indexOf(p) < 0);
+            b.classList.toggle('pv', p === f.pv);
+            b.classList.toggle('sorted', !!f.sorted[p] && f.cmp.indexOf(p) < 0 && p !== f.pv);
           });
           return f.msg;
         }
