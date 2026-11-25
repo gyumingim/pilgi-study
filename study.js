@@ -126,6 +126,130 @@
   }
 
   /* ---------- 학습 계획 ---------- */
+  // 선수 관계 (차시 제목 → 먼저 봐야 하는 차시 제목들). 계획은 빈출순이되 선수 차시를 항상 먼저 놓는다.
+  // 제목이 바뀌어 못 찾는 항목은 그냥 무시된다.
+  var PREREQ = {
+    // 1과목
+    '애자일 (Agile)': ['소프트웨어 생명주기 모델'],
+    '프로세스 성숙도 · 방법론': ['소프트웨어 생명주기 모델'],
+    '구조적 분석 도구': ['요구사항 공학'],
+    '요구 분석 자동화 · 관리 도구': ['요구사항 공학'],
+    'UML 다이어그램': ['UML 구성요소'],
+    'UI 설계': ['UI 표준 · 지침 · 감성공학'],
+    '결합도 · 응집도': ['설계 기본 원리 · 아키텍처'],
+    '객체지향 설계 원칙 SOLID': ['객체지향'],
+    'GoF 디자인 패턴 (23개)': ['객체지향'],
+    '인터페이스 송수신 · 명세화': ['인터페이스 · 미들웨어'],
+    '인터페이스 기능 · 데이터 표준 확인': ['인터페이스 · 미들웨어'],
+    '인터페이스 구현 기술': ['인터페이스 · 미들웨어'],
+    '연계 테스트 · 인터페이스 명세서': ['인터페이스 송수신 · 명세화'],
+    '수학적 산정 모델': ['비용 산정 기법'],
+    '버전 관리 방식 · 빌드 도구': ['형상 관리 (SCM)'],
+    '화이트박스 vs 블랙박스': ['테스트 기본 원리'],
+    '테스트 도구 · 오라클': ['테스트 기본 원리'],
+    '테스트 레벨 · 통합 테스트': ['테스트 기본 원리'],
+    '테스트 시나리오 · 지식 체계': ['테스트 기본 원리'],
+    '결함 관리 · 테스트 자동화': ['테스트 기본 원리'],
+    '정렬 · 검색': ['알고리즘 · 복잡도'],
+    // 2과목: 관계형 용어 → (함수적 종속 → 키 → 정규화), (SQL 분류 → SELECT → 조인·윈도우·절차형)
+    'SQL 분류': ['관계형 모델 용어'],
+    'SELECT 문': ['관계형 모델 용어', 'SQL 분류'],
+    '윈도우 함수 · 그룹 함수': ['SELECT 문'],
+    '조인 · 서브쿼리': ['SELECT 문'],
+    '절차형 SQL (프로시저 · 트리거 · 함수)': ['SELECT 문'],
+    '테이블 생성 · 칼럼 속성': ['SQL 분류'],
+    '뷰 · 인덱스 · 카탈로그': ['SQL 분류'],
+    '병행 제어 · 회복': ['트랜잭션 ACID'],
+    '관계대수 · 관계해석': ['관계형 모델 용어'],
+    '함수적 종속': ['관계형 모델 용어'],
+    '키 (Key)': ['관계형 모델 용어', '함수적 종속'],
+    '정규화': ['함수적 종속', '키 (Key)'],
+    '반정규화 기법': ['정규화'],
+    '무결성 제약 조건': ['키 (Key)'],
+    '데이터 모델 · 품질 검증': ['DB 설계 순서'],
+    '물리 모델 품질 · CRUD · 튜닝': ['DB 설계 순서'],
+    '파티셔닝 · 클러스터링 · 사이징': ['DB 설계 순서'],
+    '데이터 검증 · 정제': ['데이터 전환 기술 · 계획'],
+    // 3과목: 변수 → 연산자 → 비트 → C 포인터 → Java·Python
+    '연산자 우선순위 (C · Java)': ['데이터 타입 · 변수'],
+    '비트 · 증감 연산': ['연산자 우선순위 (C · Java)'],
+    'C 포인터 · 배열 · 문자열': ['비트 · 증감 연산'],
+    'Java 핵심': ['C 포인터 · 배열 · 문자열'],
+    'Python 핵심': ['C 포인터 · 배열 · 문자열'],
+    '표준 라이브러리 · 함수 원형': ['데이터 타입 · 변수'],
+    '입출력 · 예외 처리': ['데이터 타입 · 변수'],
+    '언어 분류 · 라이브러리': ['언어 특성 · 번역 방식'],
+    '트리 · 그래프': ['자료구조 분류'],
+    '수식 표기법 변환': ['자료구조 분류'],
+    '기억장치 관리': ['운영체제 · 프로세스'],
+    '페이지 교체 알고리즘': ['기억장치 관리'],
+    'CPU 스케줄링': ['운영체제 · 프로세스'],
+    '교착상태 (Deadlock)': ['운영체제 · 프로세스'],
+    '쉘 스크립트 (Bash)': ['운영체제 종류 · 환경변수'],
+    'IP 주소 · 서브네팅': ['OSI 7계층 · 장비'],
+    '프로토콜 · 포트': ['OSI 7계층 · 장비'],
+    // 4과목
+    '네트워크 장비 · L2~L7 스위치': ['OSI 7계층 · 장비'],
+    '시큐어 코딩 · Secure SDLC': ['SW 개발보안 정책'],
+    '입력 검증 · 보안기능 약점': ['시큐어 코딩 · Secure SDLC'],
+    '에러처리 · 세션통제 · 코드 약점': ['시큐어 코딩 · Secure SDLC'],
+    '암호화 알고리즘': ['정보보안 3요소'],
+    '접근 통제': ['정보보안 3요소'],
+    '서버 인증 · 서버 접근통제': ['접근 통제'],
+    '서비스 거부(DoS) 공격': ['정보보안 3요소'],
+    '네트워크 · 웹 공격': ['정보보안 3요소'],
+    '보안 솔루션': ['정보보안 3요소']
+  };
+  // 무거운 차시(쪽지 문제 수 + 기출 수가 큰 것)는 하루 1개만. 기준 28 ≈ 위에서 18개 정도
+  var HEAVY = 28, QN = null, QNkey = '';
+  function quizN(t) {
+    var k = (window.QBank || []).length + '|' + (window.QuizIX || []).length;   // 문제 파일이 늦게 붙으면 다시 셈
+    if (!QN || QNkey !== k) {
+      QN = {}; QNkey = k;
+      var T = cards().map(function (c) { return c.dataset.title; });
+      var own = function (tp) { return T.filter(function (x) { return x.indexOf(tp) === 0; }).sort(function (a, b) { return a.length - b.length; })[0]; };
+      (window.QBank || []).forEach(function (q) { if (q.topic && !q.exam) { var o = own(q.topic); if (o) QN[o] = (QN[o] || 0) + 1; } });
+      (window.QuizIX || []).forEach(function (q) { if (q.topic) { var o = own(q.topic); if (o) QN[o] = (QN[o] || 0) + 1; } });
+    }
+    return QN[t] || 0;
+  }
+  // 우선순위 목록을 선수 관계에 맞게 다시 줄 세움: 앞에서부터 꺼내되, 아직 안 놓인 선수 차시를 바로 앞에 끌어온다.
+  // 같은 묶음(grp 값이 같은 것)끼리만 끌어온다 — 이미 끝낸/아는 선수 차시는 충족된 것으로 본다.
+  function prereqSort(list, grp) {
+    var byT = {}, out = [], seen = {};
+    list.forEach(function (o) { byT[o.c.dataset.title] = o; });
+    function visit(o) {
+      var t = o.c.dataset.title; if (seen[t]) return; seen[t] = 1;
+      (PREREQ[t] || []).forEach(function (pt) { var p = byT[pt]; if (p && grp(p) === grp(o)) visit(p); });
+      out.push(o);
+    }
+    list.forEach(visit);
+    return out;
+  }
+  // 날짜별로 나누기. sizeAt(k, takenSoFar, left) = 그날 목표 개수 (null 이면 남은 것 전부).
+  // 선수 차시가 같은 날 앞이나 이전 날에 있어야 꺼낼 수 있고, 무거운 차시는 하루 maxH 개까지 (보통 1).
+  function fillDays(list, nd, sizeAt) {
+    var q = list.slice(), inL = {}, taken = {}, out = [], got = 0;
+    list.forEach(function (o) { inL[o.c.dataset.title] = o; });
+    // 같은 묶음(rk: 0 = 새로 볼 것, 1 = 진단에서 맞힌 것)의 선수 차시만 기다린다
+    function ready(o) { return (PREREQ[o.c.dataset.title] || []).every(function (pt) { var p = inL[pt]; return !p || p.rk !== o.rk || taken[pt]; }); }
+    for (var k = 0; q.length && (nd == null || k < nd); k++) {
+      var want = sizeAt(k, got, q.length), day = [], hv = 0;
+      var hLeft = q.filter(function (o) { return o.heavy; }).length;
+      var maxH = nd == null ? 1 : Math.max(1, Math.ceil(hLeft / (nd - k)));
+      for (var i = 0; i < q.length && (want == null || day.length < want);) {
+        var o = q[i];
+        if ((!o.heavy || hv < maxH) && ready(o)) { day.push(o); taken[o.c.dataset.title] = 1; if (o.heavy) hv++; q.splice(i, 1); }
+        else i++;
+      }
+      // 조건 때문에 하나도 못 꺼내면(이론상 없음) 맨 앞 것을 그냥 넣는다
+      if (!day.length) { var f = q.shift(); day.push(f); taken[f.c.dataset.title] = 1; }
+      got += day.length; out.push(day);
+    }
+    if (q.length && out.length) out[out.length - 1] = out[out.length - 1].concat(q);
+    while (nd != null && out.length < nd) out.push([]);
+    return out.length ? out : [[]];
+  }
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function md(d) { return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ')'; }
@@ -154,7 +278,8 @@
     if (!days.length) return R;
     var C = cards(), order = C.map(function (c, i) {
       var sj = c.closest('section.subj'), m = sj && sj.id.match(/\d+/);
-      return { c: c, i: i, s: m ? +m[0] : 0, n: count(c.dataset.title), st: state(c) };
+      var n = count(c.dataset.title);
+      return { c: c, i: i, s: m ? +m[0] : 0, n: n, st: state(c), heavy: quizN(c.dataset.title) + n >= HEAVY };
     });
     // 이미 완료한 차시는 뒤로(진단에서 맞힌 차시도 뒤로), 그다음 빈출 높은 순.
     // 같은 등급 안에서는 과목을 번갈아(1→2→3→4→1…) — 한 과목만 몰아 하다 다른 과목을 늦게 보면 과락(40점) 위험
@@ -163,6 +288,8 @@
     var seq = {};
     order.forEach(function (o) { var g = rank(o) + '|' + tier(o.n) + '|' + o.s; o.p = seq[g] = (seq[g] || 0) + 1; });
     order.sort(function (a, b) { return rank(a) - rank(b) || tier(b.n) - tier(a.n) || a.p - b.p || a.s - b.s || a.i - b.i; });
+    order.forEach(function (o) { o.rk = rank(o); });
+    order = prereqSort(order, rank);   // 선수 차시를 먼저 (위상 정렬)
     var N = order.length, done = order.filter(function (o) { return o.st === 'done'; }).length, openN = N - done;
     var review = Math.min(14, Math.max(3, Math.floor(days.length / 4)));
     if (days.length - review < 5) review = Math.max(1, Math.floor(days.length / 3));
@@ -178,12 +305,12 @@
       per = Math.max(cap, Math.ceil(openN / sd));   // 시간이 모자라면 기본 분량까지는 올림
     }
     var tk = ymd(today), todayStudy = ymd(days[0]) === tk, key = P.date + '|' + P.rest + '|' + mins + '|' + pace + '|' + (finD ? P.fin : '');
-    function split(list, nd) { var out = []; for (var k = 0; k < nd; k++) out.push(list.slice(Math.ceil(k * list.length / nd), Math.ceil((k + 1) * list.length / nd))); return out; }
+    // nd 일에 고르게 (선수 관계 · 무거운 차시 하루 1개를 지키며 fillDays 로 나눔)
+    function split(list, nd) { var L = list.length; return fillDays(list, nd, function (k, got) { return Math.max(1, Math.ceil((k + 1) * L / nd) - got); }); }
     // per 가 있으면 하루 per 개씩 앞에서부터 채우고(남는 날은 복습), 없으면 nd 일에 고르게
     function chunk(list, nd) {
       if (!per) return split(list, nd);
-      var out = []; for (var k = 0; k < list.length; k += per) out.push(list.slice(k, k + per));
-      return out.length ? out : [[]];
+      return list.length ? fillDays(list, null, function () { return per; }) : [[]];
     }
     var byId = {}; order.forEach(function (o) { byId[o.c.id] = o; });
     var frozen = [];
@@ -433,7 +560,11 @@
     cardInfo(card); badges(); renderToday();
     var pr = card.querySelector('#plan-root'); if (pr) buildPlan(pr);
   });
-  var cur = document.querySelector('.card:not([hidden])');
-  if (cur && !cur.closest('section.subj').hidden) { cardInfo(cur); badges(); var pr = cur.querySelector('#plan-root'); if (pr) buildPlan(pr); }
-  renderToday();
+  // 처음 그리기는 모든 스크립트(쪽지 문제 파일 포함)가 붙은 뒤에: 무거운 차시 판단에 쪽지 문제 수가 필요
+  function first() {
+    var cur = document.querySelector('.card:not([hidden])');
+    if (cur && !cur.closest('section.subj').hidden) { cardInfo(cur); badges(); var pr = cur.querySelector('#plan-root'); if (pr) buildPlan(pr); }
+    renderToday();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', first); else first();
 })();
