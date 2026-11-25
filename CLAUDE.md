@@ -14,15 +14,17 @@
 - 내용: `visual-1a/1b/2/3/4.js`(그림 정리), `scenes-*.js`·`gap-*-scenes.js`(애니), `quiz-*.js`·`questions-*.js`·`applied-*.js`·`gap-*-quiz.js`(문제), `glossary-*.js`.
 - 화면 로직: `app.js`(탭·이동) `anim.js`(단계 애니, 폰 맞춤·크게 보기) `quiz.js`(쪽지·인터랙티브 엔진) `study.js`(빈출·계획·오늘 카드) `cbt.js` `ui.js` `glossary.js` `account.js`(동기화).
 - 스타일: `app.css` `theme.css`(수험서 지면 톤) `visual.css` `p1.css`.
-- 서버: `worker.js`(Cloudflare) — `/local/*` 는 비밀 쿠키 있는 기기만, `/api/*` 진도 동기화(KV `PROGRESS`, 키마다 나중에 바뀐 값이 이김). `server.js` 는 로컬 전용 계정 서버(따로 동작).
+- 서버: `worker.js`(Cloudflare) — `/local/*` 는 비밀 쿠키 있는 기기만, `/api/*` 진도 동기화(KV `PROGRESS`). `server.js` 는 로컬 전용 계정 서버(따로 동작).
+- 동기화 규칙은 `sync-merge.js` 한 곳(worker·server·account 공용): 쌓이는 기록(쪽지 점수·오답·푼 문제·완료·방문·진단·CBT 기록·누적 정답률 `pilgi-stat`·회차 진도 `pilgi-cbt-prog`·복습 `pilgi-review`)은 **항목별 병합**, 지우기는 시각을 남겨(묘비) 되살아나지 않게. 나머지 설정은 키마다 나중 값. 기기별 키(`pilgi-last`·`pilgi-summary`·`pilgi-textopen`·`pilgi-cbt-run`)는 동기화 안 함. 새 쌓이는 키를 만들면 `RULES` 에 병합 규칙을 꼭 넣는다.
+- 학습 기록은 `progress.js`(`PilgiData`)로만: 문제를 풀면 `PilgiData.answer(q, ok)` (오답 노트 + 누적 정답률). 오답 = id → `{n, last, ok, okd, del}`, 다른 날 2번 연속 맞히면 뺌. 옛 배열 형식도 읽힌다.
 - 작업 규칙 문서: `VISUAL_GUIDE.md` `ANIMVIS_GUIDE.md` `ANIMVIS_ADDENDUM.md` `ANIMVIS_TILES.md` `QUIZIX_GUIDE.md` `COVER_GUIDE.md` `GLOSS_GUIDE.md` `EVAL2_GUIDE.md` 등 — 에이전트에게 일을 줄 때 이 문서를 읽게 한다.
 
 ## local/ (git 에 없음 · 절대 커밋/공개 금지)
 사용자 개인 PDF 에서 변환한 기출(`qbank-local.js` 1200문항), 해설(`expl-1.js` `expl-2.js` `expl-apply.js`), 차시 매핑(`freq-ids.js`), 비밀 링크(`unlock-link.txt`). 배포본에는 올라가지만 `worker.js` 가 비밀 쿠키 기기에만 준다. 열쇠는 `npx wrangler secret put KEY` 에만 있음.
 
 ## 돌리기 · 배포
-- 로컬 확인: 이 폴더에서 `python -m http.server 8791` → http://localhost:8791 (기출 포함). 계정 서버까지: `node server.js`.
-- 배포: `sh deploy.sh` (dist/ 를 만들고 `npx wrangler@4 deploy`). **작업 트리를 그대로 올리므로, 다른 작업이 반쯤 된 상태면** `git archive HEAD` 로 커밋된 것만 따로 풀고 `local/*.js` 를 복사해 그 안에서 `sh deploy.sh` 한다.
+- 로컬 확인: 이 폴더에서 `python -m http.server 8791 --bind 127.0.0.1` → http://127.0.0.1:8791 (기출 포함, 다른 기기에서 못 들어오게 127.0.0.1 에만). 계정 서버까지: `node server.js`.
+- 배포: `sh deploy.sh` (dist/ 를 만들고 `npx wrangler@4 deploy`). dist 의 index.html `?v=` 는 커밋 해시(+작업 트리가 바뀌었으면 시각)로 자동으로 바뀐다(원본 index.html 은 그대로). **작업 트리를 그대로 올리므로, 다른 작업이 반쯤 된 상태면** `git archive HEAD` 로 커밋된 것만 따로 풀고 `local/*.js` 를 복사해 그 안에서 `sh deploy.sh` 한다.
 - 커밋은 경로 지정(`git add -A` 금지), force push 금지. 커밋 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## 사용자 취향 (지켜야 함)

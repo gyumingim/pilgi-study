@@ -14,4 +14,10 @@ for f in $(grep -o '\(src\|href\)="[^"]*\.\(js\|css\)' dist/index.html | sed 's/
     *) cp "$f" dist/ ;;
   esac
 done
+# 브라우저 캐시 갱신: dist 의 ?v= 를 커밋 해시로 (작업 트리가 커밋과 다르면 시각을 덧붙임, git 이 없으면 시각만). 원본 index.html 은 그대로
+V=$(git rev-parse --short HEAD 2>/dev/null || true)
+if [ -z "$V" ]; then V=$(date +%Y%m%d%H%M)
+elif [ -n "$(git status --porcelain -- . ':!dist' 2>/dev/null)" ]; then V="$V-$(date +%Y%m%d%H%M)"; fi
+sed -i "s/?v=[0-9A-Za-z-]*\"/?v=$V\"/g" dist/index.html
+echo "?v=$V"
 npx -y wrangler@4 deploy
