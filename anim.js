@@ -252,11 +252,41 @@
   }
   function watchFit(stage, get) {
     var lastW = -1;
-    function run() { var w = stage.clientWidth; if (!w || w === lastW) return; lastW = w; var g = get(); growText(stage, g[0], g[1]); }
+    function run() { var w = stage.clientWidth; if (!w || w === lastW) return; lastW = w; var g = get(); growText(stage, g[0], g[1]); if (stage._capFit) stage._capFit(); }
     stage._fit = function () { lastW = -1; run(); };
     if (window.ResizeObserver) new ResizeObserver(run).observe(stage);
     else window.addEventListener('resize', run);
   }
+
+  /* ---------- 엔진 공통 스타일 (app.css 는 다른 작업이 쓰므로 여기서 넣는다) ---------- */
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = '.anim-capm,.anim-capm *{transition:none !important;animation-play-state:paused !important}' +
+      '.anim-ctl button[data-a=next]{background:var(--accent);color:var(--on-c,var(--surface));border-color:var(--accent);font-weight:700;min-width:6.5em}' +
+      '.anim-ctl button[data-a=next]:disabled{background:var(--surface);color:var(--muted);border-color:var(--line)}' +
+      '.anim-ctl button[data-a=jump]{border-color:var(--accent);color:var(--accent);font-weight:700}' +
+      '.anim-ctl button.play{min-width:0;color:var(--muted);border-color:var(--line);background:none}' +
+      '.anim-ctl button.spd{color:var(--muted);border-color:var(--line);background:none}' +
+      '@media (max-width:600px){.anim:not(.ia) .anim-stage{cursor:pointer}.anim-ctl button[data-a=next]{padding:7px 14px;font-size:.875rem}}';
+    document.head.appendChild(css);
+  })();
+
+  /* ---------- 검사: 폰 폭에서 12px 미만 글자 (주소에 ?fontcheck 를 붙이면 콘솔에 경고) ---------- */
+  function smallText(root) {
+    var out = [];
+    [].forEach.call(root.querySelectorAll('text, .anim-stage *'), function (e) {
+      if (!e.textContent.trim()) return;
+      var own = e.tagName.toLowerCase() === 'text' || [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+      if (!own) return;
+      var r = e.getBoundingClientRect(); if (!r.width) return;
+      var cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return;
+      var px = parseFloat(cs.fontSize);
+      if (e instanceof SVGElement) { var m = e.getScreenCTM(); if (!m) return; px *= Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); }
+      if (px < MIN_PX - 0.05) out.push(px.toFixed(1) + 'px ' + e.textContent.trim().slice(0, 24));
+    });
+    return out;
+  }
+  var FONTCHECK = /[?&]fontcheck/.test(location.search);
 
   /* ---------- 공통 컨트롤 ---------- */
   function mount(def) {
@@ -267,7 +297,7 @@
     }).join('') + '</div>' : '';
     if (def.pic) el.className += ' pic';
     el.innerHTML = '<div class="anim-head"><span class="anim-badge">' + (def.badge || (def.pic ? '그림으로 이해' : def.interactive ? '직접 해보기' : '애니메이션')) + '</span><b>' + def.title + '</b>' + modes + '</div><div class="anim-stage"></div>' +
-      (def.interactive ? '' : '<div class="anim-cap" aria-live="polite"></div>' + (def.modes ? '<div class="anim-nextmode" hidden><button type="button"></button></div>' : '') + '<div class="anim-ctl"><button type="button" data-a="first" aria-label="처음으로">⏮ 처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="play" class="play">▶ 재생</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="last" aria-label="마지막 단계로">끝 ⏭</button><button type="button" data-a="speed" class="spd" aria-label="재생 속도">1×</button><span class="cnt"></span></div>');
+      (def.interactive ? '' : '<div class="anim-cap" aria-live="polite"></div>' + (def.modes ? '<div class="anim-nextmode" hidden><button type="button"></button></div>' : '') + '<div class="anim-ctl"><button type="button" data-a="first" aria-label="처음으로">⏮ 처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="play" class="play">▶ 재생</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="jump" hidden></button><button type="button" data-a="last" aria-label="마지막 단계로">끝 ⏭</button><button type="button" data-a="speed" class="spd" aria-label="재생 속도">1×</button><span class="cnt"></span></div>');
     var stage = el.querySelector('.anim-stage');
     // 폰: 그림은 화면 폭에 맞춰 보이고, 작은 글자가 안 보이면 「크게 보기」로 넓혀 옆으로 밀어 본다
     if (!def.interactive) {
@@ -284,14 +314,37 @@
     }
     watchFit(stage, function () { return [inst, i]; });
     if (def.interactive) {
+      el.classList.add('ia');
       def.interactive(stage);
       return { el: el, play: function () {}, stop: function () {}, reset: function () {} };
     }
-    var cap = el.querySelector('.anim-cap'), cnt = el.querySelector('.cnt');
+    var cap = el.querySelector('.anim-cap'), cnt = el.querySelector('.cnt'), bJump = el.querySelector('[data-a=jump]'), caps = [];
     var bPrev = el.querySelector('[data-a=prev]'), bNext = el.querySelector('[data-a=next]'), bPlay = el.querySelector('[data-a=play]');
     var mode = def.modes ? def.modes[0][0] : null, inst = null, i = 0, timer = null, fast = false;
     var nextBox = el.querySelector('.anim-nextmode'), nextBtn = nextBox && nextBox.querySelector('button');
-    function setup() { stop(); stage.innerHTML = ''; inst = def.init(stage, mode); i = 0; draw(); stage._fit(); }
+    function setup() {
+      stop(); stage.innerHTML = ''; inst = def.init(stage, mode); i = 0;
+      // 캡션 높이: 모든 단계 캡션 중 가장 긴 것에 맞춰 고정 (단계마다 아래 버튼이 들썩이지 않게)
+      caps = [];
+      if (inst.n <= 60) {
+        stage.classList.add('anim-capm');
+        for (var j = 0; j < inst.n; j++) caps.push(inst.draw(j) || '');
+        inst.draw(0); stage.offsetWidth;
+        stage.classList.remove('anim-capm');
+      }
+      capFit();
+      bJump.hidden = !inst.marks; bJump.textContent = def.jump || '다음 묶음 ▶';
+      draw(); stage._fit();
+    }
+    function capFit() {
+      cap.style.minHeight = '';
+      if (!caps.length || !cap.clientWidth) return;
+      var keep = cap.innerHTML, mx = 0;
+      caps.forEach(function (c) { cap.innerHTML = c; mx = Math.max(mx, cap.offsetHeight); });
+      cap.innerHTML = keep; cap.style.minHeight = mx + 'px';
+    }
+    stage._capFit = capFit;
+    function nextMark() { var m = inst.marks || []; for (var q = 0; q < m.length; q++) if (m[q] > i) return m[q]; return inst.n - 1; }
     var refit = null;
     function draw() {
       cap.innerHTML = inst.draw(i) || '';
@@ -299,7 +352,8 @@
       if (PHONE.matches && stage.clientWidth && stage.querySelector('svg text:not([data-g])')) { clearTimeout(refit); refit = setTimeout(stage._fit, 750); }
       followFocus(stage);
       cnt.textContent = (i + 1) + ' / ' + inst.n;
-      bPrev.disabled = i === 0; bNext.disabled = i >= inst.n - 1;
+      bPrev.disabled = i === 0; bNext.disabled = i >= inst.n - 1; bJump.disabled = i >= inst.n - 1;
+      if (FONTCHECK && PHONE.matches) setTimeout(function () { var sm = smallText(stage); if (sm.length) console.warn('[anim 작은 글자] ' + def.title + ' ' + (i + 1) + '단계:', sm.join(' | ')); }, 900);
       // 마지막 단계: 다음 보기(탭)가 있으면 큰 버튼으로 알려 준다 (누르면 탭만 바뀜, 자동 재생 없음)
       if (nextBox) {
         var k = modeIdx() + 1, show = i >= inst.n - 1 && k < def.modes.length;
@@ -331,6 +385,13 @@
       if (act === 'prev') to(i - 1);
       if (act === 'next') to(i + 1);
       if (act === 'last') to(inst.n - 1);
+      if (act === 'jump') to(nextMark());
+    });
+    // 폰: 그림을 탭하면 다음 단계 (버튼·입력 칸은 제외, 마지막 단계면 그대로)
+    stage.addEventListener('click', function (e) {
+      if (!PHONE.matches || e.target.closest('button,a,input,select,textarea,label,[data-notap]')) return;
+      if (i >= inst.n - 1) return;
+      stop(); to(i + 1);
     });
     if (def.modes) el.querySelector('.anim-modes').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-m]'); if (!b) return;
@@ -348,7 +409,7 @@
   function ladder(title, items, o) {
     o = o || {};
     return {
-      title: title, speed: o.speed || 1600,
+      title: title, speed: o.speed || 1600, lad: true,
       init: function (stage) {
         stage.innerHTML = '<div class="lad' + (o.stairs ? ' stairs' : '') + '">' + items.map(function (it, j) {
           return '<div class="lad-item" style="--j:' + j + '"><span class="lad-no">' + (j + 1) + '</span>' + it[0] + '</div>';
@@ -1207,7 +1268,11 @@
       // '객체지향' 이 '객체지향 설계 원칙 SOLID' 에도 걸리지 않게 가장 긴 접두사만 사용
       var best = Math.max.apply(null, hits.map(function (e) { return e[0].length; }).concat([0]));
       var out = hits.filter(function (e) { return e[0].length === best; }).map(function (e) { e[1].pic = true; return e[1]; });
-      for (var k = 0; k < MAP.length; k++) if (t.indexOf(MAP[k][0]) === 0) return out.concat(MAP[k][1].map(function (x) { return D[x]; }));
+      // 중복 숨김: 그림 장면이 있으면 같은 내용을 글상자로 늘어놓은 순서 사다리(ladder)는 빼고,
+      // 장면이 replaces: ['ptr'] 처럼 이름을 대면 그 기존 애니도 뺀다
+      var drop = {};
+      out.forEach(function (d) { (d.replaces || []).forEach(function (x) { drop[x] = 1; }); });
+      for (var k = 0; k < MAP.length; k++) if (t.indexOf(MAP[k][0]) === 0) return out.concat(MAP[k][1].filter(function (x) { return !drop[x] && !(out.length && D[x].lad); }).map(function (x) { return D[x]; }));
       return out;
     }
   };
