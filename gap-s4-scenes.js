@@ -382,4 +382,77 @@
       ['정리: 점검표 = 취약점 분석, 모의 도둑 = 모의 해킹, 자물쇠 = 위험 <b>감소</b>, 보험 = <b>전가</b>, 안 둠 = <b>회피</b>, 그냥 둠 = <b>수용</b>.', m({ list: '', thief: 'd' })]
     ]);
   })();
+
+  /* ===== 시큐어 코딩: 검증 없는 SQL 이어 붙이기 → 삽입 성공, 입력 검증·바인딩 → 막힘 (폰에서도 12px 이상이 되게 400 폭) ===== */
+  (function () {
+    var css2 = document.createElement('style');
+    css2.textContent = '.g4s text{font-size:13.5px;fill:var(--ink)}.g4s .mo{font-family:var(--f-mono);font-size:13.5px}' +
+      '.g4s .mu{fill:var(--muted)}.g4s .bd{fill:var(--bad);font-weight:700}.g4s .okt{fill:var(--ok);font-weight:700}.g4s .b{font-weight:700}' +
+      '.g4s [data-v]{transition:opacity .45s}.g4s .off{opacity:0}.g4s .row rect{transition:fill .4s,stroke .4s}';
+    document.head.appendChild(css2);
+    function t(x, y, s, cls, anc) { return '<text x="' + x + '" y="' + y + '"' + (cls ? ' class="' + cls + '"' : '') + (anc ? ' text-anchor="' + anc + '"' : '') + '>' + s + '</text>'; }
+    function v(steps, inner) { return '<g data-v="' + steps + '">' + inner + '</g>'; }
+    function sp(s, cls) { return '<tspan class="' + cls + '">' + s + '</tspan>'; }
+    var Q = '&#39;';
+    window.AnimExtra.push(['시큐어 코딩 · Secure SDLC', {
+      title: 'SQL 삽입이 통하는 코드와 막히는 코드', speed: 2200,
+      init: function (stage) {
+        var s = '<svg viewBox="0 0 400 326" class="svg g4s" style="max-width:440px" role="img" aria-label="SQL 삽입과 방어">';
+        // 1) 로그인 칸
+        s += t(12, 32, '아이디', 'b') + R(66, 12, 216, 30, 'm', { r: 6 });
+        s += v('0', t(76, 32, 'kim', 'mo'));
+        s += v('1,2,3,4,5,6', t(76, 32, Q + ' OR 1=1 --', 'mo bd'));
+        s += v('4', R(66, 12, 216, 30, 'bad', { r: 6, nofill: 1 }));
+        s += Box(292, 12, 96, 30, 'a', '로그인', 13.5, { b: 1 });
+        // 2) 서버 코드
+        s += R(6, 52, 388, 70, 'm', { r: 8 });
+        s += v('0,1,2,3', t(16, 72, '서버 코드: 입력을 그대로 이어 붙임', 'mu') +
+          t(16, 100, '"…WHERE id=' + Q + '" + 입력 + "' + Q + '"', 'mo'));
+        s += v('4', t(16, 72, '서버 코드: 먼저 입력 검사', 'okt') + t(16, 100, '영문·숫자 아니면 거부', 'mo'));
+        s += v('5,6', t(16, 72, '서버 코드: 틀 고정 + 바인딩', 'okt') +
+          t(16, 100, '"…WHERE id = ?"  ? ← 입력', 'mo'));
+        // 3) DB 로 가는 SQL
+        s += R(6, 132, 388, 70, 'm', { r: 8 }) + t(16, 152, 'DB 로 가는 SQL', 'mu');
+        s += v('0', t(16, 180, 'WHERE id=' + Q + 'kim' + Q, 'mo'));
+        s += v('2,3', '<text x="16" y="180" class="mo">WHERE id=' + Q + Q + sp(' OR 1=1', 'bd') + sp(' --' + Q, 'mu') + '</text>' +
+          t(384, 152, '-- 뒤는 주석', 'mu', 'end'));
+        s += v('4', t(16, 180, '검사에서 걸림 → SQL 을 만들지 않음', 'okt'));
+        s += v('5,6', t(16, 180, 'WHERE id = ?', 'mo') + t(384, 180, '? = "' + Q + ' OR 1=1 --"', 'mo', 'end') +
+          t(384, 152, '값 하나로만 들어감', 'okt', 'end'));
+        // 4) 회원 표
+        s += t(16, 228, '회원 표', 'mu');
+        ['kim', 'lee', 'park'].forEach(function (n, k) {
+          s += '<g class="row" data-k="' + k + '">' + R(16, 236 + k * 28, 120, 24, 'm', { r: 4 }) + t(26, 253 + k * 28, n, 'mo') + '</g>';
+        });
+        s += v('0', t(150, 256, '1행 → kim 로그인', 'b'));
+        s += v('3', t(150, 256, '1=1 은 늘 참 → 모든 행', 'bd') + t(150, 280, '비밀번호 없이 통과!', 'bd'));
+        s += v('4', t(150, 256, '따옴표·공백 거부', 'okt') + t(150, 280, 'DB 까지 못 감', 'okt'));
+        s += v('5', t(150, 256, '0행 → 로그인 실패', 'okt') + t(150, 280, '공격이 막힘', 'okt'));
+        s += v('6', t(150, 256, '보안 약점 7유형 중', 'b') + t(150, 280, '① 입력 데이터 검증 및 표현', 'b'));
+        s += '</svg>';
+        stage.innerHTML = s;
+        var vs = [].slice.call(stage.querySelectorAll('[data-v]')), rows = [].slice.call(stage.querySelectorAll('.row rect'));
+        var C = [
+          '정상 로그인: 아이디 칸의 <b>kim</b>을 코드가 SQL 문자열 사이에 그대로 <b>이어 붙여</b> WHERE id=\'kim\' 을 만듭니다. 1행이 나옵니다.',
+          '공격자가 아이디 칸에 <b>\' OR 1=1 --</b> 를 넣습니다. 이름이 아니라 SQL 조각입니다.',
+          '이어 붙이면 입력의 <b>\'</b> 가 앞 따옴표를 닫고, <b>OR 1=1</b> 이 SQL 명령이 되며, <b>--</b> 뒤는 주석이라 무시됩니다.',
+          '1=1 은 언제나 참이라 <b>모든 행</b>이 조건에 맞습니다. 비밀번호 없이 로그인 = <b>SQL 삽입</b> 성공.',
+          '막기 ①: <b>서버에서 입력 검증</b>. 허용한 문자(영문·숫자)만 받고 따옴표·공백은 거부합니다. 클라이언트에서만 검사하면 우회됩니다.',
+          '막기 ②: <b>바인딩</b>(PreparedStatement). SQL 틀을 먼저 고정하고 입력은 ? 자리에 <b>값</b>으로만 넣습니다. "\' OR 1=1 --" 라는 아이디는 없으니 0행.',
+          '정리: SQL 삽입은 보안 약점 7유형 중 <b>입력 데이터 검증 및 표현</b>(XSS 도 여기). 방어 = 서버 측 입력 검증 + 바인딩.'
+        ];
+        return {
+          n: C.length, draw: function (i) {
+            vs.forEach(function (e) { e.classList.toggle('off', e.getAttribute('data-v').split(',').indexOf(String(i)) < 0); });
+            rows.forEach(function (r, k) {
+              var on = (i === 0 && k === 0) ? 'ok' : i === 3 ? 'bad' : null;
+              r.setAttribute('fill', on ? 'var(--' + on + '-soft)' : 'var(--surface)');
+              r.setAttribute('stroke', on ? 'var(--' + on + ')' : 'var(--muted)');
+            });
+            return C[i];
+          }
+        };
+      }
+    }]);
+  })();
 })();
