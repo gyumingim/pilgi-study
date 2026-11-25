@@ -21,6 +21,12 @@
     '@keyframes s1gone{0%,40%{opacity:1}75%,100%{opacity:.12}}',
     '.s1-go .s1-ride{animation:s1ride 1.6s ease-in-out .2s both}',
     '@keyframes s1ride{from{transform:translate(0,0)}to{transform:translate(120px,0)}}',
+    '.s1-go .s1-tok{animation:s1tok 3.6s ease-in-out infinite}',
+    '@keyframes s1tok{0%,12%{transform:translate(0,0)}40%,55%{transform:translate(100px,0)}85%,100%{transform:translate(200px,0)}}',
+    '.s1-lever{transform-origin:170px 102px;animation:s1lev 6s ease-in-out infinite}',
+    '@keyframes s1lev{0%,28%{transform:rotate(77deg)}36%,61%{transform:rotate(0deg)}69%,94%{transform:rotate(-77deg)}100%{transform:rotate(77deg)}}',
+    '.s1-lg{animation:s1lg 6s infinite}.s1-lg+.s1-lg{animation-delay:-4s}.s1-lg+.s1-lg+.s1-lg{animation-delay:-2s}',
+    '@keyframes s1lg{0%,28%{opacity:1}33%,95%{opacity:.35}100%{opacity:1}}',
     '.s1-go .s1-pop,.s1-sc .s1-pop.s1-go{animation:s1pop .5s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}',
     '@keyframes s1pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}',
     '.s1-ripple{animation:s1rip 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}',
@@ -747,12 +753,19 @@
           return items.map(function (s, j) { return chip(x0 + j * w, y, s, '', 82) + (arrows && j < items.length - 1 ? A(x0 + j * w + 42, y, x0 + j * w + 58, y, 'ink') : ''); }).join('');
         };
         var lv = [
-          [row(['+ 드라이버', '- 드라이버', '육각 드라이버'], 130), '나사 돌리기 한 가지 일만'],
-          [row(['원두 갈기', '커피 내리기', '컵에 붓기'], 130, true), '앞의 결과가 다음 입력'],
+          // 기능: 모든 부품이 목적 하나(가운데)를 향함
+          [O(170, 142, 24, 'ok-soft', 'ok') + T(170, 139, '목적', 'c s b', 'ok') + T(170, 153, '1개', 'c s b', 'ok') +
+            chip(72, 112, '입력 검사', '', 84) + chip(268, 112, '세금 계산', '', 84) + chip(170, 100 - 6, '급여 출력', '', 84) +
+            A(112, 118, 148, 134, 'ok') + A(228, 118, 192, 134, 'ok') + A(170, 106, 170, 117, 'ok'), '전부 "급여 계산" 한 목적만'],
+          // 순차: 앞 칸의 결과(토큰)가 다음 칸 입력으로 넘어감
+          [row(['원두 갈기', '커피 내리기', '컵에 붓기'], 130, true) + G('class="s1-tok"', O(70, 108, 8, 'c4', 'c4')), '앞의 출력(●)이 다음 입력'],
           [chip(170, 108, '주문서', 's1-done', 84) + chip(105, 152, '영수증 출력', '', 90) + chip(235, 152, '재고 줄이기', '', 90) + A(160, 121, 122, 139, 'ink') + A(180, 121, 218, 139, 'ink'), '같은 자료를 함께 씀'],
-          [row(['씻기', '옷 입기', '문 잠그기'], 130, true), '순서대로만 (주고받는 자료 없음)'],
+          // 절차: 번호(순서)만 있고 넘겨주는 자료는 없음
+          [row(['씻기', '옷 입기', '문 잠그기'], 130, true) + [70, 170, 270].map(function (x, j) { return O(x - 34, 108, 10, 'c2', 'c2') + T(x - 34, 112, String(j + 1), 'c s b', 'surface'); }).join(''), '번호(순서)만, 넘겨주는 자료 없음'],
           [O(60, 132, 16, 'surface', 'ink') + L(60, 132, 60, 122, 'ink') + L(60, 132, 67, 136, 'ink') + chip(140, 112, '알람 끄기', '', 84) + chip(250, 112, '커피 머신 켜기', '', 104) + chip(190, 152, '뉴스 틀기', '', 84), '아침 7시에 한꺼번에 (초기화)'],
-          [row(['프린트 출력', '화면 출력', '스피커 출력'], 130), '비슷한 종류를 모아 골라 씀'],
+          // 논리: 비슷한 것 여럿 중 스위치(플래그)로 하나만 골라 실행
+          [row(['프린트 출력', '화면 출력', '스피커 출력'], 140).replace(/<g class="s1-chip /g, '<g class="s1-lg s1-chip ') +
+            O(170, 102, 6, 'ink', 'ink') + G('class="s1-lever"', L(170, 102, 170, 124, 'ink', ' stroke-width="3"')) + T(250, 106, '플래그로 하나만', 'c s b', 'c2'), '비슷한 것 중 스위치로 하나만 골라 씀'],
           [chip(80, 116, '건전지', '', 70).replace('<g ', '<g transform="rotate(-8,80,116)" ') + chip(170, 108, '영수증', '', 70).replace('<g ', '<g transform="rotate(6,170,108)" ') +
             chip(258, 120, '사탕', '', 60).replace('<g ', '<g transform="rotate(-5,258,120)" ') + chip(120, 156, '열쇠', '', 60).replace('<g ', '<g transform="rotate(7,120,156)" ') +
             chip(222, 160, '고무줄', '', 70).replace('<g ', '<g transform="rotate(-10,222,160)" '), '아무 관련 없음 (잡동사니)']
@@ -773,12 +786,12 @@
           T(16, 252, '← 강함 (좋음)', 's', 'ok', ' text-anchor="start"') + T(502, 252, '약함 (나쁨) →', 'e s', 'bad') +
           G('data-tr="' + N.map(function (n, k) { return k + ':' + (16 + k * 70 + 33) + ',0'; }).join('|') + '|7:49,0"', D('M0,208 l-6,-9 h12 z', 'ink', 'none'));
         var S2 = [
-          '상자(모듈) 안에 무엇을 모았는지 봅니다. <b>기능 응집도</b>: 한 가지 일을 위한 것만 들어 있습니다. 가장 좋습니다.',
-          '<b>순차</b>: 한 활동의 <b>출력이 다음 입력</b>이 됩니다. 원두 → 커피 → 컵.',
+          '상자(모듈) 안에 무엇을 모았는지 봅니다. <b>기능 응집도</b>: 모든 요소가 <b>한 목적</b>(급여 계산)만 위해 모였습니다. 가장 좋습니다.',
+          '<b>순차</b>: 한 활동의 <b>출력(●)이 다음 입력</b>으로 넘어갑니다. 원두 → 커피 → 컵.',
           '<b>교환(통신)</b>: 같은 입력·출력(주문서)을 쓰는 일끼리 모았습니다.',
-          '<b>절차</b>: 정해진 순서대로 수행하는 일을 모았습니다.',
+          '<b>절차</b>: 정해진 <b>순서(번호)</b>대로 수행하는 일을 모았습니다. 순차와 달리 서로 넘겨주는 자료는 없습니다.',
           '<b>시간</b>: 같은 시기에 처리하는 일을 모았습니다 (아침에, 초기화 때).',
-          '<b>논리</b>: 성격이 비슷한 일을 모아 두고 그중 하나를 골라 씁니다.',
+          '<b>논리</b>: 성격이 비슷한 일(출력 3가지)을 모아 두고, 스위치(플래그)로 <b>그중 하나만</b> 골라 실행합니다.',
           '<b>우연</b>: 아무 관련 없는 잡동사니 서랍. 가장 나쁩니다.',
           '정리: 응집도 <b>기능 &gt; 순차 &gt; 교환 &gt; 절차 &gt; 시간 &gt; 논리 &gt; 우연</b>. 응집도는 높게, 결합도는 낮게.'
         ];
