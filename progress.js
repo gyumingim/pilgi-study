@@ -4,7 +4,14 @@
   var N = window.PilgiMerge ? window.PilgiMerge.norm : null;
   var K = { wrong: 'pilgi-cbt-wrong', solved: 'pilgi-solved', done: 'pilgi-done', diag: 'pilgi-diag', stat: 'pilgi-stat', review: 'pilgi-review' };
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  // 병합 키는 sync-merge.js 와 같은 모양(키 정렬)으로 저장 → 동기화 때 '모양만 다름'이 안 생김
+  function save(k, v) {
+    var s = JSON.stringify(v), M = window.PilgiMerge;
+    if (M && M.mergeable(k)) s = M.mergeKey(k, s, s);
+    try { localStorage.setItem(k, s); } catch (e) {}
+  }
+  // 기록 시각: 동기화가 서버 시계로 보정한 시각 (없으면 이 기기 시계)
+  function now() { return window.PilgiSync && window.PilgiSync.now ? window.PilgiSync.now() : Date.now(); }
   function day(t) { var d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   // 이 기기 id (동기화 안 함): 누적 정답률을 기기마다 따로 세어 합치기 위해
   function dev() {
@@ -42,15 +49,15 @@
   function markWrong(id, ok, now) {
     var W = wrongMap(), e = W[id];
     if (!ok) {
-      e = e || { n: 0, last: 0, ok: 0, okd: 0, del: 0 };
-      e.n += 1; e.last = now; e.ok = 0; e.okd = 0;
+      e = e || { n: 0, last: 0, ok: 0, okd: 0, del: 0, ok1: 0 };
+      e.n += 1; e.last = now; e.ok = 0; e.okd = 0; e.ok1 = 0;
     } else if (isActive(e)) {
       var streak = e.okd > e.last ? e.ok : 0;
-      if (!streak) { e.ok = 1; e.okd = now; }
+      if (!streak) { e.ok = 1; e.okd = now; e.ok1 = now; }
       else if (day(e.okd) !== day(now)) { e.ok = streak + 1; e.okd = now; if (e.ok >= 2) e.del = now; }
       else return false;
     } else return false;
-    W[id] = { n: e.n, last: e.last, ok: e.ok, okd: e.okd, del: e.del };
+    W[id] = { n: e.n, last: e.last, ok: e.ok, okd: e.okd, del: e.del, ok1: e.ok1 || 0 };
     save(K.wrong, W);
     return true;
   }
@@ -87,9 +94,9 @@
   function answer(q, ok, o) {
     if (!q || q.id == null) return;
     o = o || {};
-    var now = Date.now();
-    markWrong(String(q.id), !!ok, now);
-    if (o.quiz) setSolved(String(q.id), !!ok, now);
+    var tn = now();
+    markWrong(String(q.id), !!ok, tn);
+    if (o.quiz) setSolved(String(q.id), !!ok, tn);
     var t = o.title || owner(q.topic);
     if (t) addStat(t, !!ok);
   }
@@ -100,7 +107,7 @@
   function setDone(t, on) {
     var D = doneMap(), cur = (D[t] || 0) > 0;
     if (cur === !!on) return false;
-    D[t] = on ? Date.now() : -Date.now(); save(K.done, D);
+    var tn = now(); D[t] = on ? tn : -tn; save(K.done, D);
     return true;
   }
 
@@ -108,30 +115,30 @@
   function diagMap() { var v = load(K.diag, {}); return N ? N.diag(v) : v; }
   function diag(t) { var e = diagMap()[t]; return e ? !!e.v : undefined; }
   function setDiag(list) {   // [[제목, 맞음?], ...]
-    var D = diagMap(), now = Date.now();
-    list.forEach(function (x) { D[x[0]] = { v: !!x[1], at: now }; });
+    var D = diagMap(), tn = now();
+    list.forEach(function (x) { D[x[0]] = { v: !!x[1], at: tn }; });
     save(K.diag, D);
   }
 
   /* ---------- 복습: 완료 후 3·7·21일 ---------- */
   var STAGES = [3, 7, 21];
   // 오늘 할 복습 [{ t, id, stage, days }] — 완료가 오래된 것부터. 지난 단계는 한 번에 (21일이 지났으면 21일 복습 하나)
-  function dueReviews(now) {
-    now = now || Date.now();
+  function dueReviews(t0) {
+    var at0 = t0 || now();
     var D = doneMap(), R = load(K.review, {}), out = [];
     Object.keys(D).forEach(function (t) {
       var at = D[t]; if (!(at > 0)) return;
       var L = lesson(t); if (!L) return;
-      var days = (now - at) / 864e5, r = R[t] || {}, st = 0;
+      var days = (at0 - at) / 864e5, r = R[t] || {}, st = 0;
       STAGES.forEach(function (s) { if (days >= s && !(+r[s] > at)) st = s; });
       if (st) out.push({ t: t, id: L.id, stage: st, days: Math.floor(days), at: at });
     });
     return out.sort(function (a, b) { return a.at - b.at; });
   }
   function doneReview(t, stage, c, n) {
-    var R = load(K.review, {}), r = R[t] = R[t] || {}, now = Date.now();
-    STAGES.forEach(function (s) { if (s <= stage) r[s] = now; });
-    r.sc = { t: now, c: c, n: n };
+    var R = load(K.review, {}), r = R[t] = R[t] || {}, tn = now();
+    STAGES.forEach(function (s) { if (s <= stage) r[s] = tn; });
+    r.sc = { t: tn, c: c, n: n };
     save(K.review, R);
   }
 

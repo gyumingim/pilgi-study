@@ -83,13 +83,13 @@ async function api(req, res, p) {
     if (p === '/api/progress') {
       const u = who(req); if (!u) return send(res, 401, { error: '로그인이 필요합니다.' });
       const cur = readJSON(progFile(u), { keys: {}, times: {} });
-      if (req.method === 'GET') return send(res, 200, { keys: cur.keys || {}, times: cur.times || {} });
+      if (req.method === 'GET') return send(res, 200, { keys: cur.keys || {}, times: cur.times || {}, now: Date.now() });
       if (req.method === 'PUT') {
         const b = await body(req);
         if (!b || typeof b.keys !== 'object') return send(res, 400, { error: '형식이 맞지 않습니다.' });
         // 키마다 합치기: 쌓이는 기록은 항목별 병합, 설정은 더 늦게 바뀐 값 (예전 파일 { keys, t } 도 그대로 읽힘)
         if (Merge.applyPut(cur, b)) { delete cur.t; writeJSON(progFile(u), cur); }
-        return send(res, 200, { keys: cur.keys, times: cur.times });
+        return send(res, 200, { keys: cur.keys, times: cur.times, now: Date.now() });
       }
     }
     return send(res, 404, { error: '없는 API' });

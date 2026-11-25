@@ -41,14 +41,18 @@ export default {
       if (url.pathname === '/api/me') return J({ user: '내 기기', mode: 'key' });
       if (url.pathname === '/api/logout') return J({ ok: true });
       if (url.pathname === '/api/progress' && env.PROGRESS) {
-        var cur = (await env.PROGRESS.get('p', 'json')) || { keys: {}, times: {} };
-        if (req.method === 'GET') return J(cur);
+        var cur = await env.PROGRESS.get('p', 'json');
+        if (!cur || typeof cur !== 'object' || Array.isArray(cur)) cur = { keys: {}, times: {} };
+        if (!cur.keys || typeof cur.keys !== 'object') cur.keys = {};
+        if (!cur.times || typeof cur.times !== 'object') cur.times = {};
+        // now: 서버 시각 (기기 시계 차이 보정용)
+        if (req.method === 'GET') return J({ keys: cur.keys, times: cur.times, now: Date.now() });
         if (req.method === 'PUT') {
           var text = await req.text();
           if (text.length > 4000000) return J({ error: '너무 큼' }, 413);
           var body; try { body = JSON.parse(text); } catch (e) { return J({ error: '형식' }, 400); }
           if (Merge.applyPut(cur, body)) await env.PROGRESS.put('p', JSON.stringify(cur));
-          return J(cur);
+          return J({ keys: cur.keys, times: cur.times, now: Date.now() });
         }
       }
       return J({ error: '없음' }, 404);

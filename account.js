@@ -14,6 +14,15 @@
   function rd(k) { try { return JSON.parse(origGet.call(localStorage, k) || '{}') || {}; } catch (e) { return {}; } }
   function wr(k, v) { try { origSet.call(localStorage, k, JSON.stringify(v)); } catch (e) {} }
   function getTimes() { return rd(TKEY); }
+  // 기기 시계가 틀려도 순서가 맞게: 서버가 알려 준 시각(now)과의 차이를 기억해 모든 기록 시각에 더한다
+  var offset = 0; try { offset = +origGet.call(localStorage, 'syncOffset') || 0; } catch (e) {}
+  function now() { return Date.now() + offset; }
+  function setOffset(srv, sentAt) {
+    if (!srv || !(+srv.now > 0)) return;
+    var mid = (sentAt + Date.now()) / 2, o = Math.round(+srv.now - mid);
+    if (Math.abs(o) < 2000) o = 0;   // 2초 안쪽은 전송 지연과 구별 못 함
+    offset = o; try { origSet.call(localStorage, 'syncOffset', String(o)); } catch (e) {}
+  }
   function syncable(k) { return M ? M.syncable(k) : /^(pilgi-|hideK$)/.test(k); }
   function localKeys() { var out = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (syncable(k)) out.push(k); } } catch (e) {} return out; }
   // 사용자가 화면을 한 번이라도 만졌는지: 그 전의 쓰기는 '페이지를 열 때 저절로 생긴 것'으로 본다
@@ -21,12 +30,12 @@
 
   function changed(k, old, v) {
     if (old === v) return;                       // 값이 그대로면 동기화할 것 없음
-    var now = Date.now();
+    var tn = now();
     if (!ready) {                                // 첫 서버 응답 전: 시각을 붙이지 않고 적어만 둔다
-      var P = rd(PKEY); P[k] = acted ? now : (+P[k] || 0); wr(PKEY, P);
+      var P = rd(PKEY); P[k] = acted ? tn : (+P[k] || 0); wr(PKEY, P);
       return;
     }
-    var t = getTimes(); t[k] = now; wr(TKEY, t);
+    var t = getTimes(); t[k] = tn; wr(TKEY, t);
     var D = rd(DKEY); D[k] = 1; wr(DKEY, D);
     if (user) schedule();
   }
@@ -54,14 +63,14 @@
         var lt = Math.max(+t[k] || 0, +P[k] || 0);
         if (M && M.mergeable(k)) {
           var m = M.mergeKey(k, lv, sv);
-          if (m != null && m !== lv) { origSet.call(localStorage, k, m); ui = true; }
+          if (m != null && m !== lv) { if (m !== M.mergeKey(k, lv, lv)) ui = true; origSet.call(localStorage, k, m); }   // 모양(키 순서)만 다르면 화면은 그대로
           if (m != null && m !== sv) D[k] = 1; else delete D[k];
           t[k] = Math.max(lt, st);
-        } else if (has && st > lt) {             // 다른 기기에서 더 늦게 바꿈 → 서버 값
+        } else if (has && (st > lt || (st === 0 && lt === 0))) {   // 다른 기기에서 더 늦게 바꿈(또는 둘 다 시각 모름) → 서버 값
           if (sv !== lv) { if (sv == null) origRemove.call(localStorage, k); else origSet.call(localStorage, k, sv); ui = true; }
           t[k] = st; delete D[k];
         } else if (lv !== sv && !(lv == null && !has)) {   // 이 기기 값이 더 새것 (또는 서버에 없음)
-          t[k] = Math.max(lt || Date.now(), st); D[k] = 1;
+          t[k] = Math.max(lt || now(), st); D[k] = 1;
         } else { t[k] = Math.max(+t[k] || 0, st); delete D[k]; }
       });
     } catch (e) {}
@@ -72,7 +81,7 @@
   }
   function body(keys) {
     var t = getTimes(), b = { keys: {}, times: {} };
-    keys.forEach(function (k) { b.keys[k] = origGet.call(localStorage, k); b.times[k] = +t[k] || Date.now(); });
+    keys.forEach(function (k) { b.keys[k] = origGet.call(localStorage, k); b.times[k] = +t[k] || now(); });
     return b;
   }
   // 바뀐 키만 보낸다. 닫을 때(keepalive)는 64 KB 한도 → 작은 것부터 들어가는 만큼만 (나머지는 다음에 열 때)
@@ -88,10 +97,11 @@
       s = JSON.stringify(body(pick));
     }
     setStatus('저장 중…');
+    var sentAt = Date.now();
     return fetch('/api/progress', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: s, keepalive: !!keepalive, credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw r; var d = new Date(); setStatus('저장됨 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2));
-        if (!keepalive) return r.json().then(reconcile).then(function () { if (Object.keys(rd(DKEY)).length) schedule(); }).catch(function () {});
+        if (!keepalive) return r.json().then(function (j) { setOffset(j, sentAt); return reconcile(j); }).then(function () { if (Object.keys(rd(DKEY)).length) schedule(); }).catch(function () {});
       })
       .catch(function () { if (!keepalive) { setStatus('저장 실패 · 다시 시도 중'); schedule(20000); } });
   }
@@ -109,7 +119,9 @@
     if (document.visibilityState === 'hidden' && user && ready && Object.keys(rd(DKEY)).length) { clearTimeout(timer); timer = null; push(true); }
     // 다른 기기에서 풀고 돌아오면 최신 진도를 받아 온다 (시험 중이 아니면 화면을 새로 그림)
     if (document.visibilityState === 'visible' && user) {
+      var sentAt = Date.now();
       api('/api/progress').then(function (srv) {
+        setOffset(srv, sentAt);
         var ch = reconcile(srv);
         if (Object.keys(rd(DKEY)).length) schedule();
         if (ch && !document.body.classList.contains('cbt-on')) reloadOnce();
@@ -122,12 +134,14 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || '오류'); return j; }); });
   }
   function syncAfterLogin(reload) {
+    var sentAt = Date.now();
     return api('/api/progress').then(function (srv) {
+      setOffset(srv, sentAt);
       var ch = reconcile(srv);
       return push().then(function () { if (ch && reload) reloadOnce(); });
     });
   }
-  window.PilgiSync = { reconcile: reconcile, push: push, state: function () { return { ready: ready, user: user, mode: mode, dirty: Object.keys(rd(DKEY)) }; } };
+  window.PilgiSync = { now: now, reconcile: reconcile, push: push, state: function () { return { ready: ready, user: user, mode: mode, dirty: Object.keys(rd(DKEY)) }; } };
 
   /* ---------- 화면 ---------- */
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }

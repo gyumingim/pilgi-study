@@ -34,13 +34,17 @@
   function cmpJ(a, b) { var x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0; }
 
   /* ---------- 키별 정규화 (옛 형식도 읽는다) ---------- */
-  // 오답: id → { n: 틀린 횟수, last: 마지막으로 틀린 시각, ok: 그 뒤 연속 정답(다른 날만 셈), okd: 마지막 정답 시각, del: 오답에서 뺀 시각 }
+  // 오답: id → { n: 틀린 횟수, last: 마지막으로 틀린 시각, ok: 그 뒤 연속 정답(다른 날만 셈), okd: 마지막 정답 시각, del: 오답에서 뺀 시각, ok1: 연속 정답 시작 시각 }
+  // n 은 기기들 중 최댓값 (두 기기에서 따로 틀리면 합이 아니라 큰 쪽 — 정렬에만 씀)
   // 옛 형식 ['id', ...] → 각각 { n:1, last:1 } (시각 모름 → 1). 오답 노트에 있음 = last > del
   function wrongE(e) {
     if (e === true || typeof e === 'number') e = {};
     e = obj(e);
-    var r = { n: Math.max(1, num(e.n)), last: num(e.last) || 1, ok: num(e.ok), okd: num(e.okd), del: num(e.del) };
-    if (r.okd <= r.last) { r.ok = 0; r.okd = 0; }
+    var r = { n: Math.max(1, num(e.n)), last: num(e.last) || 1, ok: num(e.ok), okd: num(e.okd), del: num(e.del), ok1: num(e.ok1) };
+    // ok1: 연속 정답이 시작된 시각. 그 뒤에 (다른 기기에서) 틀린 기록이 있으면 연속이 끊긴 것 → 그 연속으로 뺀 것(del)도 무효
+    var broken = r.ok1 > 0 && r.ok1 <= r.last;
+    if (broken && r.del > r.last) r.del = 0;
+    if (broken || r.okd <= r.last) { r.ok = 0; r.okd = 0; r.ok1 = 0; }
     return r;
   }
   function normWrong(v) {
@@ -63,7 +67,7 @@
     'pilgi-cbt-wrong': function (a, b) {
       return each(normWrong(a), normWrong(b), function (x, y) {
         var s = bigger(x, y, function (e) { return e.okd * 100 + e.ok; });
-        return wrongE({ n: Math.max(x.n, y.n), last: Math.max(x.last, y.last), ok: s.ok, okd: s.okd, del: Math.max(x.del, y.del) });
+        return wrongE({ n: Math.max(x.n, y.n), last: Math.max(x.last, y.last), ok: s.ok, okd: s.okd, del: Math.max(x.del, y.del), ok1: s.ok1 });
       });
     },
     'pilgi-solved': function (a, b) { return each(normSolved(a), normSolved(b), function (x, y) { return bigger(x, y, Math.abs); }); },
