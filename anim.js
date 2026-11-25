@@ -508,6 +508,73 @@
     }
   };
 
+  /* ---------- 커버리지: if (x>0 || y>0) 흐름도와 체크표 ---------- */
+  D.cov = {
+    title: '커버리지: if (x>0 || y>0) print("A")', speed: 2200,
+    init: function (stage) {
+      // 단계마다 시험 입력 (x>0, y>0 를 1/0 로)
+      var ST = [
+        ['구문(문장)', [], '흐름도와 체크표입니다. <b>||</b> = 또는(하나만 참이어도 참), <b>&amp;&amp;</b> = 그리고(둘 다 참이어야 참).'],
+        ['구문(문장)', [[1, 1]], '<b>구문 커버리지</b>: 모든 문장을 한 번씩 실행. (1,1) 하나면 print까지 지나가 <b>1개</b>로 충분합니다.'],
+        ['결정(분기)', [[1, 1], [0, 0]], '<b>결정 커버리지</b>: if 전체가 참·거짓 한 번씩. (1,1) 참 + (0,0) 거짓 = <b>2개</b>. 두 갈래 길이 모두 켜졌습니다.'],
+        ['조건', [[1, 0], [0, 1]], '<b>조건 커버리지</b>: x>0, y>0 각각 참·거짓 한 번씩. (1,0)·(0,1)이면 조건은 다 채우지만 결과가 둘 다 참이라 <b>거짓 분기를 안 지남 → 결정 커버리지는 미충족</b>.'],
+        ['조건/결정', [[1, 1], [0, 0]], '<b>조건/결정</b>: 조건도 결정도 모두 참·거짓 한 번씩. (1,1)+(0,0) = <b>2개</b>.'],
+        ['MC/DC', [[1, 0], [0, 1], [0, 0]], '<b>MC/DC</b>: 각 조건이 <b>혼자서</b> 결과를 바꾸는지. (1,0)→(0,0)은 x만 바꿔 참→거짓, (0,1)→(0,0)은 y만 바꿔 참→거짓 = <b>3개</b>.'],
+        ['다중 조건', [[1, 1], [1, 0], [0, 1], [0, 0]], '<b>다중 조건</b>: 조건 조합 전부 2² = <b>4개</b>. 정리: 구문 1 · 결정 2 · 조건 2 · 조건/결정 2 · MC/DC 3 · 다중 4.']
+      ];
+      var id = nid(), s = '';
+      s += '<defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+      // 흐름도
+      s += '<rect x="60" y="8" width="100" height="28" rx="14" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="110" y="27" text-anchor="middle" font-size="14">시작</text>';
+      s += '<path class="cv-e" data-e="in" d="M110 36 V58" stroke-width="3" fill="none" marker-end="url(#' + id + ')"/>';
+      s += '<path d="M110 60 L190 98 L110 136 L30 98 Z" fill="var(--c2-soft)" stroke="var(--c2)" stroke-width="2"/><text x="110" y="103" text-anchor="middle" font-size="14" font-weight="700" font-family="var(--f-mono)">x&gt;0 || y&gt;0</text>';
+      s += '<path class="cv-e" data-e="T" d="M110 136 V162" stroke-width="3" fill="none" marker-end="url(#' + id + ')"/><text x="120" y="154" font-size="13" font-weight="700" fill="var(--ok)">참</text>';
+      s += '<rect class="cv-p" x="60" y="164" width="100" height="30" rx="4" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="110" y="184" text-anchor="middle" font-size="14" font-family="var(--f-mono)">print("A")</text>';
+      s += '<path class="cv-e" data-e="T2" d="M110 194 V214" stroke-width="3" fill="none" marker-end="url(#' + id + ')"/>';
+      s += '<path class="cv-e" data-e="F" d="M190 98 H222 V230 H162" stroke-width="3" fill="none" marker-end="url(#' + id + ')"/><text x="200" y="90" font-size="13" font-weight="700" fill="var(--bad)">거짓</text>';
+      s += '<rect x="60" y="216" width="100" height="28" rx="14" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="110" y="235" text-anchor="middle" font-size="14">끝</text>';
+      // 시험 입력 표
+      s += '<text x="250" y="24" font-size="15" font-weight="700" class="cv-name" fill="var(--accent)"></text>';
+      s += '<text x="250" y="48" font-size="13" fill="var(--muted)">입력</text><text x="330" y="48" font-size="13" fill="var(--muted)" text-anchor="middle">x&gt;0</text><text x="385" y="48" font-size="13" fill="var(--muted)" text-anchor="middle">y&gt;0</text><text x="450" y="48" font-size="13" fill="var(--muted)" text-anchor="middle">결과</text>';
+      for (var r = 0; r < 4; r++) s += '<g class="cv-row" style="transition:opacity .3s"><text x="250" y="' + (72 + r * 22) + '" font-size="14" font-family="var(--f-mono)" class="cv-in"></text><text x="330" y="' + (72 + r * 22) + '" text-anchor="middle" font-size="14" font-weight="700" class="cv-x"></text><text x="385" y="' + (72 + r * 22) + '" text-anchor="middle" font-size="14" font-weight="700" class="cv-y"></text><text x="450" y="' + (72 + r * 22) + '" text-anchor="middle" font-size="14" font-weight="700" class="cv-r"></text></g>';
+      // 체크표
+      var CK = [['문장 전부', 'st'], ['참 분기', 'dT'], ['거짓 분기', 'dF'], ['x 참', 'xT'], ['x 거짓', 'xF'], ['y 참', 'yT'], ['y 거짓', 'yF']];
+      CK.forEach(function (c, k) {
+        var x = 250 + (k % 3) * 88, y = 150 + Math.floor(k / 3) * 33;
+        s += '<g class="cv-ck" data-k="' + c[1] + '"><rect x="' + x + '" y="' + y + '" width="82" height="27" rx="13" stroke-width="2"/><text x="' + (x + 41) + '" y="' + (y + 19) + '" text-anchor="middle" font-size="13" font-weight="700">' + c[0] + '</text></g>';
+      });
+      stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg" role="img" aria-label="커버리지 흐름도">' + s + '</svg>';
+      var E = {}, rows = [].slice.call(stage.querySelectorAll('.cv-row')), cks = [].slice.call(stage.querySelectorAll('.cv-ck')), nm = stage.querySelector('.cv-name'), pr = stage.querySelector('.cv-p');
+      [].forEach.call(stage.querySelectorAll('.cv-e'), function (e) { E[e.getAttribute('data-e')] = e; });
+      function TF(v) { return v ? '참' : '거짓'; }
+      return {
+        n: ST.length, draw: function (i) {
+          var t = ST[i][1], got = {};
+          t.forEach(function (c) { var d = c[0] || c[1]; got[d ? 'dT' : 'dF'] = 1; got[c[0] ? 'xT' : 'xF'] = 1; got[c[1] ? 'yT' : 'yF'] = 1; if (d) got.st = 1; });
+          nm.textContent = i ? ST[i][0] + ' 커버리지 · 시험 ' + t.length + '개' : '조건 2개를 || 로 묶은 if';
+          rows.forEach(function (g, r) {
+            var c = t[r]; g.style.opacity = c ? 1 : 0;
+            if (!c) return;
+            var d = c[0] || c[1];
+            g.querySelector('.cv-in').textContent = '(' + c[0] + ', ' + c[1] + ')';
+            g.querySelector('.cv-x').textContent = TF(c[0]); g.querySelector('.cv-x').setAttribute('fill', c[0] ? 'var(--ok)' : 'var(--bad)');
+            g.querySelector('.cv-y').textContent = TF(c[1]); g.querySelector('.cv-y').setAttribute('fill', c[1] ? 'var(--ok)' : 'var(--bad)');
+            g.querySelector('.cv-r').textContent = TF(d); g.querySelector('.cv-r').setAttribute('fill', d ? 'var(--ok)' : 'var(--bad)');
+          });
+          var lit = { 'in': t.length > 0, T: !!got.dT, T2: !!got.dT, F: !!got.dF };
+          Object.keys(E).forEach(function (k) { E[k].setAttribute('stroke', lit[k] ? (k === 'F' ? 'var(--bad)' : k === 'in' ? 'var(--accent)' : 'var(--ok)') : 'var(--line)'); E[k].setAttribute('stroke-width', lit[k] ? 4.5 : 3); });
+          pr.setAttribute('fill', got.st ? 'var(--ok-soft)' : 'var(--surface)');
+          cks.forEach(function (g) {
+            var on = !!got[g.getAttribute('data-k')], rc = g.querySelector('rect');
+            rc.setAttribute('fill', i === 0 ? 'var(--surface)' : on ? 'var(--ok-soft)' : 'var(--bad-soft)');
+            rc.setAttribute('stroke', i === 0 ? 'var(--line)' : on ? 'var(--ok)' : 'var(--bad)');
+          });
+          return ST[i][2];
+        }
+      };
+    }
+  };
+
   /* ---------- ARQ: 프레임 3을 잃었을 때 세 방식 비교 ---------- */
   D.arq = {
     title: 'ARQ: 3번 프레임을 잃었을 때', speed: 1800,
@@ -1558,7 +1625,7 @@
   var MAP = [
     ['소프트웨어 생명주기 모델', ['waterfall']], ['요구사항 공학', ['req']], ['결합도 · 응집도', ['coupling', 'cohesion']],
     ['자료구조 분류', ['stack', 'stackq']], ['트리 · 그래프', ['trav']], ['수식 표기법 변환', ['postfix']], ['정렬 · 검색', ['sort', 'bin']],
-    ['화이트박스 vs 블랙박스', ['boundary']], ['테스트 레벨 · 통합 테스트', ['integ']], ['형상 관리', ['scm']],
+    ['화이트박스 vs 블랙박스', ['cov', 'boundary']], ['테스트 레벨 · 통합 테스트', ['integ']], ['형상 관리', ['scm']],
     ['DB 설계 순서', ['dbdesign']], ['관계대수', ['relalg']], ['정규화', ['normal']], ['SELECT 문', ['sqlorder', 'sqlrun']], ['트랜잭션 ACID', ['tx']],
     ['비트 · 증감 연산', ['bits']], ['C 포인터', ['ptr']], ['운영체제 · 프로세스', ['proc']], ['CPU 스케줄링', ['cpu']], ['교착상태', ['dead']],
     ['기억장치 관리', ['fit']], ['페이지 교체 알고리즘', ['page']], ['디스크 스케줄링', ['chmod']], ['OSI 7계층', ['osi']], ['프로토콜 · 포트', ['hs', 'arq']],
