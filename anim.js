@@ -498,18 +498,38 @@
   D.trav = {
     title: '이진 트리 순회', speed: 1100, modes: [['pre', '전위'], ['in', '중위'], ['post', '후위']],
     init: function (stage, m) {
-      var P = { A: [250, 32], B: [140, 108], C: [360, 108], D: [80, 186], E: [200, 186], F: [420, 186] };
+      var P = { A: [250, 40], B: [140, 116], C: [360, 116], D: [80, 194], E: [200, 194], F: [420, 194] };
       var E = [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'F']];
+      var KID = { A: ['B', 'C'], B: ['D', 'E'], C: [null, 'F'], D: [null, null], E: [null, null], F: [null, null] }, PAR = { B: 'A', C: 'A', D: 'B', E: 'B', F: 'C' };
       var ord = { pre: 'ABDECF', 'in': 'DBEACF', post: 'DEBFCA' }[m].split('');
       var rule = { pre: 'Root → Left → Right', 'in': 'Left → Root → Right', post: 'Left → Right → Root' }[m];
-      stage.innerHTML = '<svg viewBox="0 0 500 220" class="svg" role="img" aria-label="이진 트리">' + E.map(function (e) {
+      function sub(k) { if (!k) return []; return [k].concat(sub(KID[k][0]), sub(KID[k][1])); }
+      // 방문 이유 (왜 지금 이 노드인가)
+      function why(k) {
+        var l = KID[k][0], r = KID[k][1], leaf = !l && !r;
+        var p = PAR[k], isR = p && KID[p][1] === k, isL = p && KID[p][0] === k;
+        if (m === 'pre') return (!p ? 'Root인 <b>' + k + '</b>부터 방문' : isL ? p + ' 다음은 왼쪽: <b>' + k + '</b> 방문' : p + (KID[p][0] ? '의 왼쪽을 다 끝냈으니' : '는 왼쪽이 없어') + ' 오른쪽: <b>' + k + '</b> 방문') +
+          (leaf ? ' (자식 없음)' : p ? ' → ' + k + ' 서브트리도 Root인 ' + k + '부터, 다음은 ' + (l ? '왼쪽 ' + l : '오른쪽 ' + r) : ' → 다음은 왼쪽 ' + l);
+        if (m === 'in') return l ? '<b>' + k + '</b>의 왼쪽 서브트리(' + sub(l).join('') + ')를 다 봤으니 Root인 ' + k + ' 방문' + (r ? ' → 다음은 오른쪽 ' + r : '')
+          : (isR ? p + ' 다음은 오른쪽 ' + k + ': <b>' + k + '</b>는 왼쪽 자식이 없어 바로 방문' : leaf ? '왼쪽 끝까지 내려옴: <b>' + k + '</b>는 왼쪽 자식이 없어 바로 방문' : '<b>' + k + '</b>는 왼쪽 자식이 없어 Root인 ' + k + ' 먼저 방문') + (r ? ' → 다음은 오른쪽 ' + r : '');
+        return leaf ? '<b>' + k + '</b>는 자식이 없어 바로 방문' : '<b>' + k + '</b>의 ' + (l ? '왼쪽(' + sub(l).join('') + ')' : '') + (l && r ? '·' : '') + (r ? '오른쪽(' + sub(r).join('') + ')' : '') + ' 서브트리를 다 봤으니 마지막에 Root인 ' + k + ' 방문';
+      }
+      stage.innerHTML = '<svg viewBox="0 0 500 230" class="svg" role="img" aria-label="이진 트리">' +
+        '<rect class="tsub" rx="14" fill="none" stroke="var(--c4)" stroke-width="2.5" stroke-dasharray="7 5" style="transition:x .45s,y .45s,width .45s,height .45s,opacity .3s"/>' +
+        '<text class="tsubl" font-size="13" font-weight="700" fill="var(--c4)" style="transition:opacity .3s"></text>' + E.map(function (e) {
         return '<line x1="' + P[e[0]][0] + '" y1="' + P[e[0]][1] + '" x2="' + P[e[1]][0] + '" y2="' + P[e[1]][1] + '" class="edge"/>';
       }).join('') + Object.keys(P).map(function (k) {
         return '<g class="tnode" data-k="' + k + '" transform="translate(' + P[k][0] + ',' + P[k][1] + ')"><circle r="21"/><text class="lbl" dy="5">' + k + '</text><text class="ord" x="24" y="-16"></text></g>';
       }).join('') + '</svg><div class="trav-out"></div>';
-      var nodes = {};
+      var nodes = {}, box = stage.querySelector('.tsub'), bl = stage.querySelector('.tsubl');
       [].forEach.call(stage.querySelectorAll('.tnode'), function (g) { nodes[g.dataset.k] = g; });
       var out = stage.querySelector('.trav-out');
+      function frame(k) {
+        var ks = sub(k), xs = ks.map(function (q) { return P[q][0]; }), ys = ks.map(function (q) { return P[q][1]; });
+        var x0 = Math.min.apply(null, xs) - 30, x1 = Math.max.apply(null, xs) + 30, y0 = Math.min.apply(null, ys) - 30, y1 = Math.max.apply(null, ys) + 30;
+        box.setAttribute('x', x0); box.setAttribute('y', y0); box.setAttribute('width', x1 - x0); box.setAttribute('height', y1 - y0);
+        bl.setAttribute('x', x0 + 4); bl.setAttribute('y', y0 - 4 < 14 ? y1 + 15 : y0 - 4); bl.textContent = k + ' 서브트리';
+      }
       return {
         n: ord.length + 1, draw: function (i) {
           Object.keys(nodes).forEach(function (k) {
@@ -518,7 +538,11 @@
             g.querySelector('.ord').textContent = idx < i ? idx + 1 : '';
           });
           out.innerHTML = '방문 순서 <b>' + (ord.slice(0, i).join(' ') || '…') + '</b>';
-          return i === 0 ? '규칙: <b>' + rule + '</b>. 왼쪽 서브트리를 통째로 끝낸 뒤 오른쪽으로 갑니다.' : (i + '번째로 <b>' + ord[i - 1] + '</b> 방문 (' + rule + ')');
+          if (i === 0) { frame('A'); bl.textContent = '전체 = A 서브트리'; return '규칙: <b>' + rule + '</b>. 서브트리마다 같은 규칙을 되풀이하고, 왼쪽 서브트리를 통째로 끝낸 뒤 오른쪽으로 갑니다.'; }
+          var k = ord[i - 1];
+          // 테두리: 지금 노드가 자식이 있으면 그 서브트리, 잎이면 부모의 서브트리 (어느 서브트리 안에서 움직이는지)
+          frame(KID[k][0] || KID[k][1] ? k : PAR[k]);
+          return i + '번째: ' + why(k) + '.';
         }
       };
     }
