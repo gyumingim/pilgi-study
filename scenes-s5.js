@@ -641,40 +641,7 @@
     }
   });
 
-  /* ===== 12. 시큐어 코딩 · Secure SDLC ===== */
-  reg('시큐어 코딩 · Secure SDLC', {
-    title: '집 안전 점검표 7가지', speed: 1700,
-    init: function (stage) {
-      var items = ['입력 데이터 검증·표현 (SQL삽입·XSS)', '보안 기능 (인증·권한·암호화)', '시간 및 상태 (경쟁 조건)',
-        '에러 처리 (정보 노출)', '코드 오류 (널 포인터·자원)', '캡슐화 (디버그 코드)', 'API 오용'];
-      stage.innerHTML = '<svg viewBox="0 0 520 250" class="svg s5">' +
-        '<text x="20" y="24" font-weight="700">소프트웨어 보안 약점 7가지</text>' +
-        items.map(function (t, k) {
-          var y = 42 + k * 28;
-          return '<g class="s5-hl" id="s5ck-' + k + '">' +
-            '<rect x="24" y="' + y + '" width="18" height="18" rx="3" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>' +
-            '<path class="s5-f s5-off" id="s5chk-' + k + '" d="M28 ' + (y + 9) + ' l5 5 l9 -11" fill="none" stroke="var(--ok)" stroke-width="2.5"/>' +
-            '<text x="52" y="' + (y + 14) + '" font-size="12.5">' + t + '</text></g>';
-        }).join('') + '</svg>';
-      var grp = [[0], [1, 2], [3, 4], [5, 6]];
-      var S = [
-        ['안전한 코드는 집 짓기 전 <b>점검표</b>로 확인합니다. 7가지 약점 유형을 봅니다.', -1],
-        ['① <b>입력 데이터 검증·표현</b> — SQL 삽입·XSS가 여기서 막힙니다. 가장 중요합니다.', 0],
-        ['② 보안 기능, ③ 시간 및 상태(경쟁 조건·무한 루프)를 확인합니다.', 1],
-        ['④ 에러 처리(정보 노출), ⑤ 코드 오류(널 포인터·자원 미해제)를 점검합니다.', 2],
-        ['⑥ 캡슐화(디버그 코드), ⑦ API 오용까지. Secure SDLC: <b>CLASP·MS-SDL·Seven Touchpoints</b>.', 3]
-      ];
-      var done = [[], [0], [0, 1, 2], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5, 6]];
-      return { n: S.length, draw: function (i) {
-        for (var k = 0; k < 7; k++) {
-          stage.querySelector('#s5chk-' + k).classList.toggle('s5-off', done[i].indexOf(k) < 0);
-          var cur = S[i][1] >= 0 && grp[S[i][1]].indexOf(k) >= 0;
-          stage.querySelector('#s5ck-' + k).classList.toggle('s5-dim', S[i][1] >= 0 && !cur && done[i].indexOf(k) < 0);
-        }
-        return S[i][0];
-      } };
-    }
-  });
+  /* ===== 12. 시큐어 코딩: 약점 7가지 이름 목록뿐이라 장면을 두지 않음 (그림 정리에 있음) ===== */
 
   /* ===== 13. 클라우드 · 네트워크 신기술 (피자) ===== */
   reg('클라우드 · 네트워크 신기술', {
@@ -723,31 +690,8 @@
 
   /* ===== 14. 데이터 · 소프트웨어 신기술 ===== */
   reg('데이터 · 소프트웨어 신기술', {
-    title: '블록체인 사슬 · 빅데이터 3V', speed: 1800,
-    modes: [['chain', '블록체인'], ['v3', '빅데이터 3V']],
+    title: '블록체인 사슬', speed: 1800,
     init: function (stage, m) {
-      if (m === 'v3') {
-        var V = [['Volume', '양', 60], ['Velocity', '속도', 120], ['Variety', '다양성', 180]];
-        stage.innerHTML = '<svg viewBox="0 0 520 240" class="svg s5">' +
-          '<line x1="60" y1="200" x2="470" y2="200" stroke="var(--line)" stroke-width="2.5"/>' +
-          V.map(function (v, k) {
-            var x = 90 + k * 130;
-            return '<rect class="s5-box" id="s5v-' + k + '" x="' + x + '" y="200" width="80" height="0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5" style="transition:y .6s,height .6s"/>' +
-              '<text x="' + (x + 40) + '" y="218" text-anchor="middle" font-weight="700" font-size="12">' + v[0] + '</text>' +
-              '<text x="' + (x + 40) + '" y="232" text-anchor="middle" class="mut">' + v[1] + '</text>';
-          }).join('') +
-          '<text x="20" y="28" class="mut">빅데이터 3V</text></svg>';
-        var H = [120, 150, 110];
-        var S = [['빅데이터의 특징은 <b>3V</b>입니다. 막대가 자라며 소개합니다.', 0],
-          ['<b>Volume</b>: 데이터의 <b>양</b>이 매우 큽니다.', 1],
-          ['<b>Velocity</b>: 데이터가 <b>빠르게</b> 생성·처리됩니다.', 2],
-          ['<b>Variety</b>: 정형·비정형 등 <b>다양한</b> 형태.', 3],
-          ['정리: Volume·Velocity·Variety (+Veracity·Value). 하둡=분산 처리(HDFS+맵리듀스).', 3]];
-        return { n: S.length, draw: function (i) {
-          for (var k = 0; k < 3; k++) { var b = stage.querySelector('#s5v-' + k); var on = k < S[i][1]; b.setAttribute('height', on ? H[k] : 0); b.setAttribute('y', on ? 200 - H[k] : 200); }
-          return S[i][0];
-        } };
-      }
       // 블록체인
       var n = 4;
       var blocks = '';
