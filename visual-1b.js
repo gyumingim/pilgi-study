@@ -349,17 +349,15 @@
       g += T(r1(302 + 50 * Math.cos(an)), r1(96 - 50 * Math.sin(an)), String(k), 'vza1b-s');
     }
     return pic('std', '360 146', 460, 'ISO/IEC 12207 생명주기 고리, CMMI 성숙도 5단계 계단, SPICE 능력 0~5 눈금',
-      '.vza1b-std .vza1b-st{animation:vza1b-st 6s ease-in-out infinite}' +
-      '@keyframes vza1b-st{0%{transform:translate(-80px,56px)}12%,18%{transform:translate(-60px,42px)}30%,36%{transform:translate(-40px,28px)}48%,54%{transform:translate(-20px,14px)}66%,100%{transform:translate(0,0)}}' +
-      '.vza1b-std .vza1b-nd{transform-origin:302px 92px;animation:vza1b-nd 6s ease-in-out infinite}@keyframes vza1b-nd{0%{transform:rotate(-180deg)}66%,100%{transform:rotate(0)}}',
+      '', // 장식 움직임(도는 점·튀는 점·바늘) 없앰: 이름 셋을 소개하는 그림이라 움직임이 답하는 질문이 없음
       '<circle cx="58" cy="62" r="34" fill="none" stroke="var(--c1)" stroke-width="3"/>' +
       '<polygon points="92,58 86,68 98,68" fill="var(--c1)"/>' + T(58, 67, '생명주기', 'vza1b-s vza1b-b') +
-      '<g class="vza1b-sp" style="--t:5s;transform-origin:58px 62px"><circle cx="58" cy="28" r="6" fill="var(--accent)"/></g>' +
+
       T(58, 120, 'ISO/IEC 12207', 'vza1b-s vza1b-b') + T(58, 138, '생명주기 프로세스', 'vza1b-m') +
-      g + '<circle class="vza1b-st" cx="222" cy="24" r="6" fill="var(--accent)"/>' +
+      g +
       T(180, 120, 'CMMI', 'vza1b-s vza1b-b') + T(180, 138, '성숙도 5단계', 'vza1b-m') +
       '<path d="M258 92A44 44 0 0 1 346 92" fill="none" stroke="var(--c3)" stroke-width="3"/>' +
-      '<g class="vza1b-nd"><line x1="302" y1="92" x2="338" y2="92" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></g><circle cx="302" cy="92" r="4" fill="var(--ink)"/>' +
+      '<g><line x1="302" y1="92" x2="338" y2="92" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></g><circle cx="302" cy="92" r="4" fill="var(--ink)"/>' +
       T(302, 120, 'SPICE (15504)', 'vza1b-s vza1b-b') + T(302, 138, '능력 평가 6단계', 'vza1b-m'));
   }
 
