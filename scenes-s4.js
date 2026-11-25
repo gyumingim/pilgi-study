@@ -624,7 +624,7 @@
 
   /* ===== 12. 디스크 스케줄링: 엘리베이터 ===== */
   reg('디스크 스케줄링', {
-    title: '엘리베이터로 보는 디스크 스케줄링', speed: 1900, modes: [['sstf', 'SSTF'], ['scan', 'SCAN'], ['cscan', 'C-SCAN']],
+    title: '엘리베이터로 보는 디스크 스케줄링', speed: 1900, modes: [['fcfs', 'FCFS'], ['sstf', 'SSTF'], ['scan', 'SCAN'], ['cscan', 'C-SCAN']],
     init: function (stage, mode) {
       var fy = function (f) { return 222 - 19 * f; };
       var bld = R(60, 30, 180, 196, 'm', { rx: 4, fill: 'var(--surface)' }) + R(76, 30, 54, 196, 'm', { rx: 0, fill: 'var(--paper)' });
@@ -636,34 +636,40 @@
       var X = function (f) { return 300 + 20 * f; }, Y = function (s) { return 74 + 26 * s; };
       var plot = T(390, 22, '헤드 이동 기록', { s: 13, w: 700 }) + L(296, 50, 486, 50, 'var(--muted)', null, { w: 1.5 });
       for (var g = 0; g <= 9; g++) plot += T(X(g), 44, g, { s: 12, f: req.indexOf(g) > -1 ? 'var(--bad)' : 'var(--muted)', w: req.indexOf(g) > -1 ? 700 : 400, mono: 1 });
-      plot += '<g class="s4-trail"></g>';
+      plot += '<g class="s4-trail"></g>' + T(390, 232, '', { s: 14, w: 700, f: 'var(--accent)', t: 'dist' });
       stage.innerHTML = svg(236, bld + wait + carG + plot, '', '엘리베이터와 이동 기록');
       var trail = stage.querySelector('.s4-trail');
-      var V = mode === 'sstf' ? [[4], [3], [1], [6], [8]] : mode === 'scan' ? [[4], [6], [8], [9], [3], [1]] : [[4], [6], [8], [9, 0], [1], [3]];
-      var C = mode === 'sstf' ? [
+      // 요청이 온 순서(FCFS 기준): 6 → 1 → 8 → 3
+      var V = mode === 'fcfs' ? [[4], [6], [1], [8], [3]] : mode === 'sstf' ? [[4], [3], [1], [6], [8]] : mode === 'scan' ? [[4], [6], [8], [9], [3], [1]] : [[4], [6], [8], [9, 0], [1], [3]];
+      var C = mode === 'fcfs' ? [
+        '<b>FCFS</b>: 요청이 <b>온 순서대로</b>(6 → 1 → 8 → 3) 처리합니다. 헤드는 4층.',
+        '첫 요청 6층으로 (2칸).',
+        '두 번째 요청 1층으로 내려갑니다 (5칸).',
+        '세 번째 요청 8층으로 다시 올라갑니다 (7칸). 왔다 갔다 낭비가 큽니다.',
+        '마지막 3층 (5칸). 공평하지만 이동이 가장 깁니다.'
+      ] : mode === 'sstf' ? [
         '<b>SSTF</b>: 지금 위치에서 탐색 거리가 <b>가장 짧은</b> 요청부터. 헤드는 4층.',
-        '4층에서 가장 가까운 3층으로.',
+        '4층에서 가장 가까운 3층으로 (1칸).',
         '3층에서는 1층(2칸)이 6층(3칸)보다 가깝습니다.',
-        '1층에서 가장 가까운 6층.',
-        '마지막 8층.',
-        '엘리베이터 = 디스크 <b>헤드</b>, 층 = <b>실린더</b>, 손님 = 요청. SSTF = 가까운 것부터, FCFS = 요청 온 순서대로.'
+        '1층에서 가장 가까운 6층 (5칸).',
+        '마지막 8층 (2칸). 가까운 것만 고르니 먼 요청은 오래 기다릴 수 있습니다(기아).'
       ] : mode === 'scan' ? [
         '<b>SCAN</b>: 진짜 엘리베이터처럼 한 방향으로 끝까지 가며 처리합니다. 헤드 4층, 위로 가는 중.',
-        '올라가며 6층.',
-        '이어서 8층.',
-        '요청이 없어도 <b>끝(9층)까지</b> 갑니다.',
-        '방향을 바꿔 내려오며 3층.',
-        '1층까지 처리. SCAN = 끝까지 왕복(엘리베이터), <b>LOOK</b> = 마지막 요청(8층)에서 바로 돌아섬.'
+        '올라가며 6층 (2칸).',
+        '이어서 8층 (2칸).',
+        '요청이 없어도 <b>끝(9층)까지</b> 갑니다 (1칸).',
+        '방향을 바꿔 내려오며 3층 (6칸).',
+        '1층까지 처리 (2칸). <b>LOOK</b>이라면 마지막 요청(8층)에서 바로 돌아서 끝까지 가지 않습니다.'
       ] : [
         '<b>C-SCAN</b>: <b>한 방향(위)으로만</b> 처리합니다. 헤드 4층.',
-        '6층.',
-        '8층.',
-        '끝 9층까지 간 뒤, 손님을 태우지 않고 <b>0층으로 곧장</b> 돌아갑니다 (점선).',
-        '다시 위로 가며 1층.',
-        '3층. C-SCAN = 한 방향만 처리 후 처음으로. SCAN은 양방향, LOOK은 마지막 요청까지만.'
+        '6층 (2칸).',
+        '8층 (2칸).',
+        '끝 9층까지 간 뒤(1칸), 손님을 태우지 않고 <b>0층으로 곧장</b> 돌아갑니다 (점선 9칸).',
+        '다시 위로 가며 1층 (1칸).',
+        '3층 (2칸). SCAN은 양방향 처리, C-SCAN은 한 방향만 처리 후 처음으로.'
       ];
       var S = V.map(function (v, i) { return { t: C[i] }; });
-      S.push({ t: '엘리베이터 = 디스크 헤드, 층 = 실린더, 기다리는 손님 = 입출력 요청. 어떤 순서로 태우느냐가 디스크 스케줄링입니다.' });
+      S.push({ t: '정리: 엘리베이터 = 디스크 <b>헤드</b>, 층 = <b>실린더</b>, 손님 = 입출력 요청. 같은 요청(1·3·6·8, 시작 4층)의 총 이동: <b>FCFS 19 · SSTF 10 · SCAN 13 · C-SCAN 17</b>(복귀 9칸 포함).' });
       var inner = eng(stage, S);
       return {
         n: S.length, draw: function (i) {
@@ -680,6 +686,9 @@
           }
           path.forEach(function (q, j) { h += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="' + (j === path.length - 1 ? 6 : 4) + '" fill="' + (req.indexOf(q[0]) > -1 ? 'var(--bad)' : 'var(--accent)') + '"/>'; });
           trail.innerHTML = h;
+          var dist = 0, txt = [];
+          for (var p2 = 1; p2 < path.length; p2++) { var dd = Math.abs(path[p2][0] - path[p2 - 1][0]); dist += dd; txt.push(dd); }
+          stage.querySelector('[data-t="dist"]').textContent = '누적 이동 ' + (txt.length ? txt.join('+') + ' = ' : '') + dist + '칸';
           return cap;
         }
       };
