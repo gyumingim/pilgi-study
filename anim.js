@@ -268,6 +268,18 @@
       '.anim-ctl button.play{min-width:0;color:var(--muted);border-color:var(--line);background:none}' +
       '.anim-ctl button.spd{color:var(--muted);border-color:var(--line);background:none}' +
       '.bar.pv{background:var(--c4);color:var(--on-c,var(--surface))}' +
+      '.sqr{display:flex;flex-direction:column;gap:12px;align-items:center}' +
+      '.sqr-q{font-family:var(--f-mono);font-size:.875rem;border:1.5px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--surface);max-width:100%;overflow-x:auto}' +
+      '.sqr-q>div{padding:1px 6px;border-radius:4px;white-space:nowrap;transition:background .3s}' +
+      '.sqr-q>div.on{background:var(--accent-soft);color:var(--accent);font-weight:700}' +
+      '.sqr-t{border-collapse:collapse;font-size:.875rem;min-width:180px;margin:0}' +
+      '.sqr-t th,.sqr-t td{border:1px solid var(--line);padding:4px 12px;text-align:center}' +
+      '.sqr-t th{background:var(--paper)}' +
+      '.sqr-t tr.out td{opacity:.35;text-decoration:line-through}' +
+      '.sqr-t tr.g0 td{background:var(--c2-soft)}.sqr-t tr.g1 td{background:var(--c4-soft)}.sqr-t tr.g2 td{background:var(--ok-soft)}' +
+      '.sqr-t tr.new td{background:var(--accent-soft);font-weight:700}' +
+      '.sqr-t i{color:var(--muted)}' +
+      '.sqr-two{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start}' +
       '.sq-box.sqq-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}' +
       '@media (max-width:600px){.anim:not(.ia) .anim-stage{cursor:pointer}.anim-ctl button[data-a=next]{padding:7px 14px;font-size:.875rem}}';
     document.head.appendChild(css);
@@ -490,6 +502,72 @@
           if (i === 0) return '빈 상태에서 시작합니다. 같은 순서로 넣고 빼면 무엇이 다른지 보세요.';
           if (lin) return '<b>' + last[1] + '</b> 넣기. 스택은 Push, 큐는 Enqueue. 둘 다 끝에 쌓입니다.';
           return '꺼내기. 스택은 마지막에 넣은 <b>' + oS + '</b>가 나오고(LIFO), 큐는 처음 넣은 <b>' + oQ + '</b>가 나옵니다(FIFO).';
+        }
+      };
+    }
+  };
+
+  /* ---------- SELECT: 표 한 장이 절마다 바뀌는 모습 · 서브쿼리 · LEFT JOIN 행 수 ---------- */
+  D.sqlrun = {
+    title: '표 한 장으로 보는 SELECT', speed: 1900,
+    modes: [['run', '처리 순서'], ['sub', '서브쿼리'], ['left', 'LEFT JOIN 행 수']],
+    init: function (stage, m) {
+      function tb(head, rows) {
+        return '<table class="sqr-t"><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows.map(function (r) {
+          return '<tr class="' + (r.c || '') + '">' + r.v.map(function (v) { return '<td>' + (v === null ? '<i>NULL</i>' : v) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</table>';
+      }
+      function sqlBox(lines) { return '<div class="sqr-q">' + lines.map(function (l) { return '<div>' + l + '</div>'; }).join('') + '</div>'; }
+      var S = [];
+      if (m === 'run') {
+        var R0 = [['김', '컴공', 90], ['이', '컴공', 70], ['박', '전자', 85], ['최', '전자', 60], ['정', '기계', 95], ['한', '전자', 95]];
+        var Q = ['SELECT 학과, AVG(점수) AS 평균', 'FROM 학생', 'WHERE 점수 &gt;= 70', 'GROUP BY 학과', 'HAVING COUNT(*) &gt;= 2', 'ORDER BY 평균 DESC;'];
+        var H = ['이름', '학과', '점수'];
+        var all = R0.map(function (r) { return { v: r }; });
+        var wh = R0.map(function (r) { return { v: r, c: r[2] < 70 ? 'out' : '' }; });
+        var grp = [[0, 1], [2, 5], [4]];
+        var gRows = function (hv) { var o = []; grp.forEach(function (g, gi) { g.forEach(function (k) { o.push({ v: R0[k], c: 'g' + gi + (hv && g.length < 2 ? ' out' : '') }); }); }); return o; };
+        S = [
+          [[1], tb(H, all), '① <b>FROM</b> 학생: 표 전체 6행을 가져옵니다. 쓰는 순서는 SELECT가 먼저지만 처리는 FROM부터.'],
+          [[2], tb(H, wh), '② <b>WHERE</b> 점수 &gt;= 70: 행 단위로 거릅니다. 60점인 최가 빠져 5행.'],
+          [[3], tb(H, gRows(false)), '③ <b>GROUP BY</b> 학과: 같은 학과끼리 묶습니다. 컴공 2명 · 전자 2명 · 기계 1명.'],
+          [[4], tb(H, gRows(true)), '④ <b>HAVING</b> COUNT(*) &gt;= 2: 그룹 단위로 거릅니다(집계 조건은 WHERE가 아니라 HAVING). 1명뿐인 기계가 빠집니다.'],
+          [[0], tb(['학과', '평균'], [{ v: ['컴공', '(90+70)/2 = 80'] }, { v: ['전자', '(85+95)/2 = 90'] }]), '⑤ <b>SELECT</b> 학과, AVG(점수): 그룹마다 한 줄로 계산합니다.'],
+          [[5], tb(['학과', '평균'], [{ v: ['전자', 90], c: 'new' }, { v: ['컴공', 80] }]), '⑥ <b>ORDER BY</b> 평균 DESC: 마지막에 큰 것부터 정렬. (기본값은 ASC)'],
+          [[1, 2, 3, 4, 0, 5], tb(['학과', '평균'], [{ v: ['전자', 90] }, { v: ['컴공', 80] }]), '처리 순서: <b>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</b>. 쓰는 순서와 다릅니다.']
+        ];
+        stage.innerHTML = '<div class="sqr">' + sqlBox(Q) + '<div class="sqr-tw"></div></div>';
+      } else if (m === 'sub') {
+        var R1 = [['김', 90], ['이', 70], ['박', 85], ['최', 60], ['정', 95], ['한', 95]];
+        var Q2 = ['SELECT 이름 FROM 학생', 'WHERE 점수 &gt; (', '&nbsp;&nbsp;SELECT AVG(점수) FROM 학생', ');'];
+        var avg = R1.reduce(function (s, r) { return s + r[1]; }, 0) / R1.length;
+        S = [
+          [[], tb(['이름', '점수'], R1.map(function (r) { return { v: r }; })), '바깥 쿼리 안에 괄호로 든 쿼리 = <b>서브쿼리</b>. 어느 쪽부터 실행될까요?'],
+          [[2], tb(['이름', '점수'], R1.map(function (r) { return { v: r, c: 'g0' }; })), '① <b>안쪽 먼저</b>: 평균 = (90+70+85+60+95+95)/6 = 495/6 = <b>' + avg + '</b>'],
+          [[0, 1], tb(['이름', '점수'], R1.map(function (r) { return { v: r, c: r[1] > avg ? 'new' : 'out' }; })), '② <b>바깥에 대입</b>: WHERE 점수 &gt; ' + avg + ' → 김·박·정·한 4행.'],
+          [[0, 1, 2, 3], tb(['이름'], R1.filter(function (r) { return r[1] > avg; }).map(function (r) { return { v: [r[0]] }; })), '③ 결과: 평균보다 높은 4명. 정리: <b>안쪽 먼저 계산 → 그 값을 바깥 조건에 넣기</b>.']
+        ];
+        stage.innerHTML = '<div class="sqr">' + sqlBox(Q2) + '<div class="sqr-tw"></div></div>';
+      } else {
+        var L = [['김'], ['이'], ['박'], ['최']], Rt = [['김', 'DB'], ['김', 'OS'], ['박', 'DB']];
+        var Q3 = ['SELECT * FROM 학생 S', 'LEFT JOIN 수강 C ON S.이름 = C.이름;'];
+        var two = function (lt, rt) { return '<div class="sqr-two">' + lt + rt + '</div>'; };
+        var pair = [{ v: ['김', 'DB'], c: 'g0' }, { v: ['김', 'OS'], c: 'g0' }, { v: ['박', 'DB'], c: 'g1' }];
+        S = [
+          [[], two(tb(['학생.이름'], L.map(function (r) { return { v: r }; })), tb(['수강.이름', '과목'], Rt.map(function (r) { return { v: r }; }))), '왼쪽 학생 4행, 오른쪽 수강 3행. LEFT JOIN 결과는 몇 행일까요?'],
+          [[1], two(tb(['학생.이름'], L.map(function (r, k) { return { v: r, c: k === 0 ? 'g0' : k === 2 ? 'g1' : '' }; })), tb(['수강.이름', '과목'], Rt.map(function (r, k) { return { v: r, c: k < 2 ? 'g0' : 'g1' }; }))), '짝 찾기: 김은 수강 2건과 짝(<b>2행</b>), 박은 1건(<b>1행</b>). 한 행이 여러 번 짝지으면 그만큼 늘어납니다.'],
+          [[1], tb(['이름', '과목'], pair), 'INNER JOIN이면 짝지어진 행만: <b>3행</b>. 이·최는 사라집니다.'],
+          [[0, 1], tb(['이름', '과목'], pair.concat([{ v: ['이', null], c: 'new' }, { v: ['최', null], c: 'new' }])), 'LEFT JOIN은 짝 없는 왼쪽 행도 남기고 오른쪽 열을 <b>NULL</b>로: 3 + 2 = <b>5행</b>.'],
+          [[0, 1], tb(['이름', '과목'], pair.concat([{ v: ['이', null] }, { v: ['최', null] }])), '정리: <b>LEFT JOIN 행 수 = 짝지어진 행 수 + 짝 없는 왼쪽 행 수</b>. 왼쪽 행 수(4)보다 많아질 수도 있습니다.']
+        ];
+        stage.innerHTML = '<div class="sqr">' + sqlBox(Q3) + '<div class="sqr-tw"></div></div>';
+      }
+      var q = [].slice.call(stage.querySelectorAll('.sqr-q > div')), tw = stage.querySelector('.sqr-tw');
+      return {
+        n: S.length, draw: function (i) {
+          q.forEach(function (d, k) { d.classList.toggle('on', S[i][0].indexOf(k) > -1); });
+          tw.innerHTML = S[i][1];
+          return S[i][2];
         }
       };
     }
@@ -1378,7 +1456,7 @@
     ['소프트웨어 생명주기 모델', ['waterfall']], ['요구사항 공학', ['req']], ['결합도 · 응집도', ['coupling', 'cohesion']],
     ['자료구조 분류', ['stack', 'stackq']], ['트리 · 그래프', ['trav']], ['수식 표기법 변환', ['postfix']], ['정렬 · 검색', ['sort', 'bin']],
     ['화이트박스 vs 블랙박스', ['boundary']], ['테스트 레벨 · 통합 테스트', ['integ']], ['형상 관리', ['scm']],
-    ['DB 설계 순서', ['dbdesign']], ['관계대수', ['relalg']], ['정규화', ['normal']], ['SELECT 문', ['sqlorder']], ['트랜잭션 ACID', ['tx']],
+    ['DB 설계 순서', ['dbdesign']], ['관계대수', ['relalg']], ['정규화', ['normal']], ['SELECT 문', ['sqlorder', 'sqlrun']], ['트랜잭션 ACID', ['tx']],
     ['비트 · 증감 연산', ['bits']], ['C 포인터', ['ptr']], ['운영체제 · 프로세스', ['proc']], ['CPU 스케줄링', ['cpu']], ['교착상태', ['dead']],
     ['기억장치 관리', ['fit']], ['페이지 교체 알고리즘', ['page']], ['디스크 스케줄링', ['chmod']], ['OSI 7계층', ['osi']], ['프로토콜 · 포트', ['hs']],
     ['IP 주소 · 서브네팅', ['subnet']], ['일정 관리', ['cpm']], ['프로세스 성숙도', ['cmmi']], ['암호화 알고리즘', ['crypto']], ['접근 통제', ['blp']],
