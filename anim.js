@@ -521,8 +521,8 @@
       }[m];
       var NOTE = {
         sw: [[5, 'R', '못 받음'], [6, 'S', '시간 초과', 3]],
-        gbn: [[5, 'R', '4 버림 (순서 어긋남)', 2], [9, 'R', '3·4 다시 받음', 4]],
-        sr: [[5, 'R', '4 보관 (버퍼)', 2], [9, 'R', '3 받음 → 3·4 순서대로 전달', 4]]
+        gbn: [[5, 'R', '4 버림(순서 틀림)', 2], [9, 'R', '3·4 다시 받음', 4]],
+        sr: [[5, 'R', '4 보관 (버퍼)', 2], [9, 'R', '3·4 차례로 전달', 4]]
       }[m];
       var C = {
         sw: ['송신 쪽(왼쪽)이 수신 쪽(오른쪽)으로 프레임 1~4를 보냅니다. 3번이 가는 길에 사라집니다.',
@@ -544,7 +544,7 @@
           '송신 쪽은 <b>3만</b> 다시 보냅니다.',
           'ACK3. 정리: 보낸 프레임 <b>5번</b>(1·2·3·4·3). 오류 난 것만 재전송 → 수신 쪽에 버퍼가 필요.']
       }[m];
-      var SX = 110, RX = 410, Y = function (t) { return 52 + t * 15; }, id = nid(), s = '';
+      var SX = 100, RX = 360, Y = function (t) { return 52 + t * 15; }, id = nid(), s = '';
       s += '<defs>' + ['c2', 'ok', 'bad'].map(function (c) { return '<marker id="' + id + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--' + c + ')"/></marker>'; }).join('') + '</defs>';
       s += '<text x="' + SX + '" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)">송신</text><text x="' + RX + '" y="22" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)">수신</text>';
       s += '<line x1="' + SX + '" y1="32" x2="' + SX + '" y2="240" stroke="var(--line)" stroke-width="3"/><line x1="' + RX + '" y1="32" x2="' + RX + '" y2="240" stroke="var(--line)" stroke-width="3"/>';
@@ -561,7 +561,7 @@
         s += '<g class="arq-e" data-st="' + (n[3] || 3) + '" style="transition:opacity .4s"><text x="' + x + '" y="' + (Y(n[0]) + 5) + '" text-anchor="' + (n[1] === 'S' ? 'end' : 'start') + '" font-size="13" font-weight="700" fill="var(--bad)">' + n[2] + '</text></g>';
       });
       var sent = E.filter(function (e) { return e[0] === 'f'; }).length;
-      s += '<g class="arq-e" data-st="5"><text x="260" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">보낸 프레임 ' + sent + '번</text></g>';
+      s += '<g class="arq-e" data-st="5"><text x="230" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">보낸 프레임 ' + sent + '번</text></g>';
       stage.innerHTML = '<svg viewBox="0 0 560 266" class="svg" role="img" aria-label="ARQ 시퀀스">' + s + '</svg>';
       var G = [].slice.call(stage.querySelectorAll('.arq-e'));
       return {
