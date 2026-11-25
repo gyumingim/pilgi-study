@@ -387,7 +387,7 @@
         // 가게 문
         '<rect x="300" y="60" width="180" height="150" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>' +
         '<rect x="360" y="130" width="54" height="80" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +
-        '<text x="390" y="50" text-anchor="middle" class="mut">서버(가게)</text>' +
+        '<text x="390" y="84" text-anchor="middle" class="mut">서버(가게)</text>' +
         fakes +
         // 진짜 손님
         '<g class="s5-f" id="s5real">' + person(30, 110, 'var(--ok)', 1.2) + '<text x="30" y="150" text-anchor="middle" class="mut">진짜 손님</text></g>' +
@@ -406,7 +406,7 @@
         ['공격자가 <b>가짜 손님</b>을 가게 앞에 잔뜩 보냅니다.', 6, 1, 0],
         ['자리가 꽉 차 <b>진짜 손님은 못 들어갑니다</b> = 정상 서비스 거부. (SYN Flooding은 대기 큐를 채움)', 6, 0.3, 0],
         ['혼자면 막기 쉽습니다. 그래서 <b>DDoS</b>는 여러 좀비 PC를 동원합니다.', 6, 0.3, 1],
-        ['정리: 가짜 손님 = 공격 트래픽. DDoS 지휘선은 <b>공격자→마스터→에이전트(좀비)→피해자</b>.', 3, 0.3, 1]
+        ['정리: 가짜 손님 = 공격 트래픽. DDoS 지휘선은 <b>공격자→마스터→에이전트(좀비)→피해자</b>.', 6, 0.3, 1]
       ];
       return { n: S.length, draw: function (i) {
         fk(S[i][1]); real.style.opacity = S[i][2]; ddos.classList.toggle('s5-off', !S[i][3]);
