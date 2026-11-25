@@ -43,6 +43,7 @@
     '.s1-seg>rect{opacity:.45;transition:opacity .4s}.s1-seg.s1-on>rect{opacity:1}.s1-seg.s1-on>text{font-weight:700}',
     '.s1-drop circle{fill:var(--c4);transition:fill .6s}.s1-drop.s1-d1 circle{fill:var(--muted)}.s1-drop.s1-d2 circle{fill:var(--c2)}',
     '.s1-scr{fill:var(--line);transition:fill .4s}.s1-lit .s1-scr{fill:var(--accent-soft)}',
+    '.s1-hot rect{stroke:var(--accent);stroke-width:3.5;fill:var(--accent-soft)}.s1-hot text{fill:var(--accent)}',
     '.s1-broke circle{fill:var(--bad-soft)!important;stroke:var(--bad)!important}',
     '.s1-sc .s1-cut{stroke:var(--bad)!important;opacity:.35}',
     '.s1-err{fill:var(--bad)!important}',
@@ -631,8 +632,33 @@
   }
   reg('객체지향', {
     title: '붕어빵 틀, 리모컨, 동물 가족', speed: 2100,
-    init: function (stage) {
+    modes: [['oo', '클래스·캡슐화·상속'], ['ov', '오버로딩 vs 오버라이딩']],
+    init: function (stage, mode) {
       begin();
+      if (mode === 'ov') {
+        var mono = ' style="font-family:var(--f-mono)"';
+        var ovl = R(8, 30, 250, 170, 'surface', 'c2', 10) + T(133, 22, '오버로딩 (한 클래스 안)', 'c b', 'c2') + T(133, 52, 'class 계산기', 'c b', null, mono) +
+          [['add(a, b)', 0], ['add(a, b, c)', 1], ['add(x, y) 실수', 2]].map(function (m, k) {
+            return G('data-c="s1-hot@' + (k === 1 ? '2' : '99') + '"', R(28, 64 + k * 40, 210, 32, 'c2-soft', 'c2', 6) + T(133, 85 + k * 40, m[0], 'c b', null, mono));
+          }).join('') +
+          G('data-v="2-"', R(60, 206, 150, 30, 'accent-soft', 'accent', 15) + T(135, 226, 'add(1, 2, 3) 호출', 'c s b', 'accent', mono) + A(200, 206, 238, 120, 'accent'));
+        var ovr = R(270, 30, 242, 170, 'surface', 'c4', 10) + T(391, 22, '오버라이딩 (부모 → 자식)', 'c b', 'c4') +
+          R(300, 46, 180, 44, 'paper', 'ink', 6) + T(390, 64, '동물', 'c s b') + G('data-c="s1-dim@4-"', T(390, 82, '울기() { "..." }', 'c s', 'muted', mono)) +
+          D('M390,90 l-9,14 h18 z', 'surface', 'ink') + L(390, 104, 390, 116, 'ink') +
+          R(300, 116, 180, 60, 'c4-soft', 'c4', 6) + T(390, 136, '강아지', 'c s b') + G('data-c="s1-hot@4"', T(390, 160, '울기() { "멍멍" }', 'c s b', 'c4', mono)) +
+          G('data-v="4-"', R(310, 206, 170, 30, 'accent-soft', 'accent', 15) + T(395, 226, '강아지.울기() → 멍멍', 'c s b', 'accent', mono)) +
+          G('data-v="3-"', T(492, 140, '같은', 'c s b', 'bad') + T(492, 156, '모양', 'c s b', 'bad'));
+        var inner0 = G('data-c="s1-dim@3-4"', ovl) + G('data-c="s1-dim@1-2"', ovr);
+        var S0 = [
+          '이름이 비슷한 두 개념, <b>오버로딩</b>과 <b>오버라이딩</b>을 나란히 봅니다.',
+          '<b>오버로딩</b>: 한 클래스 안에 <b>이름은 같고 매개변수(개수·자료형)가 다른</b> 메서드를 여러 개 둡니다.',
+          'add(1, 2, 3)을 부르면 매개변수가 3개인 add(a, b, c)가 골라집니다. 고르는 기준 = 매개변수.',
+          '<b>오버라이딩</b>: 부모(동물)에게 물려받은 울기()를 자식(강아지)이 <b>이름·매개변수 그대로</b> 다시 만듭니다.',
+          '강아지.울기()를 부르면 부모의 "..." 대신 자식이 다시 만든 <b>멍멍</b>이 실행됩니다.',
+          '정리: 오버<b>로딩</b> = 한 클래스, 같은 이름·<b>다른 매개변수</b> / 오버<b>라이딩</b> = 상속, 같은 이름·<b>같은 매개변수</b>로 재정의.'
+        ];
+        return make(stage, 520, 244, inner0, S0);
+      }
       var fills = ['팥', '슈크림', '팥'], slots = ['42,150', '89,170', '136,150'];
       var inner =
         G('data-c="s1-dim@2-4"',
