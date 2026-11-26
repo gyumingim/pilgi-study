@@ -209,7 +209,7 @@
       var T = cards().map(function (c) { return c.dataset.title; });
       var own = function (tp) { return T.filter(function (x) { return x.indexOf(tp) === 0; }).sort(function (a, b) { return a.length - b.length; })[0]; };
       (window.QBank || []).forEach(function (q) { if (q.topic && !q.exam) { var o = own(q.topic); if (o) QN[o] = (QN[o] || 0) + 1; } });
-      (window.QuizIX || []).forEach(function (q) { if (q.topic) { var o = own(q.topic); if (o) QN[o] = (QN[o] || 0) + 1; } });
+      if (0) (window.QuizIX || []).forEach(function (q) { if (q.topic) { var o = own(q.topic); if (o) QN[o] = (QN[o] || 0) + 1; } });
     }
     return QN[t] || 0;
   }

@@ -26,7 +26,10 @@
     if (q.type === 'fill') return typeof q.text === 'string' && /\{\{.+?\}\}/.test(q.text);
     return false;
   }
+  // 쪽지시험은 4지선다만 (짝·순서·빈칸 뺌, 사용자 11-26: 폰에서 귀찮음). 다시 켜려면 IX_ON = true
+  var IX_ON = false;
   function ixFor(title) {
+    if (!IX_ON) return [];
     return (window.QuizIX || []).filter(function (q) { return ixValid(q) && owner(q.topic) === title; });
   }
   function isIX(q) { return !!(q.ix || (!q.o && (q.type === 'match' || q.type === 'order' || q.type === 'fill'))); }

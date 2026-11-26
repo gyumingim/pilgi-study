@@ -296,6 +296,7 @@
 
   /* ---------- 짝·순서·빈칸 오답 (quiz.js 엔진으로 풂) ---------- */
   function ixWrong() {
+    return [];   // 짝·순서·빈칸 문제는 뺐음 (quiz.js IX_ON, 11-26)
     var ix = {}; (window.QuizIX || []).forEach(function (q) { if (q && q.id) ix[q.id] = q; });
     return window.PilgiData.wrongIds().map(function (id) { return ix[id]; }).filter(Boolean);
   }
