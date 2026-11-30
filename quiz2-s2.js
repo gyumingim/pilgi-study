@@ -88,7 +88,7 @@
       code: 'CREATE TRIGGER 탈퇴_후 AFTER DELETE ON 회원\nFOR EACH ROW\nBEGIN\n  INSERT INTO 탈퇴기록 VALUES (OLD.id);\nEND;\n\nDELETE FROM 회원 WHERE id >= 4;\nDELETE FROM 회원 WHERE id = 9;',
       o: ['0', '1', '2', '3'],
       a: 2,
-      e: '첫 DELETE 는 id 4, 5 두 행을 지워 행 단위 트리거가 2번 실행되고 OLD.id 4, 5 가 기록됩니다. 두 번째 DELETE 는 id 9 가 없어 지워진 행이 없으므로 행 단위 트리거가 실행되지 않습니다. 그래서 2행입니다(0은 트리거를 무시한 것, 3은 두 번째 DELETE 도 센 것, 1은 첫 DELETE 를 행 수와 상관없이 한 번으로 센 것입니다).' },
+      e: '첫 DELETE 는 id 4, 5 두 행을 지워 행 단위 트리거가 2번 실행되고 OLD.id 4, 5 가 기록됩니다. id 9 를 지우는 DELETE 는 해당 행이 없어 지워진 행이 없으므로 행 단위 트리거가 실행되지 않습니다. 그래서 2행입니다(0은 트리거를 무시한 것, 3은 id 9 DELETE 도 센 것, 1은 첫 DELETE 를 행 수와 상관없이 한 번으로 센 것입니다).' },
 
     // ── SQL 분류 ──
     { id: 'q2-s2-011', s: 3, round: 2, topic: T2,
@@ -111,7 +111,7 @@
           'UPDATE 졸업생 SELECT * FROM 학생 WHERE 학년 = 4;',
           'INSERT 졸업생 FROM 학생 WHERE 학년 = 4;'],
       a: 0,
-      e: 'INSERT INTO 대상 SELECT … 형태로 조회 결과를 한꺼번에 넣습니다. 두 번째는 방향이 거꾸로(졸업생 → 학생)이고, UPDATE 는 값을 고치는 명령이라 SELECT 결과를 넣지 못하며, 마지막은 INTO 와 SELECT 가 빠진 잘못된 문법입니다.' },
+      e: 'INSERT INTO 대상 SELECT … 형태로 조회 결과를 한꺼번에 넣습니다. INSERT INTO 학생 SELECT … FROM 졸업생 은 방향이 거꾸로이고, UPDATE 는 값을 고치는 명령이라 SELECT 결과를 넣지 못하며, INSERT 졸업생 FROM 학생 … 은 INTO 와 SELECT 가 빠진 잘못된 문법입니다.' },
     { id: 'q2-s2-014', s: 3, round: 2, topic: T2,
       q: '아래 SQL 을 실행한 뒤 김철수의 상태로 옳은 것은? (전에 SELECT 권한을 WITH GRANT OPTION 으로 받았다)',
       code: 'REVOKE GRANT OPTION FOR SELECT ON 학생 FROM 김철수;',
@@ -162,7 +162,7 @@
           '(가) ALTER-DML  (나) GRANT-DDL  (다) DELETE-DCL',
           '(가) CREATE-DDL  (나) COMMIT-DCL  (다) TRUNCATE-DDL'],
       a: 0,
-      e: '열 추가는 구조 변경이라 ALTER(DDL), 권한 부여는 GRANT(DCL), 일부 행 삭제는 DELETE(DML)입니다. UPDATE 는 값만 고치고 DROP 은 테이블을 통째로 없애며, TRUNCATE 는 모든 행을 지워 일부 행 삭제에 맞지 않습니다. 세 번째 보기는 명령은 맞지만 분류가 모두 틀렸습니다.' },
+      e: '열 추가는 구조 변경이라 ALTER(DDL), 권한 부여는 GRANT(DCL), 일부 행 삭제는 DELETE(DML)입니다. UPDATE 는 값만 고치고 DROP 은 테이블을 통째로 없애며, TRUNCATE 는 모든 행을 지워 일부 행 삭제에 맞지 않습니다. ALTER-DML·GRANT-DDL·DELETE-DCL 로 짝지은 것은 명령은 맞지만 분류가 모두 틀렸습니다.' },
 
     // ── SELECT 문 ──
     { id: 'q2-s2-021', s: 3, round: 2, topic: T3,
@@ -194,7 +194,7 @@
       code: "학생(이름, 학년): ('다', 2), ('가', 3), ('나', 3), ('라', 1)\n\nSELECT 이름 FROM 학생\nORDER BY 학년 DESC, 이름 ASC;",
       o: ['가, 나, 다, 라', '나, 가, 다, 라', '라, 다, 가, 나', '가, 나, 라, 다'],
       a: 0,
-      e: '먼저 학년 내림차순(3 → 2 → 1)으로 정렬하고, 학년이 같은 가·나는 이름 오름차순으로 정렬합니다. 그래서 가, 나(3학년) → 다(2학년) → 라(1학년)입니다. 나, 가 는 두 번째 기준을 거꾸로 본 것, 라부터는 학년을 오름차순으로 본 것입니다.' },
+      e: '먼저 학년 내림차순(3 → 2 → 1)으로 정렬하고, 학년이 같은 가·나는 이름 오름차순으로 정렬합니다. 그래서 가, 나(3학년) → 다(2학년) → 라(1학년)입니다. 나, 가 는 이름 기준을 거꾸로 본 것, 라부터는 학년을 오름차순으로 본 것입니다.' },
     { id: 'q2-s2-025', s: 3, round: 2, topic: T3,
       q: 'T1(x) = {1, 2, 3, 4}, T2(x) = {3, 4, 5} 일 때 아래 쿼리의 결과는?',
       code: 'SELECT x FROM T1\nEXCEPT\nSELECT x FROM T2;',
@@ -268,7 +268,7 @@
           '(부서, 직급)·(부서)·(직급)·() 네 가지 묶음이 모두 나온다',
           '부서별 합계 다음에 전체 총계가 반드시 붙는다'],
       a: 0,
-      e: 'GROUPING SETS 는 적은 묶음만 집계하므로 (부서)와 (직급) 합계만 나오고, ()를 적지 않았으니 총계도 없습니다. 두 번째는 ROLLUP(부서, 직급), 세 번째는 CUBE(부서, 직급)의 결과입니다.' },
+      e: 'GROUPING SETS 는 적은 묶음만 집계하므로 (부서)와 (직급) 합계만 나오고, ()를 적지 않았으니 총계도 없습니다. 소계·총계가 함께 나오는 것은 ROLLUP(부서, 직급), 네 가지 묶음이 모두 나오는 것은 CUBE(부서, 직급)의 결과입니다.' },
     { id: 'q2-s2-035', s: 3, round: 2, topic: T4,
       q: 'ROLLUP 결과에서 GROUPING(부서) 의 값이 1 인 행이 뜻하는 것은?',
       code: '',
@@ -582,7 +582,7 @@
           'CREATE INDEX 학생(이름) AS idx_이름;',
           'CREATE INDEX idx_이름 ON 학생(이름);'],
       a: 3,
-      e: '인덱스는 CREATE INDEX 인덱스이름 ON 테이블(열); 로 만들고 DROP INDEX 로 지웁니다. INSERT 는 행을 넣는 명령이고, 나머지 두 보기는 키워드 순서가 틀린 문법입니다.' },
+      e: '인덱스는 CREATE INDEX 인덱스이름 ON 테이블(열); 로 만들고 DROP INDEX 로 지웁니다. INSERT 는 행을 넣는 명령이고, CREATE idx_이름 INDEX … 와 CREATE INDEX 학생(이름) AS … 는 키워드 순서가 틀린 문법입니다.' },
     { id: 'q2-s2-077', s: 3, round: 2, topic: T8,
       q: '기본 테이블로 뷰 V_A 를 만들고, V_A 로 뷰 V_B 를 만들었다. <b>DROP VIEW V_A RESTRICT;</b> 를 실행하면?',
       code: '',
@@ -760,7 +760,7 @@
           '속성 순서가 학번·이름·학과로 정해져 있다',
           '이름 값이 원자값이 아니다'],
       a: 0,
-      e: '첫 행과 셋째 행이 모든 값이 같은 중복 튜플이라 "튜플은 중복되지 않는다"를 어깁니다. 튜플·속성 순서는 원래 의미가 없으므로 정렬 여부나 열 순서는 문제가 되지 않고, 각 칸은 값 하나라 원자값도 만족합니다.' },
+      e: '(2, 이영희, 전자) 튜플이 똑같이 두 번 들어 있어 "튜플은 중복되지 않는다"를 어깁니다. 튜플·속성 순서는 원래 의미가 없으므로 정렬 여부나 열 순서는 문제가 되지 않고, 각 칸은 값 하나라 원자값도 만족합니다.' },
 
     // ── 관계대수 · 관계해석 ──
     { id: 'q2-s2-101', s: 3, round: 2, topic: T11,
