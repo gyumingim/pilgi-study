@@ -15,8 +15,9 @@
     var m = TITLES.filter(function (t) { return t.indexOf(topic) === 0; }).sort(function (a, b) { return a.length - b.length; });
     return m[0];
   }
-  function questionsFor(title) {
-    return (window.QBank || []).filter(function (q) { return q.topic && !q.exam && owner(q.topic) === title; });
+  // r: 1 = 1차(기존 문제, round 없음), 2 = 2차(round: 2, quiz2-*.js), 없으면 전부 (복습 쪽지)
+  function questionsFor(title, r) {
+    return (window.QBank || []).filter(function (q) { return q.topic && !q.exam && (!r || (q.round || 1) === r) && owner(q.topic) === title; });
   }
   // 인터랙티브 문제: 형식이 맞는 것만 (다른 파일이 아직 쓰는 중이어도 깨지지 않게)
   function ixValid(q) {
@@ -34,6 +35,11 @@
   }
   function isIX(q) { return !!(q.ix || (!q.o && (q.type === 'match' || q.type === 'order' || q.type === 'fill'))); }
   function scores() { return load(KEY, {}); }
+  // 점수 칸: 1차 = 차시 제목 (완료 규칙·목록 배지가 이것을 봄), 2차 = '제목 · 2차' (같은 pilgi-quiz 에 따로, 동기화는 항목별 병합)
+  function skey(title, r) { return r === 2 ? title + ' · 2차' : title; }
+  function scoreLine(s) {
+    return s ? ' · 최고 ' + s.best + '/' + s.n + (s.best === s.n ? ' 만점' : '') + (s.first != null ? ' · 첫 시도 ' + s.first + '/' + s.n + (s.fd ? ' (' + (new Date(s.fd).getMonth() + 1) + '/' + new Date(s.fd).getDate() + ')' : '') : '') + (s.d ? ' · 마지막 ' + (new Date(s.d).getMonth() + 1) + '/' + new Date(s.d).getDate() : '') : '';
+  }
   // 기본 문제(섞어서) → 인터랙티브(섞어서) → 응용 문제(섞어서)
   function order(qs) {
     var ix = isIX;
@@ -43,11 +49,12 @@
   }
 
   function mount(card) {
-    var title = card.dataset.title, qs = questionsFor(title).concat(ixFor(title));
-    if (!qs.length) return;
+    var title = card.dataset.title, qs = questionsFor(title, 1).concat(ixFor(title)), qs2 = questionsFor(title, 2);
+    if (!qs.length && !qs2.length) return;
     var box = card.querySelector('.quiz');
     if (!box) { box = document.createElement('section'); box.className = 'quiz'; card.appendChild(box); }
-    intro(box, title, qs);
+    box._q1 = qs; box._q2 = qs2;
+    intro(box, title, qs, qs2);
     skipLink(card, box);
   }
   // 차시 맨 위 작은 바로가기: "아는 내용이면 쪽지시험 먼저 →" (빈출 표시 줄 아래, 없으면 제목 아래)
@@ -66,14 +73,18 @@
       window.scrollTo(0, Math.max(0, box.getBoundingClientRect().top + window.pageYOffset - off - 8));
     });
   }
-  function intro(box, title, qs) {
-    var s = scores()[title], nix = qs.filter(isIX).length;
-    box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b><span class="qz-meta">' + qs.length + '문제' +
-      (s ? ' · 최고 ' + s.best + '/' + s.n + (s.best === s.n ? ' 만점' : '') + (s.first != null ? ' · 첫 시도 ' + s.first + '/' + s.n + (s.fd ? ' (' + (new Date(s.fd).getMonth() + 1) + '/' + new Date(s.fd).getDate() + ')' : '') : '') + (s.d ? ' · 마지막 ' + (new Date(s.d).getMonth() + 1) + '/' + new Date(s.d).getDate() : '') : '') + '</span></div>' +
-      '<p class="qz-desc">기본 문제 다음에 ' + (nix ? '<b>짝·순서·빈칸</b> 문제, 그다음 ' : '') + '<b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 문제는 오답 노트에 들어갑니다.</p>' +
-      '<button type="button" class="primary qz-start">' + (s ? '다시 풀기' : '쪽지시험 시작') + '</button>' +
+  // 1차(기존) · 2차(새 문제) 쪽지 두 개. 2차는 1차를 푼 뒤 다른 문제로 한 번 더 확인하는 용도 (완료 규칙은 1차 기준)
+  function intro(box, title, qs, qs2) {
+    qs = qs || box._q1 || []; qs2 = qs2 || box._q2 || [];
+    var S = scores(), s = S[skey(title, 1)], s2 = S[skey(title, 2)];
+    box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b></div>' +
+      '<p class="qz-desc">기본 문제 다음에 <b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 문제는 오답 노트에 들어갑니다.' + (qs2.length ? ' <b>2차</b>는 1차와 다른 새 문제입니다.' : '') + '</p>' +
+      (qs.length ? '<div class="qz-round"><button type="button" class="primary qz-start" data-r="1">' + (s ? '1차 다시 풀기' : '1차 쪽지시험 시작') + '</button><span class="qz-meta">' + qs.length + '문제' + scoreLine(s) + '</span></div>' : '') +
+      (qs2.length ? '<div class="qz-round"><button type="button" class="primary qz-start" data-r="2">' + (s2 ? '2차 다시 풀기' : '2차 쪽지시험 시작') + '</button><span class="qz-meta">' + qs2.length + '문제' + scoreLine(s2) + '</span></div>' : '') +
       (s && window.PilgiStudy ? window.PilgiStudy.ruleHTML(title) : '');
-    box.querySelector('.qz-start').addEventListener('click', function () { run(box, title, order(qs)); });
+    box.querySelectorAll('.qz-start').forEach(function (b) {
+      b.addEventListener('click', function () { var r = +b.dataset.r; run(box, title, order(r === 2 ? qs2 : qs), { round: r }); });
+    });
   }
 
   /* ---------- 인터랙티브 문제: 풀 때마다 새 판 ----------
@@ -152,7 +163,7 @@
     var ans = qs.map(function () { return -1; });
     function draw() {
       var done = ans.filter(function (a) { return a > -1; }).length, right = ans.filter(function (a, i) { return a === qs[i].a; }).length;
-      box.innerHTML = '<div class="qz-head"><span class="qz-badge">' + (opts.kind === 'review' ? '복습 쪽지 · 완료 ' + opts.stage + '일 뒤' : opts.kind === 'wrong' ? '오답 다시' : '쪽지시험') + '</span><b>' + title + '</b><span class="qz-meta">' + done + ' / ' + qs.length + ' 풂 · 맞힘 ' + right + '</span></div>' +
+      box.innerHTML = '<div class="qz-head"><span class="qz-badge">' + (opts.kind === 'review' ? '복습 쪽지 · 완료 ' + opts.stage + '일 뒤' : opts.kind === 'wrong' ? '오답 다시' : (opts.round === 2 ? '2차 쪽지' : opts.round === 1 ? '1차 쪽지' : '쪽지시험')) + '</span><b>' + title + '</b><span class="qz-meta">' + done + ' / ' + qs.length + ' 풂 · 맞힘 ' + right + '</span></div>' +
         '<ol class="qz-list">' + qs.map(function (q, i) {
           if (q.ix) return ixLi(q, i);
           var a = ans[i], show = a > -1;
@@ -172,6 +183,7 @@
           after();
         });
       });
+      var pk = box.querySelector('.qz-pick'); if (pk) pk.addEventListener('click', function () { intro(box, title); box.scrollIntoView({ block: 'start' }); });
       var ag = box.querySelector('.qz-again'); if (ag) ag.addEventListener('click', function () { run(box, title, opts.kind ? raw : order(qs), opts); box.scrollIntoView({ block: 'start' }); });
     }
     function after() {
@@ -187,12 +199,16 @@
           '<button type="button" class="qz-again">다시 풀기</button></div>';
       }
       var n = qs.length, pass = right >= Math.ceil(n * 0.8), S = window.PilgiStudy, R = S ? S.rule(title) : { met: pass, needPast: false };
+      var pick = '<button type="button" class="qz-pick">1차·2차 고르기</button>';
+      if (opts.round === 2) return '<div class="qz-end ' + (right === n ? 'perfect' : '') + '"><b>' + right + ' / ' + n + '</b><span>' +
+        (pass ? '2차도 80% 넘음. 이 차시는 확실합니다.' : '1차와 다른 문제에서 틀렸습니다. 틀린 해설과 본문을 다시 보세요.') + '</span>' +
+        '<button type="button" class="qz-again">2차 다시 풀기 (순서 섞기)</button>' + pick + '</div>';
       var msg = pass && R.met ? (right === n ? '만점! 이 차시 완료입니다.' : '완료 기준(80%) 통과. 틀린 해설만 다시 읽어 보세요.')
         : pass ? '쪽지시험 통과. 이 차시 기출 60%까지 맞히면 완료입니다.'
         : right >= Math.ceil(n * 0.8) - 1 ? '1문제만 더 맞히면 쪽지 통과입니다. 해설을 읽고 다시 풀어 보세요.'
         : '위의 그림·애니메이션(보기 탭: 응집도 등도)과 아래 그림 정리를 한 번 더 보고 다시 풀어 보세요.';
       return '<div class="qz-end ' + (right === n ? 'perfect' : '') + '"><b>' + right + ' / ' + n + '</b><span>' + msg + '</span>' +
-        '<button type="button" class="qz-again">다시 풀기 (순서 섞기)</button>' + (S ? S.ruleHTML(title) : '') + '</div>';
+        '<button type="button" class="qz-again">다시 풀기 (순서 섞기)</button>' + pick + (S ? S.ruleHTML(title) : '') + '</div>';
     }
     function finish() {
       if (opts.kind) {
@@ -201,13 +217,13 @@
         document.dispatchEvent(new CustomEvent('pilgi-progress'));
         return;
       }
-      var right = ans.filter(function (a, i) { return a === qs[i].a; }).length, S = scores(), p = S[title] || { best: 0, n: qs.length, tries: 0 }, now = Date.now();
+      var right = ans.filter(function (a, i) { return a === qs[i].a; }).length, S = scores(), K = skey(title, opts.round), p = S[K] || { best: 0, n: qs.length, tries: 0 }, now = Date.now();
       // d: 마지막으로 푼 시각, first·fd: 첫 시도 점수와 시각 (예전 기록에는 없음 → 이번 것이 첫 기록이면 첫 시도로)
       var e = { best: Math.max(p.best, right), n: qs.length, last: right, tries: (p.tries || 0) + 1, d: now };
       if (p.first != null) { e.first = p.first; if (p.fd) e.fd = p.fd; } else if (!p.tries) { e.first = right; e.fd = now; }
-      S[title] = e;
+      S[K] = e;
       save(KEY, S); badges();
-      if (window.PilgiStudy) window.PilgiStudy.check(title);  // 규칙 충족 시 '이 차시 완료' 자동 체크
+      if (window.PilgiStudy && opts.round !== 2) window.PilgiStudy.check(title);  // 규칙 충족 시 '이 차시 완료' 자동 체크
     }
 
     // 인터랙티브 문제 한 개만 다시 그림 (누르거나 끌 때마다 전체를 다시 그리지 않게). 키보드 초점은 같은 자리로 되돌린다.
