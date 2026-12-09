@@ -20,10 +20,31 @@
   function okA(q, k) { return q.acc ? q.acc.indexOf(k) > -1 : k === q.a; }
   // 풀 때마다 보기 순서를 섞은 사본 (정답 번호 a·acc 도 따라감, id 는 그대로라 오답 노트 유지)
   // 섞으면 뜻이 깨지는 문제는 그대로: 보기·해설에 ①~④ 번호가 나오거나, 보기가 숫자뿐(작은 수부터 두는 게 관례)
+  // 보기 개수 설정 (2·3·4지선다): 정답 + 오답 일부만 남긴다. 기기끼리 동기화되는 pilgi- 키
+  var CH = 'pilgi-choices';
+  function choices() { var n = +load(CH, 4); return n === 2 || n === 3 ? n : 4; }
+  window.PilgiChoices = { get: choices, set: function (n) { save(CH, n); } };
+  // 고르는 칸 (쪽지시험·CBT·차시 기출에서 같이 씀): <div class="ch-seg"> 보기 개수 [2지][3지][4지]
+  window.PilgiChoicesHTML = function () {
+    var c = choices();
+    return '<div class="ch-seg" role="group" aria-label="보기 개수"><span>보기 개수</span>' + [2, 3, 4].map(function (n) {
+      return '<button type="button" data-ch="' + n + '" aria-pressed="' + (n === c) + '">' + n + '지선다</button>';
+    }).join('') + '<small>다음에 시작하는 문제부터</small></div>';
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ch-seg button[data-ch]'); if (!b) return;
+    save(CH, +b.dataset.ch);
+    [].forEach.call(document.querySelectorAll('.ch-seg button[data-ch]'), function (x) { x.setAttribute('aria-pressed', x.dataset.ch === b.dataset.ch ? 'true' : 'false'); });
+  });
   function mix(q) {
     var o = q.o || [], e = String(q.e || ''), ANS = /(정답\s*)([①②③④](?:\s*[,·]\s*[①②③④])*)/g;
-    if (o.length !== 4 || /[①②③④]/.test(o.join('') + e.replace(ANS, '')) || o.every(function (x) { return /^[\s\d.,+\-−×%()/]+[가-힣a-zA-Z]{0,3}$/.test(String(x).trim()); })) return q;
-    return permute(q, shuffle([0, 1, 2, 3]));
+    if (o.length !== 4 || q.a == null || q.a < 0 || q.a > 3) return q;
+    if (/[①②③④]/.test(o.join('') + e.replace(ANS, ''))) return q;   // 보기·해설이 보기 번호를 가리킴 → 그대로 4개
+    var n = choices(), others = [0, 1, 2, 3].filter(function (k) { return k !== q.a && !(q.acc && q.acc.indexOf(k) > -1); });
+    var keep = [q.a].concat(shuffle(others).slice(0, Math.max(0, n - 1)));
+    var numeric = o.every(function (x) { return /^[\s\d.,+\-−×%()/]+[가-힣a-zA-Z]{0,3}$/.test(String(x).trim()); });
+    if (numeric) { if (n === 4) return q; return permute(q, keep.sort(function (a, b) { return a - b; })); }  // 숫자 보기는 작은 수부터 그대로
+    return permute(q, shuffle(keep));
   }
   // 보기 순서 p 로 바꾼 사본 (p 는 이어 풀기용으로 c._p 에 남김)
   function permute(q, p) {
@@ -32,9 +53,12 @@
     c._p = p;
     c.o = p.map(function (k) { return o[k]; });
     c.a = p.indexOf(q.a);
-    if (q.acc) c.acc = q.acc.map(function (k) { return p.indexOf(k); });
-    // 기출 해설의 "정답 ③." 도 새 번호로
-    c.e = e.replace(ANS, function (m, pre, nums) { return pre + nums.replace(/[①②③④]/g, function (d) { return NUM[p.indexOf(NUM.indexOf(d))]; }); });
+    if (q.acc) c.acc = q.acc.map(function (k) { return p.indexOf(k); }).filter(function (k) { return k > -1; });
+    // 기출 해설의 "정답 ③." 도 새 번호로 (보기를 줄여 빠진 번호는 지움)
+    c.e = e.replace(ANS, function (m, pre, nums) {
+      var ns = (nums.match(/[①②③④]/g) || []).map(function (d) { return p.indexOf(NUM.indexOf(d)); }).filter(function (k) { return k > -1; });
+      return pre + ns.map(function (k) { return NUM[k]; }).join(', ');
+    });
     return c;
   }
   window.PilgiMix = mix;
@@ -117,6 +141,7 @@
         return '<button type="button" class="ce" data-d="' + e.d + '"><b>' + e.d.replace(/-/g, '.') + '</b><small>' + e.n + '문항' + (e.old ? ' · 개편 전 과목' : '') + '</small>' +
           (ls ? '<small class="ce-pr">최근 ' + segName(ls) + ' ' + pr[ls].n + '/' + pr[ls].tot + '</small>' : '') + '</button>';
       }).join('') + '</div>' : '') +
+      window.PilgiChoicesHTML() +
       '<div class="cbt-modes">' +
       '<button type="button" class="cm" data-m="new27"><b>실전 모의고사</b><span>2027년형 4과목 × 20문항 · 120분</span><small>과목당 40점 미만 과락, 평균 60점 합격</small></button>' +
       '<button type="button" class="cm" data-m="quick"><b>빠른 10문제</b><span>전 과목 무작위</span><small>풀 때마다 바로 채점 (자체 문제는 해설, 기출은 정답·관련 차시)</small></button>' +

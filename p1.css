@@ -177,3 +177,9 @@ button.td-it{font:inherit;font-size:1.0625rem;font-weight:700;cursor:pointer;tex
   .tb-row{grid-template-columns:1fr 6rem}
   .tb-n{grid-column:1/-1}
 }
+/* 보기 개수 고르기 (2·3·4지선다) */
+.ch-seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px;font-size:.875rem}
+.ch-seg > span{font-weight:700;color:var(--muted)}
+.ch-seg button{min-height:40px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:.875rem;cursor:pointer}
+.ch-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--surface);font-weight:700}
+.ch-seg small{color:var(--muted);font-size:.75rem}

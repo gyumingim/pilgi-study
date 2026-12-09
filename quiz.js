@@ -79,6 +79,7 @@
     var S = scores(), s = S[skey(title, 1)], s2 = S[skey(title, 2)];
     box.innerHTML = '<div class="qz-head"><span class="qz-badge">쪽지시험</span><b>' + title + '</b></div>' +
       '<p class="qz-desc">기본 문제 다음에 <b>응용</b>(기출 수준) 문제가 나옵니다. 고르면 바로 채점되고, 틀린 문제는 오답 노트에 들어갑니다.' + (qs2.length ? ' <b>2차</b>는 1차와 다른 새 문제입니다.' : '') + '</p>' +
+      (window.PilgiChoicesHTML ? window.PilgiChoicesHTML() : '') +
       (qs.length ? '<div class="qz-round"><button type="button" class="primary qz-start" data-r="1">' + (s ? '1차 다시 풀기' : '1차 쪽지시험 시작') + '</button><span class="qz-meta">' + qs.length + '문제' + scoreLine(s) + '</span></div>' : '') +
       (qs2.length ? '<div class="qz-round"><button type="button" class="primary qz-start" data-r="2">' + (s2 ? '2차 다시 풀기' : '2차 쪽지시험 시작') + '</button><span class="qz-meta">' + qs2.length + '문제' + scoreLine(s2) + '</span></div>' : '') +
       (s && window.PilgiStudy ? window.PilgiStudy.ruleHTML(title) : '');
